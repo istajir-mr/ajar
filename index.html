@@ -32,7 +32,7 @@ input,select,textarea{width:100%;padding:15px;margin:7px 0;border:1px solid #cbd
 .welcome{background:#fff;padding:22px 18px;border-radius:20px;margin:12px 0;box-shadow:0 4px 18px #1232;text-align:center;line-height:1.9;font-size:17px}
 .welcome h2{color:#064e3b;margin:4px 0}
 nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -3px 18px #0002;display:flex;z-index:9}
-nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-weight:800;color:#064e3b}
+nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:13px;font-weight:800;color:#064e3b}
 .adminlink{text-align:center;color:#ffffffcc;margin-top:12px;cursor:pointer}
 .cat{font-size:21px;font-weight:900;color:#064e3b;margin:22px 4px 4px}
 .waFloat{position:fixed;left:16px;bottom:92px;z-index:20;background:#25d366;color:#fff;text-decoration:none;padding:14px 18px;border-radius:40px;font-weight:900;box-shadow:0 6px 20px #0004}
@@ -49,17 +49,17 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <p>شغالة منزل، مربية أطفال، عامل بناء، معلم، شوفير، سباك، كهربائي، وكل الأعمال الأخرى في موريتانيا</p>
 <input class="search" id="homeSearch" placeholder="🔎 ابحث عن عامل أو خدمة" onkeydown="if(event.key==='Enter')searchJob()">
 <div class="chips" id="chips"></div>
-<button class="btn gold" onclick="go('customerReg')">ابحث عن عمال</button>
-<button class="btn" onclick="go('workerAuth')">أنا باحث عن عمل</button>
+<button class="btn gold" onclick="go('customerReg')">أنا أبحث عن عامل</button>
+<button class="btn" onclick="go('workerAuth')">أنا أريد العمل</button>
 <div class="adminlink" onclick="go('terms')">قواعد وشروط الاستخدام</div>
 <div class="adminlink" onclick="go('adminLogin')">الإدارة</div></div>
 <div id="homeStats"></div><div id="activityBox"></div><div id="recentBox"></div><div id="homeCats"></div></section>
 
-<section id="customerReg" class="hidden"><h1>تسجيل</h1>
+<section id="customerReg" class="hidden"><h1>أنا أبحث عن عامل</h1>
 <input id="cName" placeholder="الاسم"><input id="cPhone" placeholder="رقم الهاتف" inputmode="tel">
 <input id="cWa" placeholder="رقم الواتساب" inputmode="tel"><select id="cArea"></select>
 <label class="check"><input type="checkbox" id="cAgree"><span>أوافق على <a href="#" onclick="go('terms');return false">قواعد وشروط الاستخدام</a></span></label>
-<button class="btn" onclick="registerCustomer()">تسجيل / دخول</button>
+<button class="btn" onclick="registerCustomer()">فتح حساب / دخول</button>
 <div id="payBox"></div>
 <button class="btn light" onclick="myOrders()">متابعة طلباتي وتقييم العامل</button><div id="ordersBox"></div></section>
 
@@ -69,8 +69,8 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <section id="workers" class="hidden"><h1 id="workersTitle"></h1><div id="workerList"></div>
 <button class="btn light" onclick="go('services')">رجوع للخدمات</button></section>
 
-<section id="workerAuth" class="hidden"><h1>أنا باحث عن عمل</h1>
-<div class="warn">✅ التسجيل مجاني. حط سيرتك الذاتية وواتسابك ونوع عملك، والزبائن يبحثون ويختارون.</div>
+<section id="workerAuth" class="hidden"><h1>أنا أريد العمل</h1>
+<div class="warn">✅ التسجيل مجاني. أكمل الإجراءات وحط سيرتك الذاتية وواتسابك ونوع عملك، واللي يبحثون عن عامل يختارونك.</div>
 <input id="wName" placeholder="الاسم الكامل"><input id="wPhone" placeholder="رقم الهاتف والواتساب" inputmode="tel">
 <input id="wPass" type="password" placeholder="كلمة المرور">
 <div class="row"><input id="wAge" type="number" placeholder="العمر"><input id="wExp" type="number" placeholder="سنوات الخبرة"></div>
@@ -84,7 +84,7 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <section id="workerDash" class="hidden"><h1>لوحتي</h1><div id="dashInfo"></div>
 <button class="btn gold" onclick="shareWorker()">📲 مشاركة سيرتي في واتساب</button>
 <button class="btn" id="availBtn" onclick="toggleAvail()"></button>
-<h2>طلبات الزبائن</h2><div id="wOrders"></div><h2>تعديل سيرتي الذاتية</h2>
+<h2>الطلبات اللي وصلتني</h2><div id="wOrders"></div><h2>تعديل سيرتي الذاتية</h2>
 <input id="eName" placeholder="الاسم">
 <div class="row"><input id="eAge" type="number" placeholder="العمر"><input id="eExp" type="number" placeholder="سنوات الخبرة"></div>
 <input id="eSalary" placeholder="الراتب أو السعر"><select id="eArea"></select>
@@ -97,14 +97,14 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 منصة «خدمتي» منصة إلكترونية وسيطة تربط بين العميل والعامل، وليست جهة توظيف ولا صاحب عمل، ولا تربطها بالعامل أو العميل أي علاقة عمل.<br>
 <b>ثانياً: صحة البيانات</b><br>
 يتحمل كل مستخدم المسؤولية الكاملة عن صحة بياناته، بما في ذلك الاسم ورقم الهاتف ورقم الواتساب والسيرة الذاتية والخبرة والسعر المعلن.<br>
-<b>ثالثاً: اشتراك العميل وعدم استرداد المبلغ</b><br>
-تسجيل العامل وعرض سيرته الذاتية مجاني. أما العميل فيدفع اشتراكاً قدره 200 أوقية مقابل إتاحة البحث والاطلاع على بيانات العمال والتواصل معهم لمدة 15 يوماً من تاريخ التفعيل، ويتم الدفع بالتواصل مع إدارة المنصة عبر واتساب.<br>
+<b>ثالثاً: اشتراك البحث عن العمال وعدم استرداد المبلغ</b><br>
+تسجيل الباحث عن عمل وعرض سيرته الذاتية مجاني. أما الباحث عن عامل فيدفع اشتراكاً قدره 200 أوقية مقابل إتاحة البحث والاطلاع على بيانات العمال والتواصل معهم لمدة 15 يوماً من تاريخ التفعيل، ويتم الدفع بالتواصل مع إدارة المنصة عبر واتساب.<br>
 هذا الاشتراك مقابل إتاحة البحث والاطلاع فقط، ولا يُعد ضماناً للعثور على عامل مناسب أو إتمام اتفاق مع أي عامل.<br>
 بعد تفعيل الاشتراك، يكون المبلغ المدفوع <b>غير قابل للاسترداد نهائياً</b>، ولا تلتزم المنصة بإعادته في أي حال، بما في ذلك عدم العثور على عامل، أو عدم استخدام الحساب، أو انتهاء المدة دون إتمام اتفاق.<br>
 إذا أُوقف الحساب أو حُذف بسبب مخالفة هذه القواعد، أو تقديم بيانات غير صحيحة، أو الاحتيال، أو الإزعاج، فلا يحق للمستخدم المطالبة باسترداد مبلغ الاشتراك أو بأي تعويض.<br>
 على المستخدم التأكد من سعر الاشتراك ومدته قبل الدفع، ويُعد الدفع إقراراً منه بالموافقة على هذه القواعد.<br>
 <b>رابعاً: الاتفاق والدفع بين الطرفين</b><br>
-يتم الاتفاق على طبيعة العمل والأجر وموعد التنفيذ مباشرة بين العميل والعامل، ولا تكون المنصة طرفاً في هذا الاتفاق، ولا تتحمل مسؤولية الدفع أو جودة التنفيذ أو التأخير أو أي خلاف ينشأ بين الطرفين، ولا تلتزم برد أي مبلغ دفعه أحدهما للآخر.<br>
+يتم الاتفاق على طبيعة العمل والأجر وموعد التنفيذ مباشرة بين الطرفين، ولا تكون المنصة طرفاً في هذا الاتفاق، ولا تتحمل مسؤولية الدفع أو جودة التنفيذ أو التأخير أو أي خلاف ينشأ بينهما، ولا تلتزم برد أي مبلغ دفعه أحدهما للآخر.<br>
 يُنصح بالاتفاق الواضح على العمل والسعر قبل البدء، وعدم دفع مبالغ كبيرة مقدماً.<br>
 <b>خامساً: الممنوعات</b><br>
 يُحظر تقديم بيانات كاذبة، أو انتحال شخصية الغير، أو الاحتيال، أو الإزعاج، أو نشر محتوى مخالف للقانون أو الآداب العامة. ويحق للإدارة إيقاف أو حذف أي حساب مخالف دون إشعار مسبق ودون تعويض.<br>
@@ -126,15 +126,15 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <input id="search" placeholder="ابحث بالاسم أو الهاتف" oninput="renderAdmin()">
 <div class="row"><input id="newJob" placeholder="مهنة جديدة"><button class="btn small" onclick="addSetting('jobs','newJob')">إضافة</button></div>
 <div class="row"><input id="newArea" placeholder="حي جديد"><button class="btn small" onclick="addSetting('areas','newArea')">إضافة</button></div>
-<div id="adminStats"></div><h2>العمال</h2><div id="adminWorkers"></div>
-<h2>الزبائن</h2><div id="adminCustomers"></div><h2>الطلبات</h2><div id="adminOrders"></div>
+<div id="adminStats"></div><h2>اللي يريدون العمل</h2><div id="adminWorkers"></div>
+<h2>اللي يبحثون عن عامل</h2><div id="adminCustomers"></div><h2>الطلبات</h2><div id="adminOrders"></div>
 <h2>سجل التفعيل والتجديد</h2><div id="adminLogs"></div>
 <button class="btn light" onclick="logout()">تسجيل الخروج</button></section>
 </main>
 
 <a class="waFloat" target="_blank" href="https://wa.me/22222829705?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D8%BA%D9%89%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%AE%D8%AF%D9%85%D8%AA%D9%8A">💬 واتساب الإدارة</a>
 <nav><button onclick="go('home')">🏠<br>الرئيسية</button><button onclick="go('services')">🧰<br>الخدمات</button>
-<button onclick="go('customerReg')">🔎<br>ابحث عن عمال</button><button onclick="go('workerAuth')">📄<br>باحث عن عمل</button></nav>
+<button onclick="go('customerReg')">🔎<br>أبحث عن عامل</button><button onclick="go('workerAuth')">📄<br>أريد العمل</button></nav>
 
 <script>
 const ADMIN_WA="22222829705";
@@ -151,7 +151,9 @@ let CATS=[
 let me=JSON.parse(localStorage.getItem("customer")||"null"),myWorker=null,allWorkers=[],allCustomers=[],allOrders=[];
 const allJobs=()=>CATS.flatMap(c=>c[1]);
 const paid=()=>me&&me.accessEnd>Date.now();
-function go(id){document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));$(id).classList.remove("hidden");scrollTo(0,0)}
+function go(id){document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+if(id==="customerReg")$("payBox").innerHTML="";
+$(id).classList.remove("hidden");scrollTo(0,0)}
 function stars(x){if(!x||!x.ratingCount)return '<span class="stars">☆☆☆☆☆</span> جديد';
 let a=x.ratingSum/x.ratingCount,r=Math.round(a);
 return `<span class="stars">${"★".repeat(r)}${"☆".repeat(5-r)}</span> ${a.toFixed(1)} (${x.ratingCount})`}
@@ -168,16 +170,17 @@ return jobs.length?`<div class="cat">${c[0]}</div><div class="grid">${jobs.map(j
 function searchJob(){let q=$("homeSearch").value.trim(),j=allJobs().find(x=>x[0].includes(q));
 j?openJob(j[0]):(go("services"),$("svcSearch").value=q,renderServices())}
 function openJob(job){if(paid())return showWorkers(job);
-sessionStorage.setItem("job",job);go("customerReg");if(me)showPay()}
+sessionStorage.setItem("job",job);go("customerReg")}
 function showPay(){if(!me)return;
 if(paid()){let days=Math.ceil((me.accessEnd-Date.now())/86400000);
 $("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${me.name} 👋</h2>
-✅ اشتراكك شغال، باقي لك ${days} يوم<br>ابحث واختر العامل اللي يناسبك</div>
-<button class="btn gold" onclick="go('services')">ابحث عن عمال</button>`;return}
+✅ حسابك مفعّل، باقي لك ${days} يوم<br>ابحث واختر العامل اللي يناسبك</div>
+<button class="btn gold" onclick="go('services')">أنا أبحث عن عامل</button>`;return}
 $("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${me.name} 👋</h2>
-تم تسجيلك بنجاح، فرحانين بيك معانا.<br>
-تواصل مع خدمتي لتدفع اشتراك البحث عن العمال، <b>200 أوقية لمدة 15 يوم</b>، وبعدها تبحث وتختار العامل اللي يناسبك.</div>
-<a class="btn" target="_blank" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("السلام عليكم، أنا "+me.name+"، رقمي "+me.phone+"، سجلت في خدمتي وأبغى أدفع اشتراك البحث عن العمال 200 أوقية لمدة 15 يوم")}">💬 تواصل مع خدمتي في واتساب</a>
+تم فتح حسابك بنجاح، فرحانين بيك معانا.<br>
+⏳ <b>حسابك معلق، تحتاج دفع اشتراك البحث عن العمال</b><br>
+تواصل مع خدمتي لتدفع الاشتراك، <b>200 أوقية لمدة 15 يوم</b>، وبعدها يتفعّل حسابك وتبحث وتختار العامل اللي يناسبك.</div>
+<a class="btn" target="_blank" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("السلام عليكم، أنا "+me.name+"، رقمي "+me.phone+"، فتحت حساب في خدمتي وحسابي معلق، أبغى أدفع اشتراك البحث عن العمال 200 أوقية لمدة 15 يوم")}">💬 تواصل مع خدمتي في واتساب</a>
 <button class="btn light" onclick="registerCustomer()">دفعت، تحقق من تفعيلي</button>`}
 async function loadSettings(){try{let d=await db.collection("settings").doc("general").get();
 if(d.exists){(d.data().areas||[]).forEach(a=>{if(!AREAS.includes(a))AREAS.push(a)});
@@ -202,7 +205,7 @@ let list=all.filter(w=>w.available&&w.subEnd>Date.now()).sort((a,b)=>(b.createdA
 $("homeStats").innerHTML=`<div class="stats"><div class="card"><b>${list.length}</b><br>عامل متاح</div><div class="card"><b>${allJobs().length}</b><br>خدمة</div><div class="card"><b>${AREAS.length}</b><br>حي</div></div>`;
 $("recentBox").innerHTML=list.length?(paid()?`<div class="cat">✨ آخر العمال المنضمين</div>`+list.slice(0,6).map(workerCard).join(""):
 `<div class="welcome"><h2>مرحب بيك في خدمتي 👋</h2>في ${list.length} عامل متاح ينتظرك
-<button class="btn gold" onclick="go('customerReg')">ابحث عن عمال</button></div>`):"";
+<button class="btn gold" onclick="go('customerReg')">أنا أبحث عن عامل</button></div>`):"";
 let recent=all.filter(w=>w.createdAt).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
 $("activityBox").innerHTML=recent.length?`<div class="cat">🔥 نشاط المنصة</div>`+recent.map(w=>`<div class="activity">✨ انضم عامل <b>${w.job}</b> جديد في ${w.area}</div>`).join(""):"";
 }catch(e){}}
@@ -228,7 +231,7 @@ async function sendOrder(wid,wname){if(!paid())return go("customerReg");
 let details=prompt("اكتب تفاصيل الطلب ل "+wname);if(!details)return;
 await db.collection("orders").add({workerId:wid,workerName:wname,customerName:me.name,customerPhone:me.phone,customerWa:me.waPhone||me.phone,area:me.area,details,status:"قيد الانتظار",customerRated:false,workerRated:false,createdAt:Date.now()});
 alert("وصل طلبك، تابع حالته وقيم العامل من متابعة طلباتي")}
-async function myOrders(){if(!me)return alert("سجل أول مرة باسمك ورقمك");
+async function myOrders(){if(!me)return alert("افتح حسابك أول مرة باسمك ورقمك");
 let snap=await db.collection("orders").where("customerPhone","==",me.phone).get();
 let list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);
 $("ordersBox").innerHTML=list.map(o=>`<div class="card"><b>${o.workerName}</b><br>${o.details}<br>الحالة: ${o.status}
@@ -239,7 +242,7 @@ await db.collection("workers").doc(workerId).update({ratingSum:firebase.firestor
 await db.collection("orders").doc(orderId).update({customerRated:true});alert("شكرًا، وصل تقييمك ⭐");myOrders()}
 async function rateCustomer(orderId,phone,n){
 await db.collection("customers").doc(phone).set({ratingSum:firebase.firestore.FieldValue.increment(n),ratingCount:firebase.firestore.FieldValue.increment(1)},{merge:true});
-await db.collection("orders").doc(orderId).update({workerRated:true});alert("شكرًا، وصل تقييمك للزبون ⭐")}
+await db.collection("orders").doc(orderId).update({workerRated:true});alert("شكرًا، وصل تقييمك ⭐")}
 function compressPhoto(file){return new Promise(res=>{if(!file)return res("");
 let img=new Image();img.onload=()=>{let c=document.createElement("canvas"),s=Math.min(1,300/img.width);
 c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
@@ -252,14 +255,14 @@ let photo=await compressPhoto($("wPhoto").files[0]);
 await db.collection("workers").doc(cred.user.uid).set({name,phone,job:$("wJob").value,area:$("wArea").value,
 age:$("wAge").value,exp:$("wExp").value,salary:$("wSalary").value.trim(),bio:$("wBio").value.trim(),
 photo,available:true,subEnd:Date.now()+3650*86400000,activatedOnce:true,ratingSum:0,ratingCount:0,createdAt:Date.now()});
-alert("تم التسجيل مجاناً، سيرتك الذاتية ظاهرة للزبائن المشتركين");openDash()}catch(e){alert("خطأ: "+e.message)}}
+alert("تم التسجيل مجاناً، سيرتك الذاتية ظاهرة للي يبحثون عن عامل");openDash()}catch(e){alert("خطأ: "+e.message)}}
 async function loginWorker(){try{await auth.signInWithEmailAndPassword(phoneEmail($("wPhone").value.trim()),$("wPass").value);openDash()}
 catch(e){alert("الهاتف أو كلمة المرور غلط")}}
 function shareWorker(){if(!myWorker)return;
 let text=`السلام عليكم، أنا ${myWorker.name}، ${myWorker.job} في ${myWorker.area}.\n${myWorker.exp?"خبرتي "+myWorker.exp+" سنة.\n":""}${myWorker.salary?"سعري: "+myWorker.salary+"\n":""}شوف سيرتي الذاتية واطلبني من منصة خدمتي:\nhttps://mavtoh24-cloud.github.io/khidmati/`;
 window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
 async function openDash(){let d=await db.collection("workers").doc(auth.currentUser.uid).get();
-if(!d.exists)return alert("ما لقينا حساب عامل بهذا الرقم");
+if(!d.exists)return alert("ما لقينا حساب بهذا الرقم");
 myWorker={id:d.id,...d.data()};go("workerDash");renderDash();
 db.collection("orders").where("workerId","==",myWorker.id).onSnapshot(async snap=>{
 let list=snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.createdAt-a.createdAt);
@@ -267,17 +270,17 @@ let fresh=list.filter(o=>o.status==="قيد الانتظار").length;
 let cards=[];
 for(let o of list){let c={};try{let cd=await db.collection("customers").doc(o.customerPhone).get();if(cd.exists)c=cd.data()}catch(e){}
 cards.push(`<div class="card"><b>${o.customerName}</b> - ${o.area}<br>${stars(c)}<br>${o.details}<br>الحالة: ${o.status}
-<div class="row"><a class="btn small" href="${wa(o.customerWa||o.customerPhone)}" target="_blank">💬 واتساب الزبون</a>
+<div class="row"><a class="btn small" href="${wa(o.customerWa||o.customerPhone)}" target="_blank">💬 واتساب</a>
 <button class="btn small" onclick="setOrder('${o.id}','مقبول')">قبول</button>
 <button class="btn small light" onclick="setOrder('${o.id}','مرفوض')">رفض</button></div>
-${o.status==="مقبول"&&!o.workerRated?`قيّم الزبون بالنجوم:${rateBtns("rateCustomer",o.id,o.customerPhone)}`:""}
-${o.workerRated?"⭐ تم تقييمك للزبون":""}</div>`)}
+${o.status==="مقبول"&&!o.workerRated?`قيّمه بالنجوم:${rateBtns("rateCustomer",o.id,o.customerPhone)}`:""}
+${o.workerRated?"⭐ تم تقييمك له":""}</div>`)}
 $("wOrders").innerHTML=(fresh?`<div class="warn">🔔 عندك ${fresh} طلب جديد</div>`:"")+(cards.join("")||"<p>ما في طلبات</p>")})}
 function renderDash(){
 $("dashInfo").innerHTML=`<div class="card"><img src="${myWorker.photo||""}" style="width:95px;height:95px;border-radius:50%;object-fit:cover">
 <h2>${myWorker.name}</h2>${myWorker.job} - ${myWorker.area}<br>${stars(myWorker)}<br>
 <span class="badge ${myWorker.available?"":"off"}">${myWorker.available?"🟢 متاح الآن":"🔴 متوقف"}</span><br>
-✅ حسابك مجاني وسيرتك ظاهرة للزبائن المشتركين</div>`;
+✅ حسابك مجاني وسيرتك ظاهرة للي يبحثون عن عامل</div>`;
 $("availBtn").textContent=myWorker.available?"أنا متاح للشغل ✅ (اضغط للإيقاف)":"أنا متوقف ⏸️ (اضغط للتشغيل)";
 $("eName").value=myWorker.name;$("eArea").value=myWorker.area;$("eAge").value=myWorker.age||"";
 $("eExp").value=myWorker.exp||"";$("eSalary").value=myWorker.salary||"";$("eBio").value=myWorker.bio||""}
@@ -301,7 +304,7 @@ $("adminLogs").innerHTML=logs.map(l=>`<div class="card">${l.text}<br>${new Date(
 renderAdmin()}
 function renderAdmin(){let q=($("search").value||"").trim(),match=x=>!q||x.name?.includes(q)||x.phone?.includes(q);
 let now=Date.now(),paidCustomers=allCustomers.filter(c=>c.accessEnd>now).length;
-$("adminStats").innerHTML=`<div class="card">عمال: ${allWorkers.length} | زبائن: ${allCustomers.length} | زبون مشترك شغال: ${paidCustomers} | طلبات: ${allOrders.length}</div>`;
+$("adminStats").innerHTML=`<div class="card">يريدون العمل: ${allWorkers.length} | يبحثون عن عامل: ${allCustomers.length} | حساب مفعّل: ${paidCustomers} | طلبات: ${allOrders.length}</div>`;
 $("adminWorkers").innerHTML=allWorkers.filter(match).map(w=>`
 <div class="card"><b>${w.name}</b> - ${w.job} - ${w.area}<br>${stars(w)}<br>${w.phone} | ${w.available?"🟢 متاح":"🔴 متوقف"} | ${w.subEnd>now?"ظاهر":"مخفي"}
 <div class="row"><a class="btn small" href="${wa(w.phone)}" target="_blank">واتساب</a>
@@ -309,17 +312,17 @@ $("adminWorkers").innerHTML=allWorkers.filter(match).map(w=>`
 <div class="row"><button class="btn small gold" onclick="stopWorker('${w.id}')">إخفاء</button>
 <button class="btn small light" onclick="delWorker('${w.id}')">حذف</button></div></div>`).join("");
 $("adminCustomers").innerHTML=allCustomers.filter(match).map(c=>{let days=Math.max(0,Math.ceil(((c.accessEnd||0)-now)/86400000));
-return `<div class="card"><b>${c.name}</b> - ${c.area}<br>${stars(c)}<br>${c.phone}<br>اشتراكه باقي: <b>${days} يوم</b>
-<div class="row"><a class="btn small" href="${wa(c.waPhone||c.phone)}" target="_blank">واتساب الزبون</a>
-<button class="btn small gold" onclick="activateCustomer('${c.id}')">فعّل 15 يوم / 200</button></div></div>`}).join("");
+return `<div class="card"><b>${c.name}</b> - ${c.area}<br>${stars(c)}<br>${c.phone}<br>${days>0?"حسابه مفعّل، باقي: <b>"+days+" يوم</b>":"⏳ <b>حسابه معلق</b>"}
+<div class="row"><a class="btn small" href="${wa(c.waPhone||c.phone)}" target="_blank">واتساب</a>
+<button class="btn small gold" onclick="activateCustomer('${c.id}')">فعّل حسابه 15 يوم / 200</button></div></div>`}).join("");
 $("adminOrders").innerHTML=allOrders.map(o=>`<div class="card"><b>${o.customerName}</b> ← ${o.workerName}<br>${o.details}<br>${o.status}</div>`).join("")}
 async function activateCustomer(id){let c=allCustomers.find(x=>x.id===id);
 let base=Math.max(Date.now(),c.accessEnd||0);
 await db.collection("customers").doc(id).update({accessEnd:base+15*86400000});
-await db.collection("logs").add({text:"اشتراك زبون "+c.name+" 15 يوم / 200 أوقية",at:Date.now()});loadAdmin()}
+await db.collection("logs").add({text:"تفعيل حساب "+c.name+" 15 يوم / 200 أوقية",at:Date.now()});loadAdmin()}
 async function showWorker(id){await db.collection("workers").doc(id).update({subEnd:Date.now()+3650*86400000,available:true});loadAdmin()}
 async function stopWorker(id){await db.collection("workers").doc(id).update({subEnd:0,available:false});loadAdmin()}
-async function delWorker(id){if(confirm("حذف العامل نهائيًا؟")){await db.collection("workers").doc(id).delete();loadAdmin()}}
+async function delWorker(id){if(confirm("حذف الحساب نهائيًا؟")){await db.collection("workers").doc(id).delete();loadAdmin()}}
 async function addSetting(key,inputId){let v=$(inputId).value.trim();if(!v)return;
 if(key==="areas"){if(!AREAS.includes(v))AREAS.push(v)}
 else if(!allJobs().some(x=>x[0]===v))CATS[4][1].push([v,"🛠️"]);
