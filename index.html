@@ -29,6 +29,8 @@ input,select,textarea{width:100%;padding:15px;margin:7px 0;border:1px solid #cbd
 .new{background:#fef3c7;color:#92400e}.off{background:#fee2e2;color:#991b1b}
 .cv{background:#f6f8f6;border-radius:14px;padding:11px;margin-top:11px;line-height:1.9;font-size:15px}
 .warn{background:#fef3c7;padding:13px;border-radius:14px;margin:10px 0;line-height:1.9}
+.welcome{background:#fff;padding:22px 18px;border-radius:20px;margin:12px 0;box-shadow:0 4px 18px #1232;text-align:center;line-height:1.9;font-size:17px}
+.welcome h2{color:#064e3b;margin:4px 0}
 nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -3px 18px #0002;display:flex;z-index:9}
 nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-weight:800;color:#064e3b}
 .adminlink{text-align:center;color:#ffffffcc;margin-top:12px;cursor:pointer}
@@ -53,8 +55,8 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <div class="adminlink" onclick="go('adminLogin')">الإدارة</div></div>
 <div id="homeStats"></div><div id="activityBox"></div><div id="recentBox"></div><div id="homeCats"></div></section>
 
-<section id="customerReg" class="hidden"><h1>تسجيل زبون</h1>
-<div class="warn">🔎 عشان تبحث وتختار بين العمال وتشوف أرقامهم، اشترك <b>200 أوقية لمدة 15 يوم</b>.<br>الدفع عن طريق التواصل مع الإدارة واتساب.</div>
+<section id="customerReg" class="hidden"><h1>مرحب بيك في خدمتي 👋</h1>
+<div class="welcome">فرحانين بيك معانا.<br>سجل اسمك ورقم تلفونك، وبعدها تواصل مع خدمتي لتدفع اشتراك البحث عن العمال.</div>
 <input id="cName" placeholder="الاسم"><input id="cPhone" placeholder="رقم الهاتف" inputmode="tel">
 <input id="cWa" placeholder="رقم الواتساب" inputmode="tel"><select id="cArea"></select>
 <label class="check"><input type="checkbox" id="cAgree"><span>أوافق على <a href="#" onclick="go('terms');return false">قواعد وشروط الاستخدام</a></span></label>
@@ -80,7 +82,8 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <button class="btn" onclick="registerWorker()">تسجيل جديد</button>
 <button class="btn gold" onclick="loginWorker()">دخول بحسابي</button></section>
 
-<section id="workerDash" class="hidden"><h1>لوحتي</h1><div id="dashInfo"></div><div id="activateBox"></div>
+<section id="workerDash" class="hidden"><h1>لوحتي</h1><div id="dashInfo"></div>
+<button class="btn gold" onclick="shareWorker()">📲 مشاركة سيرتي في واتساب</button>
 <button class="btn" id="availBtn" onclick="toggleAvail()"></button>
 <h2>طلبات الزبائن</h2><div id="wOrders"></div><h2>تعديل سيرتي الذاتية</h2>
 <input id="eName" placeholder="الاسم">
@@ -166,14 +169,16 @@ return jobs.length?`<div class="cat">${c[0]}</div><div class="grid">${jobs.map(j
 function searchJob(){let q=$("homeSearch").value.trim(),j=allJobs().find(x=>x[0].includes(q));
 j?openJob(j[0]):(go("services"),$("svcSearch").value=q,renderServices())}
 function openJob(job){if(paid())return showWorkers(job);
-sessionStorage.setItem("job",job);go("customerReg");showPay();
-alert(me?"اشترك 200 أوقية لمدة 15 يوم عشان تشوف العمال":"سجل اسمك ورقمك أول، وبعدها اشترك عشان تشوف العمال")}
+sessionStorage.setItem("job",job);go("customerReg");showPay()}
 function showPay(){if(!me)return;
 if(paid()){let days=Math.ceil((me.accessEnd-Date.now())/86400000);
-$("payBox").innerHTML=`<div class="warn">✅ اشتراكك شغال، باقي لك ${days} يوم</div>
+$("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${me.name} 👋</h2>
+✅ اشتراكك شغال، باقي لك ${days} يوم<br>ابحث واختر العامل اللي يناسبك</div>
 <button class="btn gold" onclick="go('services')">ابحث واختر عامل</button>`;return}
-$("payBox").innerHTML=`<div class="warn">🔒 البحث عن العمال مقفل لين يتفعل اشتراكك<br><b>200 أوقية لمدة 15 يوم</b></div>
-<a class="btn" target="_blank" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("السلام عليكم، أنا "+me.name+"، رقمي "+me.phone+"، أبغى أدفع 200 أوقية اشتراك 15 يوم في خدمتي عشان أبحث عن عامل")}">💬 ادفع عن طريق واتساب الإدارة</a>
+$("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${me.name} 👋</h2>
+تم تسجيلك بنجاح، فرحانين بيك معانا.<br>
+تواصل مع خدمتي لتدفع اشتراك البحث عن العمال، <b>200 أوقية لمدة 15 يوم</b>، وبعدها تبحث وتختار العامل اللي يناسبك.</div>
+<a class="btn" target="_blank" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("السلام عليكم، أنا "+me.name+"، رقمي "+me.phone+"، سجلت في خدمتي وأبغى أدفع اشتراك البحث عن العمال 200 أوقية لمدة 15 يوم")}">💬 تواصل مع خدمتي في واتساب</a>
 <button class="btn light" onclick="registerCustomer()">دفعت، تحقق من تفعيلي</button>`}
 async function loadSettings(){try{let d=await db.collection("settings").doc("general").get();
 if(d.exists){(d.data().areas||[]).forEach(a=>{if(!AREAS.includes(a))AREAS.push(a)});
@@ -197,7 +202,7 @@ let all=snap.docs.map(d=>({id:d.id,...d.data()}));
 let list=all.filter(w=>w.available&&w.subEnd>Date.now()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 $("homeStats").innerHTML=`<div class="stats"><div class="card"><b>${list.length}</b><br>عامل متاح</div><div class="card"><b>${allJobs().length}</b><br>خدمة</div><div class="card"><b>${AREAS.length}</b><br>حي</div></div>`;
 $("recentBox").innerHTML=list.length?(paid()?`<div class="cat">✨ آخر العمال المنضمين</div>`+list.slice(0,6).map(workerCard).join(""):
-`<div class="card">🔒 في ${list.length} عامل متاح<br>اشترك 200 أوقية لمدة 15 يوم عشان تشوفهم وتختار بينهم
+`<div class="welcome"><h2>مرحب بيك في خدمتي 👋</h2>في ${list.length} عامل متاح ينتظرك<br>سجل وتواصل مع خدمتي لتدفع اشتراك البحث عن العمال
 <button class="btn gold" onclick="go('customerReg')">أنا زبون، أبغى عامل</button></div>`):"";
 let recent=all.filter(w=>w.createdAt).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
 $("activityBox").innerHTML=recent.length?`<div class="cat">🔥 نشاط المنصة</div>`+recent.map(w=>`<div class="activity">✨ انضم عامل <b>${w.job}</b> جديد في ${w.area}</div>`).join(""):"";
@@ -251,6 +256,9 @@ photo,available:true,subEnd:Date.now()+3650*86400000,activatedOnce:true,ratingSu
 alert("تم التسجيل مجاناً، سيرتك الذاتية ظاهرة للزبائن المشتركين");openDash()}catch(e){alert("خطأ: "+e.message)}}
 async function loginWorker(){try{await auth.signInWithEmailAndPassword(phoneEmail($("wPhone").value.trim()),$("wPass").value);openDash()}
 catch(e){alert("الهاتف أو كلمة المرور غلط")}}
+function shareWorker(){if(!myWorker)return;
+let text=`السلام عليكم، أنا ${myWorker.name}، ${myWorker.job} في ${myWorker.area}.\n${myWorker.exp?"خبرتي "+myWorker.exp+" سنة.\n":""}${myWorker.salary?"سعري: "+myWorker.salary+"\n":""}شوف سيرتي الذاتية واطلبني من منصة خدمتي:\nhttps://mavtoh24-cloud.github.io/khidmati/`;
+window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
 async function openDash(){let d=await db.collection("workers").doc(auth.currentUser.uid).get();
 if(!d.exists)return alert("ما لقينا حساب عامل بهذا الرقم");
 myWorker={id:d.id,...d.data()};go("workerDash");renderDash();
@@ -271,7 +279,6 @@ $("dashInfo").innerHTML=`<div class="card"><img src="${myWorker.photo||""}" styl
 <h2>${myWorker.name}</h2>${myWorker.job} - ${myWorker.area}<br>${stars(myWorker)}<br>
 <span class="badge ${myWorker.available?"":"off"}">${myWorker.available?"🟢 متاح الآن":"🔴 متوقف"}</span><br>
 ✅ حسابك مجاني وسيرتك ظاهرة للزبائن المشتركين</div>`;
-$("activateBox").innerHTML="";
 $("availBtn").textContent=myWorker.available?"أنا متاح للشغل ✅ (اضغط للإيقاف)":"أنا متوقف ⏸️ (اضغط للتشغيل)";
 $("eName").value=myWorker.name;$("eArea").value=myWorker.area;$("eAge").value=myWorker.age||"";
 $("eExp").value=myWorker.exp||"";$("eSalary").value=myWorker.salary||"";$("eBio").value=myWorker.bio||""}
