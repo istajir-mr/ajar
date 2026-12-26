@@ -49,14 +49,13 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <p>شغالة منزل، مربية أطفال، عامل بناء، معلم، شوفير، سباك، كهربائي، وكل الأعمال الأخرى في موريتانيا</p>
 <input class="search" id="homeSearch" placeholder="🔎 ابحث عن عامل أو خدمة" onkeydown="if(event.key==='Enter')searchJob()">
 <div class="chips" id="chips"></div>
-<button class="btn gold" onclick="go('customerReg')">أنا زبون، أبغى عامل</button>
-<button class="btn" onclick="go('workerAuth')">أنا عامل، أحط سيرتي الذاتية</button>
+<button class="btn gold" onclick="go('customerReg')">ابحث عن عمال</button>
+<button class="btn" onclick="go('workerAuth')">أنا باحث عن عمل</button>
 <div class="adminlink" onclick="go('terms')">قواعد وشروط الاستخدام</div>
 <div class="adminlink" onclick="go('adminLogin')">الإدارة</div></div>
 <div id="homeStats"></div><div id="activityBox"></div><div id="recentBox"></div><div id="homeCats"></div></section>
 
-<section id="customerReg" class="hidden"><h1>مرحب بيك في خدمتي 👋</h1>
-<div class="welcome">فرحانين بيك معانا.<br>سجل اسمك ورقم تلفونك، وبعدها تواصل مع خدمتي لتدفع اشتراك البحث عن العمال.</div>
+<section id="customerReg" class="hidden"><h1>تسجيل</h1>
 <input id="cName" placeholder="الاسم"><input id="cPhone" placeholder="رقم الهاتف" inputmode="tel">
 <input id="cWa" placeholder="رقم الواتساب" inputmode="tel"><select id="cArea"></select>
 <label class="check"><input type="checkbox" id="cAgree"><span>أوافق على <a href="#" onclick="go('terms');return false">قواعد وشروط الاستخدام</a></span></label>
@@ -70,8 +69,8 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 <section id="workers" class="hidden"><h1 id="workersTitle"></h1><div id="workerList"></div>
 <button class="btn light" onclick="go('services')">رجوع للخدمات</button></section>
 
-<section id="workerAuth" class="hidden"><h1>سيرتي الذاتية</h1>
-<div class="warn">✅ تسجيل العامل مجاني. حط سيرتك الذاتية وواتسابك ونوع عملك، والزبائن يبحثون ويختارون.</div>
+<section id="workerAuth" class="hidden"><h1>أنا باحث عن عمل</h1>
+<div class="warn">✅ التسجيل مجاني. حط سيرتك الذاتية وواتسابك ونوع عملك، والزبائن يبحثون ويختارون.</div>
 <input id="wName" placeholder="الاسم الكامل"><input id="wPhone" placeholder="رقم الهاتف والواتساب" inputmode="tel">
 <input id="wPass" type="password" placeholder="كلمة المرور">
 <div class="row"><input id="wAge" type="number" placeholder="العمر"><input id="wExp" type="number" placeholder="سنوات الخبرة"></div>
@@ -135,7 +134,7 @@ nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:14px;font-
 
 <a class="waFloat" target="_blank" href="https://wa.me/22222829705?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D8%BA%D9%89%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%AE%D8%AF%D9%85%D8%AA%D9%8A">💬 واتساب الإدارة</a>
 <nav><button onclick="go('home')">🏠<br>الرئيسية</button><button onclick="go('services')">🧰<br>الخدمات</button>
-<button onclick="go('customerReg')">👤<br>أنا زبون</button><button onclick="go('workerAuth')">📄<br>أنا عامل</button></nav>
+<button onclick="go('customerReg')">🔎<br>ابحث عن عمال</button><button onclick="go('workerAuth')">📄<br>باحث عن عمل</button></nav>
 
 <script>
 const ADMIN_WA="22222829705";
@@ -169,12 +168,12 @@ return jobs.length?`<div class="cat">${c[0]}</div><div class="grid">${jobs.map(j
 function searchJob(){let q=$("homeSearch").value.trim(),j=allJobs().find(x=>x[0].includes(q));
 j?openJob(j[0]):(go("services"),$("svcSearch").value=q,renderServices())}
 function openJob(job){if(paid())return showWorkers(job);
-sessionStorage.setItem("job",job);go("customerReg");showPay()}
+sessionStorage.setItem("job",job);go("customerReg");if(me)showPay()}
 function showPay(){if(!me)return;
 if(paid()){let days=Math.ceil((me.accessEnd-Date.now())/86400000);
 $("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${me.name} 👋</h2>
 ✅ اشتراكك شغال، باقي لك ${days} يوم<br>ابحث واختر العامل اللي يناسبك</div>
-<button class="btn gold" onclick="go('services')">ابحث واختر عامل</button>`;return}
+<button class="btn gold" onclick="go('services')">ابحث عن عمال</button>`;return}
 $("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${me.name} 👋</h2>
 تم تسجيلك بنجاح، فرحانين بيك معانا.<br>
 تواصل مع خدمتي لتدفع اشتراك البحث عن العمال، <b>200 أوقية لمدة 15 يوم</b>، وبعدها تبحث وتختار العامل اللي يناسبك.</div>
@@ -182,7 +181,7 @@ $("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي 
 <button class="btn light" onclick="registerCustomer()">دفعت، تحقق من تفعيلي</button>`}
 async function loadSettings(){try{let d=await db.collection("settings").doc("general").get();
 if(d.exists){(d.data().areas||[]).forEach(a=>{if(!AREAS.includes(a))AREAS.push(a)});
-(d.data().jobs||[]).forEach(j=>{if(!allJobs().some(x=>x[0]===j))CATS[4][1].push([j,"🛠️"])})}}catch(e){}fillSelects();loadHomeAlive();if(me)showPay()}
+(d.data().jobs||[]).forEach(j=>{if(!allJobs().some(x=>x[0]===j))CATS[4][1].push([j,"🛠️"])})}}catch(e){}fillSelects();loadHomeAlive()}
 loadSettings();
 const phoneEmail=p=>p.replace(/\D/g,"")+"@khidmati.app";
 const wa=p=>"https://wa.me/222"+String(p||"").replace(/\D/g,"").replace(/^222/,"");
@@ -202,8 +201,8 @@ let all=snap.docs.map(d=>({id:d.id,...d.data()}));
 let list=all.filter(w=>w.available&&w.subEnd>Date.now()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 $("homeStats").innerHTML=`<div class="stats"><div class="card"><b>${list.length}</b><br>عامل متاح</div><div class="card"><b>${allJobs().length}</b><br>خدمة</div><div class="card"><b>${AREAS.length}</b><br>حي</div></div>`;
 $("recentBox").innerHTML=list.length?(paid()?`<div class="cat">✨ آخر العمال المنضمين</div>`+list.slice(0,6).map(workerCard).join(""):
-`<div class="welcome"><h2>مرحب بيك في خدمتي 👋</h2>في ${list.length} عامل متاح ينتظرك<br>سجل وتواصل مع خدمتي لتدفع اشتراك البحث عن العمال
-<button class="btn gold" onclick="go('customerReg')">أنا زبون، أبغى عامل</button></div>`):"";
+`<div class="welcome"><h2>مرحب بيك في خدمتي 👋</h2>في ${list.length} عامل متاح ينتظرك
+<button class="btn gold" onclick="go('customerReg')">ابحث عن عمال</button></div>`):"";
 let recent=all.filter(w=>w.createdAt).sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
 $("activityBox").innerHTML=recent.length?`<div class="cat">🔥 نشاط المنصة</div>`+recent.map(w=>`<div class="activity">✨ انضم عامل <b>${w.job}</b> جديد في ${w.area}</div>`).join(""):"";
 }catch(e){}}
