@@ -12,14 +12,25 @@
 body{margin:0;background:#f3f5f3;color:#12261c;padding-bottom:90px}
 main{max-width:560px;margin:auto;padding:16px}
 .hidden{display:none!important}
-.hero{min-height:92svh;margin:-16px -16px 0;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(4,47,36,.05) 30%,rgba(4,47,36,.75)),url('447fc952-f505-78b5-c14d-b071a1a6440e.jpeg') center/cover no-repeat #064e3b;color:#fff;border-radius:0 0 28px 28px}
-.heroBox{text-align:center;margin-bottom:14px}
-.logo{font-size:56px;font-weight:900;line-height:1.1;background:linear-gradient(90deg,#047857,#059669,#d4a017);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px #fff)}
-.slogan{font-size:27px;font-weight:900;color:#047857;margin:2px 0 8px;text-shadow:0 2px 8px #fff,0 0 14px #fff}
-.heroDesc{color:#000;font-size:18px;font-weight:800;line-height:1.8;margin:0;text-shadow:0 1px 8px #fff,0 0 16px #fff}
+.hero{margin:-16px -16px 0;padding:26px 20px 22px;background:linear-gradient(160deg,#eaf7f1 0%,#ffffff 45%,#fdf6e0 100%);border-radius:0 0 34px 34px;overflow:hidden}
+.logoRow{display:flex;align-items:center;gap:10px}
+.pin{font-size:44px;line-height:1}
+.logo{font-size:46px;font-weight:900;line-height:1.1;color:#047857}
+.logoSub{font-size:14px;font-weight:700;color:#8a6d1a}
+.headline{font-size:42px;font-weight:900;line-height:1.35;color:#0b2e4f;margin:22px 0 6px}
+.headline span{color:#059669}
+.heroDesc{color:#334155;font-size:18px;font-weight:700;line-height:1.8;margin:0 0 16px}
+.discover{display:inline-block;background:#059669;color:#fff;border:0;border-radius:30px;padding:14px 30px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px #05966955}
+.trust{display:flex;gap:14px;margin:18px 0 4px;color:#0b2e4f;font-weight:800;font-size:14px}
+.trust div{flex:1;text-align:center}
+.trust b{display:block;font-size:22px}
+.heroImg{height:300px;margin:16px -20px 0;background:url('home.jpeg') center 42%/cover no-repeat #d9e8dd}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.tile{background:#fff;border-radius:18px;padding:14px 2px 10px;text-align:center;font-weight:800;font-size:14px;color:#0b2e4f;box-shadow:0 4px 14px #1232;cursor:pointer}
+.tile i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:0 auto 7px;border-radius:50%;font-style:normal;font-size:26px;color:#fff}
 .search,input,select,textarea{width:100%;padding:15px;margin:7px 0;border:1px solid #cbd5cf;border-radius:14px;font-size:17px;background:#fff}
 .chips{display:flex;gap:8px;overflow:auto;padding:14px 0 4px;scrollbar-width:none}
-.chip{flex:0 0 auto;background:#ffffff2b;color:#fff;border:1px solid #ffffff66;padding:10px 16px;border-radius:30px;font-weight:700}
+.chip{flex:0 0 auto;background:#047857;color:#fff;border:0;padding:10px 16px;border-radius:30px;font-weight:700}
 .btn{display:block;width:100%;padding:16px;margin:10px 0;border:0;border-radius:16px;background:#067647;color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
 .gold{background:#d4af37;color:#12261c}.light{background:#e7ece8;color:#12261c}.red{background:#dc2626}
 .small{padding:11px;font-size:15px;margin:5px 0}
@@ -41,7 +52,7 @@ h1{text-align:center;color:#064e3b}
 .welcome h2{color:#064e3b;margin:4px 0}
 nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -3px 18px #0002;display:flex;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:13px;font-weight:800;color:#064e3b}
-.adminlink{text-align:center;color:#ffffffcc;margin-top:12px;cursor:pointer}
+.adminlink{text-align:center;color:#64748b;margin-top:12px;cursor:pointer;font-weight:700}
 .cat{font-size:21px;font-weight:900;color:#064e3b;margin:22px 4px 4px}
 .waFloat{position:fixed;left:14px;bottom:150px;z-index:8;background:#25d366;color:#fff;text-decoration:none;width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:25px;border-radius:50%;box-shadow:0 6px 20px #0004}
 .check{display:flex;gap:9px;align-items:flex-start;background:#fff;padding:13px;border-radius:14px;margin:10px 0;line-height:1.7}
@@ -64,10 +75,30 @@ summary{font-weight:900;color:#064e3b;cursor:pointer}
 <main>
 <section id="home">
 <div class="hero">
-<div class="heroBox">
-<div class="logo">خدمتي ✦</div>
-<div class="slogan">أصبح العمل أسهل</div>
-<p class="heroDesc">شغالة منزل، مربية أطفال، عامل بناء، معلم، شوفير، سباك، كهربائي، وكل الأعمال الأخرى في موريتانيا</p>
+<div class="logoRow"><div class="pin">📍</div><div>
+<div class="logo">خدمتي</div>
+<div class="logoSub">منصتك الموثوقة للخدمات في موريتانيا</div>
+</div></div>
+<div class="headline">كل المهن...<br><span>في مكان واحد</span></div>
+<p class="heroDesc">عاملات وعمال موثوقون، خدمات قريبة منك في جميع ولايات موريتانيا</p>
+<button class="discover" onclick="go('services')">اكتشف الخدمات ←</button>
+<div class="trust">
+<div><b>🛡️</b>عمال موثوقون</div>
+<div><b>📍</b>متاح في كل مكان</div>
+<div><b>🕐</b>طلب سريع وآمن</div>
+</div>
+<div class="heroImg"></div>
+<div class="tiles">
+<div class="tile" onclick="openJob('عاملة منزل')"><i style="background:#0d9488">🏠</i>عاملة منزل</div>
+<div class="tile" onclick="openJob('مربية أطفال')"><i style="background:#ec4899">👶</i>مربية أطفال</div>
+<div class="tile" onclick="openJob('عامل بناء')"><i style="background:#f59e0b">🧱</i>عامل بناء</div>
+<div class="tile" onclick="openJob('معلم')"><i style="background:#2563eb">📚</i>معلم</div>
+<div class="tile" onclick="openJob('سائق')"><i style="background:#16a34a">🚗</i>سائق</div>
+<div class="tile" onclick="openJob('سباكة')"><i style="background:#0284c7">🔧</i>سباك</div>
+<div class="tile" onclick="openJob('كهرباء')"><i style="background:#eab308">💡</i>كهربائي</div>
+<div class="tile" onclick="openJob('نجارة')"><i style="background:#b45309">🪚</i>نجار</div>
+<div class="tile" onclick="openJob('طباخ')"><i style="background:#dc2626">👨‍🍳</i>طباخ</div>
+<div class="tile" onclick="openJob('حارس')"><i style="background:#334155">🛡️</i>حارس</div>
 </div>
 <input class="search" id="homeSearch" style="display:none" placeholder="🔎 ابحث عن عامل أو خدمة">
 <div class="chips" id="chips" style="display:none"></div>
@@ -350,7 +381,7 @@ const registerCustomer=run(async()=>{
  try{
   await authAction(async()=>{
    const cred=await auth.createUserWithEmailAndPassword(phoneEmail(phone),code);
-   const data={name,phone,waPhone:phone,area:$("cArea").value,accessEnd:0,blocked:false,uid:cred.user.uid,createdAt:Date.now()};
+   const data={name,phone,waPhone:phone,code,area:$("cArea").value,accessEnd:0,blocked:false,uid:cred.user.uid,createdAt:Date.now()};
    await db.collection("customers").doc(phone).set(data);
    me={...data,id:phone};
   });
@@ -365,6 +396,7 @@ const loginCustomer=run(async()=>{
   const d=await db.collection("customers").doc(phone).get();
   if(!d.exists||d.data().uid!==cred.user.uid)throw Error("ما لقينا حساب الزبون");
   me={...d.data(),id:d.id};myWorker=null;
+  if(d.data().code!==code)db.collection("customers").doc(phone).update({code});
  });
  showPay();heartbeat();loadHomeAlive();renderServices();
  const job=sessionStorage.getItem("job");
@@ -628,7 +660,7 @@ function adminWorkerRow(w){
 function adminCustomerRow(c){
  const days=Math.max(0,Math.ceil(((c.accessEnd||0)-Date.now())/DAY));
  return `<div class="adminRow"><b>${esc(c.name)}</b> <span class="badge ${c.blocked?"off":days?"":"new"}">${c.blocked?"موقوف":days?"مفعّل، باقي "+days+" يوم":"ينتظر التفعيل"}</span><br>
- 📞 ${esc(c.phone)} | ${esc(c.area)}<br>${stars(c)}<br><small>سجل: ${date(c.createdAt)}</small>
+ 📞 ${esc(c.phone)} | 🔑 ${esc(c.code||"ما انحفظ بعد")} | ${esc(c.area)}<br>${stars(c)}<br><small>سجل: ${date(c.createdAt)}</small>
  <div class="acts"><a class="btn" href="${wa(c.phone)}" target="_blank" rel="noopener">واتساب</a>
  <button class="btn gold" onclick="activateCustomer('${c.id}')">فعّل 15 يوم / 200</button>
  <button class="btn light" onclick="closeCustomer('${c.id}')">${c.blocked?"فك الإغلاق":"إغلاق"}</button>
