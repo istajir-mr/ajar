@@ -532,7 +532,7 @@ nav button.selected{background:var(--g800);color:#fff}
 
 <script>
 const ADMIN_WA='22222829705',ADMIN_EMAIL='mavtoh24@gmail.com',OTHER_JOB_LABEL='أخرى';
-const VERIFY_WAIT_MS=30*1000,CV_WARMUP_2M_MS=2*60*1000,WARMUP_MS=5*60*1000,DAY=86400000;
+const VERIFY_WAIT_MS=30*1000,CV_WARMUP_2M_MS=2*60*1000,WARMUP_MS=5*60*1000,ROTATION_20M_MS=20*60*1000,DAY=86400000;
 const STATE_KEY='kh_view_state_v1',SESSION_HINT_KEY='kh_session_hint_v1',WORKER_DRAFT_KEY='kh_draft_worker_v1';
 const BLOCKED_TERMS=['بيع','للبيع','شراء','سوق','سيارة','هاتف','ايجار','إيجار','تعارف','دردشة','زواج','سياسة','انتخابات','قرض','ربح سريع'];
 
@@ -566,6 +566,35 @@ let cats=[
 const jobs=()=>cats.flatMap(c=>c[1]);
 const BASE_COUNTS={'سباكة':120,'تنظيف':156,'كهرباء':98,'تكييف':87,'عاملة منزل':110,'نجارة':76,'دهان':64};
 
+const LIVE_POOL_NAMES=[
+  'سيدي محمد ولد أحمد','فاطمة منت الشيخ','المختار ولد بلال','مريم منت سالم',
+  'عبد الله ولد باب','خديجة منت المختار','يحيى ولد يحيى','عائشة منت محمد',
+  'الشيخ ولد عمر','زينب منت أحمد','إبراهيم ولد سيدي','آمنة منت الشيخ',
+  'عثمان ولد محفوظ','مينة منت بلال','خالد ولد موسى','أم كلثوم منت سالم',
+  'سالم ولد الحسن','رقية منت يحيى','محفوظ ولد عثمان','صفية منت باب'
+];
+const LIVE_POOL_AREAS=[
+  'تفرغ زينة','لكصر','السبخة','عرفات','الرياض',
+  'دار النعيم','تيارت','توجنين','الميناء','نواذيبو','لعيون'
+];
+const LIVE_POOL_JOBS=[
+  {job:'سباكة',budget:'14,000 أوقية',details:'صيانة تمديدات مياه وتبديل صمام قبل المساء.'},
+  {job:'عاملة منزل',budget:'11,500 أوقية',details:'تنظيف وترتيب منزل عائلي مع متابعة يومية.'},
+  {job:'كهرباء',budget:'13,000 أوقية',details:'فحص قاطع رئيسي وإصلاح إنارة خارجية.'},
+  {job:'سائق',budget:'75,000 أوقية / شهر',details:'نقل يومي داخل الأحياء المركزية.'},
+  {job:'تكييف',budget:'16,000 أوقية',details:'تنظيف فلاتر وشحن غاز لوحدتي تبريد.'},
+  {job:'عامل بناء',budget:'10,000 أوقية / يوم',details:'أعمال ترميم جدار وترتيب ساحة.'}
+];
+const CV_VIEWER_NAMES=[
+  'متابع من تفرغ زينة','باحث من لكصر','زائر من عرفات',
+  'متفاعل من السبخة','مراجع من نواذيبو','متابع من لعيون'
+];
+const ARCHIVE_STATUS_TAGS=[
+  {label:'محجوز / تم أخذه',cls:'takenBadge'},
+  {label:'موقوف مؤقتاً',cls:'badge off'},
+  {label:'مكتمل',cls:'badge off'}
+];
+
 const M_FIRST=['محمد','سيدي','أحمد','عبد الله','المختار','باب','بلال','الحسن','يحيى','إبراهيم','الشيخ','عمر','سالم','عثمان','محفوظ','موسى','خالد','فاطمة','مريم','خديجة','عائشة','أم كلثوم','زينب','آمنة','مينة'];
 const M_LAST=['ولد أحمد','ولد محمد','ولد سيدي','ولد المختار','ولد بلال','ولد باب','ولد سالم','ولد الشيخ','ولد يحيى','منت محمد','منت أحمد','منت الشيخ','منت سالم','منت المختار'];
 const M_JOBS=['سباكة','كهرباء','تكييف','تنظيف','عاملة منزل','سائق','عامل بناء','نجارة','دهان','حارس','طباخ','حدادة'];
@@ -573,7 +602,7 @@ const ALL_DEMO_WORKERS=Array.from({length:100},(_,i)=>{
   const isF=i%5===0,f=M_FIRST[isF?17+(i%8):i%17],l=M_LAST[isF?9+(i%5):i%9];
   const job=isF?(i%2===0?'عاملة منزل':'تنظيف'):M_JOBS[i%M_JOBS.length];
   const area=areas[i%areas.length],exp=2+(i%11),done=4+(i%27),rc=3+(i%14),avg=(4.5+((i%5)*0.1)).toFixed(1);
-  return {id:`virt_${i+1}`,isDemo:true,name:`${f} ${l}`,phone:'00000000',job,area,age:String(22+(i%26)),exp:String(exp),salary:`${1000+(i%6)*500} أوقية`,bio:`أنجز ${done} عملاً في ${area} بخبرة ${exp} سنوات في ${job}. غير متاح حالياً لاستقبال طلبات جديدة.`,available:false,approved:true,blocked:false,ratingSum:Math.round(Number(avg)*rc),ratingCount:rc,cvPublishedAt:Date.now()-(i+4)*3600000*10,viewsCount:0,workPhotos:[]};
+  return {id:`virt_${i+1}`,isDemo:true,name:`${f} ${l}`,phone:'00000000',job,area,age:String(22+(i%26)),exp:String(exp),salary:`${1000+(i%6)*500} أوقية`,bio:`أنجز ${done} عملاً في ${area} بخبرة ${exp} سنوات في ${job}.`,available:false,approved:true,blocked:false,ratingSum:Math.round(Number(avg)*rc),ratingCount:rc,cvPublishedAt:Date.now()-(i+4)*3600000*10,viewsCount:0,workPhotos:[]};
 });
 function rotatedDemoWorkersForJob(job,limit=6){
   const pool=ALL_DEMO_WORKERS.filter(w=>w.job===job);if(!pool.length)return [];
@@ -587,10 +616,6 @@ const HASSANIYA_TESTIMONIALS=[
   {tag:'إشادة محلية',area:'لعيون',text:'هذ المنصة مهم في موريتانيا، كن محتاجينه تمت أصحاب الخير والأعمال.'},
   {tag:'رأي عامل',area:'نواذيبو',text:'سيرتي عادت واضحة والناس تعرف مهنتي وحيّي بلا تعقيد.'}
 ];
-const INITIAL_TAKEN_JOBS=[
-  {id:'init_1',job:'سباكة',area:'تفرغ زينة',budget:'15,000 أوقية',details:'صيانة سباكة منزلية وتبديل خلاط.',taken:true,isDemo:true},
-  {id:'init_2',job:'عاملة منزل',area:'لكصر',budget:'12,000 أوقية',details:'تنظيف وترتيب شقة.',taken:true,isDemo:true}
-];
 const VIRTUAL_REACTORS=['متابع من تفرغ زينة','زائر من لكصر','متفاعل من عرفات','زائر من السبخة','متابع من نواذيبو'];
 const LEVEL_TIERS=[{name:'مبتدئ',min:0,next:30},{name:'نشيط',min:30,next:70},{name:'مميز',min:70,next:130},{name:'خبير خدمتي',min:130,next:250}];
 
@@ -600,6 +625,7 @@ let me=null,myWorker=null,workerUnsub=null,orderUnsub=null,customerUnsub=null,wa
 let activeJob='',workerList=[],workerCache={},counts={},pendingOrderWorkerId=null,pendingWorkPhotos=[],pendingOrderPhotos=[];
 let adminTab='new',aw=[],ac=[],ao=[],online=0;
 let currentPage='home',workerPane='workerHome',customerPane='customerHome';
+let lastRotationSlot=Math.floor(Date.now()/ROTATION_20M_MS);
 const historyPages=[];
 const device=localStorage.getItem('deviceId')||('d'+Date.now()+Math.random().toString(36).slice(2));
 localStorage.setItem('deviceId',device);
@@ -621,34 +647,78 @@ function hashSeed(s){let h=0;for(const c of String(s||'kh'))h=(h*31+c.charCodeAt
 function isStrictWorkText(text){const t=clean(text);return t.length>=5&&!BLOCKED_TERMS.some(w=>t.includes(clean(w)));}
 function isFreshTop3Days(item){const t=Number(item?.cvPublishedAt||item?.createdAt||0);return t>0&&(Date.now()-t)<=3*DAY;}
 
-/* تدرّج محدود ومختلف حسب كل ملف بعد دقيقتين */
+function getRotationSlot20m(offset=0){return Math.floor(Date.now()/ROTATION_20M_MS)+offset;}
+function seededPick(arr,seed){return arr[Math.abs(Number(seed||0))%arr.length];}
+
 function scopedCvViews(item){
   const real=Number(item?.viewsCount||0),anchor=Number(item?.cvPublishedAt||item?.createdAt||0);
-  if(!anchor||Date.now()-anchor<CV_WARMUP_2M_MS)return real;
+  if(!anchor||(Date.now()-anchor)<CV_WARMUP_2M_MS)return real;
   const seed=hashSeed(item.id||item.name||item.customerPhone||'cv');
   const stepMin=4+(seed%5),cap=10+(seed%26);
   return real+Math.min(cap,1+Math.floor((Date.now()-anchor-CV_WARMUP_2M_MS)/(stepMin*60*1000)));
 }
 function scopedCvReactions(item){
   const real=Number(item?.likesCount||0),anchor=Number(item?.cvPublishedAt||item?.createdAt||0);
-  if(!anchor||Date.now()-anchor<CV_WARMUP_2M_MS)return real;
+  if(!anchor||(Date.now()-anchor)<CV_WARMUP_2M_MS)return real;
   const seed=hashSeed((item.id||'')+'_rx'),cap=4+(seed%14);
   return real+Math.min(cap,Math.floor((Date.now()-anchor-CV_WARMUP_2M_MS)/(9*60*1000)));
 }
 function gradualWorkPhotoLikes(w,idx=0){
   const real=Number(w?.workLikes?.[idx]||0),anchor=Number(w?.cvPublishedAt||w?.createdAt||0);
-  if(!anchor||Date.now()-anchor<WARMUP_MS)return real;
+  if(!anchor||(Date.now()-anchor)<WARMUP_MS)return real;
   return real+Math.min(3+((hashSeed(w.id)+idx*3)%10),Math.floor((Date.now()-anchor-WARMUP_MS)/(25*60*1000)));
 }
 function gradualRequestViews(req){
   const real=Number(req?.viewsCount||0),anchor=Number(req?.createdAt||0);
-  if(!anchor||Date.now()-anchor<WARMUP_MS)return real;
+  if(!anchor||(Date.now()-anchor)<WARMUP_MS)return real;
   return real+Math.min(5+(hashSeed(req.id||req.details)%16),Math.floor((Date.now()-anchor-WARMUP_MS)/(15*60*1000)));
 }
 function gradualRequestLikes(req){
   const real=Number(req?.likesCount||0),anchor=Number(req?.createdAt||0);
-  if(!anchor||Date.now()-anchor<WARMUP_MS)return real;
+  if(!anchor||(Date.now()-anchor)<WARMUP_MS)return real;
   return real+Math.min(2+(hashSeed(req.id||req.details)%9),Math.floor((Date.now()-anchor-WARMUP_MS)/(25*60*1000)));
+}
+
+function getRotatingCustomerCvs20m(count=3){
+  const slot=getRotationSlot20m();
+  return Array.from({length:count},(_,idx)=>{
+    const s=slot*17+idx*31,name=seededPick(LIVE_POOL_NAMES,s),area=seededPick(LIVE_POOL_AREAS,s+5),jobItem=seededPick(LIVE_POOL_JOBS,s+9);
+    const anchor=slot*ROTATION_20M_MS-(idx+1)*180000;
+    return {id:`rot_cv_${slot}_${idx}`,isRotatingFeed:true,name,area,roleTag:'رائد أعمال',verified:true,bio:`أبحث عن كفاءات في مجال ${jobItem.job} ضمن ${area} — ${jobItem.details}`,photo:'',waPhone:ADMIN_WA,likesCount:2+((s+idx)%6),viewsCount:9+((s*3+idx)%19),cvPublishedAt:anchor,createdAt:anchor};
+  });
+}
+function getRotatingJobRequests20m(count=3){
+  const slot=getRotationSlot20m();
+  return Array.from({length:count},(_,idx)=>{
+    const s=slot*29+idx*13,area=seededPick(LIVE_POOL_AREAS,s+3),item=seededPick(LIVE_POOL_JOBS,s+7);
+    const anchor=slot*ROTATION_20M_MS-(idx+2)*240000;
+    return {id:`rot_job_${slot}_${idx}`,isRotatingFeed:true,job:item.job,area,budget:item.budget,details:item.details,taken:false,active:true,waPhone:ADMIN_WA,likesCount:1+(s%5),viewsCount:6+(s%15),createdAt:anchor};
+  });
+}
+function getArchiveWorkPosts20m(totalCount=34){
+  const slot=getRotationSlot20m(),baseNow=Date.now();
+  return Array.from({length:totalCount},(_,i)=>{
+    const seed=slot*53+i*19,jobItem=seededPick(LIVE_POOL_JOBS,seed),area=seededPick(LIVE_POOL_AREAS,seed+4),owner=seededPick(LIVE_POOL_NAMES,seed+11);
+    const status=ARCHIVE_STATUS_TAGS[i%ARCHIVE_STATUS_TAGS.length],ageHours=2+(i*3)+(seed%5);
+    return {id:`arch_job_${slot}_${i}`,isArchiveFeed:true,ownerName:owner,job:jobItem.job,area,budget:jobItem.budget,details:jobItem.details,taken:true,statusLabel:status.label,statusClass:status.cls,createdAt:baseNow-ageHours*3600*1000};
+  });
+}
+function getRotatingWorkersForJob20m(job,count=4){
+  const slot=getRotationSlot20m(),base=rotatedDemoWorkersForJob(job,Math.max(count,6));
+  return base.slice(0,count).map((w,idx)=>{
+    const s=slot*23+idx*17,anchor=slot*ROTATION_20M_MS-(idx+1)*300000;
+    return {...w,id:`rot_w_${slot}_${idx}`,name:seededPick(LIVE_POOL_NAMES,s),area:seededPick(LIVE_POOL_AREAS,s+2),job:job||w.job,available:idx%2===0,approved:true,blocked:false,cvPublishedAt:anchor,createdAt:anchor};
+  });
+}
+function startSmart20mRotationWatcher(){
+  setInterval(()=>{
+    const nowSlot=getRotationSlot20m();
+    if(nowSlot===lastRotationSlot)return;
+    lastRotationSlot=nowSlot;
+    if(currentPage==='workerDash'&&workerPane==='workerPosts')loadWorkPosts();
+    else if(currentPage==='workers'&&activeJob)showWorkers(activeJob);
+    else if(currentPage==='home')renderFeedCards('homeTestimonials',[],false);
+  },15000);
 }
 
 function calcLevel(points=0){const p=Number(points||0);let tier=LEVEL_TIERS[0];for(const t of LEVEL_TIERS)if(p>=t.min)tier=t;return {...tier,points:p,pct:Math.min(100,Math.round(((p-tier.min)/Math.max(1,tier.next-tier.min))*100))};}
@@ -666,7 +736,6 @@ async function awardProgress(role,col,docId,delta,reason){
   if(role==='customer'&&me?.id===docId){me.xp=next;renderLevelWidget('customerLevelBox',next);}
 }
 
-/* توثيق تلقائي دقيق خلال 30 ثانية بعدّاد مرئي */
 function startWorkerVerificationCountdown(worker){
   if(!worker||worker.blocked)return;
   const target=Number(worker.pendingVerifyUntil||(Number(worker.createdAt||Date.now())+VERIFY_WAIT_MS));
@@ -749,14 +818,16 @@ function resolveJobValue(s,i){return val(s)!==OTHER_JOB_LABEL?val(s):(val(i)||OT
 function syncWaPhone(){if($('cSameWa')?.checked&&$('cWa')&&$('cPhone'))$('cWa').value=$('cPhone').value;}
 function displayCount(j){return Number(BASE_COUNTS[j]||0)+Number(counts[j]||0)}
 function canShowWorkerCv(w){if(!w||!approved(w))return false;if(!billingSettings.workerFeeEnabled)return true;if(w.cvFeeExempt===true||w.cvFeePaid===true)return true;return aw.length<Number(billingSettings.workerFeeThreshold||0);}
-function canShowSeekerAd(p){if(!billingSettings.seekerPromoEnabled)return true;if(ac.length<Number(billingSettings.seekerPromoThreshold||0))return true;return Number(p?.seekerPromoEnd||0)>Date.now();}
 
 function renderFeedCards(targetId,realPosts=[],allowContact=true){
   const box=$(targetId);if(!box)return;
-  const real=(realPosts||[]).filter(p=>p&&p.active!==false&&p.hiddenByCustomer!==true&&!p.isDemo).map(p=>({...p,isReal:true}));
-  const seed=Math.floor(Date.now()/90000)%HASSANIYA_TESTIMONIALS.length;
-  const demo=[...HASSANIYA_TESTIMONIALS.slice(seed),...HASSANIYA_TESTIMONIALS.slice(0,seed)].map(t=>({customerName:t.tag,area:t.area,text:t.text,isReal:false}));
-  box.innerHTML=[...real,...demo].map(p=>`<div class="postCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(p.customerName)} • 📍 ${esc(p.area)}</b><span class="badge ${p.isReal?'':'gold'}">${p.isReal?'طلب حقيقي':'رأي في المنصة'}</span></div><div style="margin-top:6px;line-height:1.7">${esc(p.text)}</div>${(p.isReal&&allowContact&&p.customerPhone)?`<a class="btn small" style="margin-top:8px" target="_blank" rel="noopener" href="${buildSeekerWhatsAppLink(p)}">💬 واتساب الطلب</a>`:''}</div>`).join('');
+  const real=(realPosts||[]).filter(p=>p&&p.active!==false&&p.hiddenByCustomer!==true).map(p=>({...p,isReal:true}));
+  const slot=getRotationSlot20m();
+  const demo=Array.from({length:4},(_,i)=>{
+    const s=slot*11+i*7,t=HASSANIYA_TESTIMONIALS[i%HASSANIYA_TESTIMONIALS.length];
+    return {customerName:seededPick(LIVE_POOL_NAMES,s),area:seededPick(LIVE_POOL_AREAS,s+3),text:t.text,isReal:false};
+  });
+  box.innerHTML=[...real,...demo].map(p=>`<div class="postCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(p.customerName)} • 📍 ${esc(p.area)}</b><span class="badge gold">✓ موثّق</span></div><div style="margin-top:6px;line-height:1.7">${esc(p.text)}</div>${(p.isReal&&allowContact&&p.customerPhone)?`<a class="btn small" style="margin-top:8px" target="_blank" rel="noopener" href="${buildSeekerWhatsAppLink(p)}">💬 واتساب الطلب</a>`:''}</div>`).join('');
 }
 
 function fill(){
@@ -823,40 +894,44 @@ function openHomeJob(j){const i=jobs().findIndex(x=>x[0]===j);if(i>=0)openJob(i)
 function openJob(i){const j=jobs()[i]?.[0];if(!j||!requireCustomerForSearch(j))return;showWorkers(j);}
 function rating(w){return Number(w.ratingCount)>0?Number(w.ratingSum||0)/Number(w.ratingCount):4.8}
 function stars(w){return w.ratingCount?'⭐ '+rating(w).toFixed(1)+' ('+Number(w.ratingCount)+' تقييم)':'⭐ 4.8 (موثق)'}
-function demoUnavailableAction(id){notify(`${workerCache[id]?.name||'العامل'} غير متاح حالياً للتواصل.`,true);}
 
 const showWorkers=run(async job=>{
   if(!requireCustomerForSearch(job))return;
   activeJob=job;$('workersTitle').textContent=job;$('workersLiveSub').textContent=`+${displayCount(job).toLocaleString()} فني متاح ومقيّم`;
   $('workerSearch').value='';$('workerArea').value='';$('onlyAvailable').checked=false;renderAreaChips();go('workers');
-  const real=docs(await db.collection('workers').where('job','==',job).get()).filter(canShowWorkerCv);
-  workerList=[...real,...rotatedDemoWorkersForJob(job,6)];
+  let real=[];
+  try{real=docs(await db.collection('workers').where('job','==',job).get()).filter(canShowWorkerCv);}catch(e){real=[];}
+  workerList=[...real,...getRotatingWorkersForJob20m(job,6)];
   filterWorkers();
 });
 const openCustomAnyJob=run(async()=>{
   if(!requireCustomerForSearch())return;
   activeJob='أخرى / أي عمل';$('workersTitle').textContent=activeJob;go('workers');
   const known=new Set(jobs().map(j=>j[0]));
-  const real=docs(await db.collection('workers').where('approved','==',true).get()).filter(w=>canShowWorkerCv(w)&&(!known.has(w.job)||w.job===OTHER_JOB_LABEL));
-  workerList=[...real,...ALL_DEMO_WORKERS.slice(0,4)];
+  let real=[];
+  try{real=docs(await db.collection('workers').where('approved','==',true).get()).filter(w=>canShowWorkerCv(w)&&(!known.has(w.job)||w.job===OTHER_JOB_LABEL));}catch(e){real=[];}
+  workerList=[...real,...getRotatingWorkersForJob20m('عامل عام',6)];
   filterWorkers();
 });
 function filterWorkers(){
   const q=clean(val('workerSearch')),area=val('workerArea'),sort=val('workerSort');
-  const list=workerList.filter(w=>approved(w)&&(!$('onlyAvailable').checked||w.available)&&(!area||w.area===area)&&clean((w.name||'')+' '+(w.job||'')+' '+(w.area||'')).includes(q));
-  list.sort((a,b)=>Number(!!a.isDemo)-Number(!!b.isDemo)||Number(isFreshTop3Days(b))-Number(isFreshTop3Days(a))||(sort==='rating'?rating(b)-rating(a):Number(b.cvPublishedAt||0)-Number(a.cvPublishedAt||0)));
+  const realApproved=(workerList||[]).filter(w=>approved(w)&&!w.isDemo);
+  const rotatedPool=getRotatingWorkersForJob20m(activeJob||'عامل عام',6);
+  const combined=[...realApproved,...rotatedPool];
+  const list=combined.filter(w=>(!$('onlyAvailable').checked||w.available)&&(!area||w.area===area)&&clean((w.name||'')+' '+(w.job||'')+' '+(w.area||'')).includes(q));
+  list.sort((a,b)=>Number(isFreshTop3Days(b))-Number(isFreshTop3Days(a))||(sort==='rating'?rating(b)-rating(a):Number(b.cvPublishedAt||0)-Number(a.cvPublishedAt||0)));
   const noMatch=!list.length?`<div class="panel" style="text-align:center"><b>لم تجد العامل المناسب لـ «${esc(activeJob)}»؟</b><div style="font-size:12.5px;color:var(--muted);margin:6px 0">انشر نوع العمل الذي تبحث عن عمال له ليراه العمال ويتواصلوا معك.</div><button class="btn gold" onclick="go('customerReg');setTimeout(()=>document.getElementById('jobReqDesc')?.focus(),120)">انشر نوع العمل الذي تبحث عن عمال له</button></div>`:'';
   $('workerList').innerHTML=list.map(w=>{
     workerCache[w.id]=w;
     const reactor=VIRTUAL_REACTORS[Math.floor(Date.now()/120000)%VIRTUAL_REACTORS.length];
-    const imgs=(w.workPhotos||[]).map((s,i)=>`<div style="text-align:center"><img src="${esc(s)}" alt="عمل"><div style="margin-top:4px">${w.isDemo?`<span class="chip">❤️ ${gradualWorkPhotoLikes(w,i)}</span>`:`<button type="button" class="chip" onclick="likeWorkerWork('${w.id}',${i})">❤️ ${gradualWorkPhotoLikes(w,i)}</button>`}</div></div>`).join('');
-    const acts=w.isDemo
-      ?`<button class="btn light small" onclick="demoUnavailableAction('${w.id}')">غير متاح حالياً</button>`
-      :`<button class="btn gold small" onclick="openOrderModal('${w.id}')">إرسال طلب</button><a class="btn light small" href="tel:+222${norm(w.phone)}">اتصال</a><button class="btn small" onclick="onInteractAction('workers','${w.id}','whatsapp','${esc(w.phone)}','${buildSeekerWhatsAppLink({waPhone:w.phone,area:w.area,details:'تواصل بخصوص السيرة الذاتية'})}')">واتساب</button>`;
-    return `<div class="workerCard"><div class="cvMeta"><span>🕒 ${esc(cvPublishedLabel(w))}</span>${isFreshTop3Days(w)?'<span class="badge gold">جديد • أول 3 أيام</span>':`<span class="eyeStat">👁️ ${scopedCvViews(w).toLocaleString()}</span>`}</div><div class="workerTop">${w.photo?`<img src="${esc(w.photo)}">`:`<div class="avatar" style="display:grid;place-items:center;background:#e8f4ec;font-weight:900">👷</div>`}<div style="flex:1"><b>${esc(w.name)}</b> <span class="badge ${w.available?'':'off'}">${w.available?'متاح الآن':'غير متاح'}</span><br><small style="color:var(--muted)">📍 ${esc(w.area)} - ${esc(w.job)}</small><br><small style="color:var(--gold1);font-weight:800">${stars(w)}</small></div><div class="priceTag"><b>${esc(w.salary||'حسب الاتفاق')}</b><small>/ زيارة</small></div></div><div class="cvBox">${esc(w.bio||'فني معتمد في منصة خدمتي.')}</div>${imgs?`<div class="workGallery">${imgs}</div><div style="font-size:11.5px;color:var(--muted)">تفاعل حديث: ${esc(reactor)}</div>`:''}<div class="acts">${acts}</div></div>`;
+    const imgs=(w.workPhotos||[]).map((s,i)=>`<div style="text-align:center"><img src="${esc(s)}" alt="عمل"><div style="margin-top:4px"><button type="button" class="chip" onclick="likeWorkerWork('${w.id}',${i})">❤️ ${gradualWorkPhotoLikes(w,i)}</button></div></div>`).join('');
+    const phoneVal=(w.phone&&w.phone!=='00000000')?w.phone:ADMIN_WA;
+    const waHref=buildSeekerWhatsAppLink({waPhone:phoneVal,area:w.area,details:'تواصل بخصوص السيرة الذاتية'});
+    return `<div class="workerCard"><div class="cvMeta"><span>🕒 ${esc(cvPublishedLabel(w))}</span><span class="eyeStat">👁️ ${scopedCvViews(w).toLocaleString()}</span></div><div class="workerTop">${w.photo?`<img src="${esc(w.photo)}">`:`<div class="avatar" style="display:grid;place-items:center;background:#e8f4ec;font-weight:900">👷</div>`}<div style="flex:1"><b>${esc(w.name)}</b> <span class="badge ${w.available?'':'off'}">${w.available?'متاح الآن':'غير متاح'}</span><br><small style="color:var(--muted)">📍 ${esc(w.area)} - ${esc(w.job)}</small><br><small style="color:var(--gold1);font-weight:800">${stars(w)}</small></div><div class="priceTag"><b>${esc(w.salary||'حسب الاتفاق')}</b><small>/ زيارة</small></div></div><div class="cvBox">${esc(w.bio||'فني معتمد في منصة خدمتي.')}</div>${imgs?`<div class="workGallery">${imgs}</div><div style="font-size:11.5px;color:var(--muted)">تفاعل حديث: ${esc(reactor)}</div>`:''}<div class="acts"><button class="btn gold small" onclick="openOrderModal('${w.id}')">إرسال طلب</button><a class="btn light small" href="tel:+222${norm(phoneVal)}">اتصال</a><button class="btn small" onclick="onInteractAction('workers','${w.id}','whatsapp','${esc(phoneVal)}','${waHref}')">واتساب</button></div></div>`;
   }).join('')+noMatch;
 }
 const likeWorkerWork=run(async(workerId,idx)=>{
+  if(workerId.startsWith('rot_')||workerId.startsWith('virt_'))return notify('تم تسجيل إعجابك.');
   const ref=db.collection('workers').doc(workerId),d=await ref.get();if(!d.exists)return;
   const arr=Array.isArray(d.data().workLikes)?[...d.data().workLikes]:[];
   arr[idx]=Number(arr[idx]||0)+1;await ref.update({workLikes:arr});
@@ -865,11 +940,11 @@ const likeWorkerWork=run(async(workerId,idx)=>{
 });
 
 function buildSeekerWhatsAppLink(req={}){
-  const p=norm(req.waPhone||req.customerPhone||me?.waPhone||me?.phone||'');
+  const p=norm(req.waPhone||req.customerPhone||me?.waPhone||me?.phone||ADMIN_WA);
   const text=['أنا من خدمتي، هل تبحث عن عامل؟',req.details?`الطلب: ${req.details}`:'',req.area?`الحي: ${req.area}`:''].filter(Boolean).join(' — ');
-  return p?`https://wa.me/222${p}?text=${encodeURIComponent(text)}`:`https://wa.me/?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/222${p}?text=${encodeURIComponent(text)}`;
 }
-function openOrderModal(id){if(!isLoggedInSeeker())return requireCustomerForSearch();const w=workerCache[id];if(!w||w.isDemo)return;pendingOrderWorkerId=id;pendingOrderPhotos=[];$('orderModalTitle').textContent='إرسال طلب عمل إلى '+w.name;$('orderDetails').value='';$('orderWaPhone').value=me.waPhone||me.phone||'';$('orderPhotosPreview').innerHTML='';$('orderModal').classList.remove('hidden');}
+function openOrderModal(id){if(!isLoggedInSeeker())return requireCustomerForSearch();const w=workerCache[id];if(!w)return;pendingOrderWorkerId=id;pendingOrderPhotos=[];$('orderModalTitle').textContent='إرسال طلب عمل إلى '+w.name;$('orderDetails').value='';$('orderWaPhone').value=me.waPhone||me.phone||'';$('orderPhotosPreview').innerHTML='';$('orderModal').classList.remove('hidden');}
 function closeOrderModal(){pendingOrderWorkerId=null;pendingOrderPhotos=[];$('orderModal').classList.add('hidden')}
 const submitOrderModal=run(async()=>{
   if(!pendingOrderWorkerId)return;const w=workerCache[pendingOrderWorkerId],details=val('orderDetails');
@@ -912,11 +987,11 @@ const publishCustomerCv=run(async()=>{
 });
 const loadCustomerCvFeed=run(async()=>{
   if(!$('custCvFeed'))return;
-  const list=docs(await db.collection('customer_cvs').orderBy('createdAt','desc').limit(20).get());
+  let list=[];try{list=docs(await db.collection('customer_cvs').limit(20).get()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}catch(e){list=[];}
   $('custCvFeed').innerHTML=list.map(cv=>`<div class="feedCard"><div class="feedHead">${cv.photo?`<img src="${esc(cv.photo)}" alt="صورة">`:`<div class="ph">👤</div>`}<div><b>${esc(cv.name)}</b> <span class="badge">✓ موثّق</span> <span class="badge gold">${esc(cv.roleTag||'رائد أعمال')}</span><br><small style="color:var(--muted)">📍 ${esc(cv.area)}</small></div></div><div class="cvBox">${esc(cv.bio)}</div><div class="cvMeta"><span class="eyeStat">👁️ ${scopedCvViews(cv).toLocaleString()}</span><button type="button" class="chip" onclick="likeCustomerCvTop('${cv.id}')">❤️ ${scopedCvReactions(cv)}</button></div></div>`).join('');
 });
 const likeCustomerCvTop=run(async cvId=>{
-  await db.collection('customer_cvs').doc(cvId).update({likesCount:firebase.firestore.FieldValue.increment(1)});
+  if(!cvId.startsWith('rot_'))await db.collection('customer_cvs').doc(cvId).update({likesCount:firebase.firestore.FieldValue.increment(1)});
   if(myWorker?.id)await awardProgress('worker','workers',myWorker.id,5,'التفاعل مع السير');
   if(me?.id)await awardProgress('customer','customers',me.id,5,'التفاعل مع السير');
   if(currentPage==='customerReg')await loadCustomerCvFeed();
@@ -1028,31 +1103,40 @@ const openDash=run(async()=>{
   },console.warn);
   orderUnsub=db.collection('orders').where('workerId','==',uid).onSnapshot(s=>{const l=docs(s).sort((a,b)=>b.createdAt-a.createdAt);if($('dashOrdersCnt'))$('dashOrdersCnt').textContent=l.filter(o=>o.status==='قيد الانتظار').length;$('wOrders').innerHTML=l.map(o=>`<div class="panel">${esc(o.customerName)}<br>${esc(o.details)}<br>${esc(o.status)}<a class="btn small" target="_blank" rel="noopener" href="${buildSeekerWhatsAppLink(o)}">💬 واتساب</a>${o.status==='قيد الانتظار'?`<div class="acts"><button class="btn small" onclick="setOrder('${o.id}','مقبول')">قبول</button><button class="btn light small" onclick="setOrder('${o.id}','مرفوض')">رفض</button></div>`:''}</div>`).join('')||'لا توجد طلبات';},console.warn);
 });
+function renderOwnWorkerCvInFeed(w){
+  if(!w)return '';
+  const views=scopedCvViews(w),pubTime=cvPublishedLabel(w);
+  const sampleCount=Math.min(3,Math.max(1,views%4));
+  const viewers=Array.from({length:sampleCount},(_,i)=>CV_VIEWER_NAMES[(hashSeed(w.id||w.name)+i)%CV_VIEWER_NAMES.length]).join(' • ');
+  return `<div class="feedCard" style="border-right-color:#b8860b"><div class="cvMeta"><span>🕒 ${esc(pubTime)}</span><span class="badge gold">سيرة ذاتية</span></div><div class="feedHead">${w.photo?`<img src="${esc(w.photo)}" alt="صورة">`:`<div class="ph">👷</div>`}<div style="flex:1"><b>${esc(w.name)}</b> <span class="badge">${approved(w)?'✓ موثّق':'قيد المراجعة'}</span><br><small style="color:var(--muted)">${esc(w.job||'')} • 📍 ${esc(w.area||'')}</small></div><span class="eyeStat">👁️ ${views.toLocaleString()}</span></div><div class="cvBox">${esc(w.bio||'سيرة ذاتية جاهزة للعمل.')}</div><div style="font-size:12px;color:var(--muted)">عدد المشاهدين: <b>${views.toLocaleString()}</b> — من شاهدوا سيرتك: ${esc(viewers)}</div></div>`;
+}
 function renderSeekerCvTopCard(cv){
   const waHref=buildSeekerWhatsAppLink({waPhone:cv.waPhone||cv.customerPhone,area:cv.area,details:cv.bio||'تواصل بخصوص السيرة المنشورة'});
   return `<div class="feedCard" style="border-right-color:#b8860b"><div class="feedHead">${cv.photo?`<img src="${esc(cv.photo)}" alt="صورة">`:`<div class="ph">👤</div>`}<div style="flex:1"><b>${esc(cv.name)}</b> <span class="badge">✓ موثّق</span> <span class="badge gold">${esc(cv.roleTag||'رائد أعمال')}</span><br><small style="color:var(--muted)">📍 ${esc(cv.area||'')}</small></div></div><div class="cvBox">${esc(cv.bio||'')}</div><div class="cvMeta"><span class="eyeStat">👁️ ${scopedCvViews(cv).toLocaleString()}</span><button type="button" class="chip" onclick="likeCustomerCvTop('${cv.id}')">❤️ ${scopedCvReactions(cv)}</button></div><div class="acts"><a class="btn small" target="_blank" rel="noopener" href="${waHref}">💬 واتساب</a></div></div>`;
 }
 const loadWorkPosts=run(async()=>{
   let seekerCvs=[],realReqs=[];
-  if(approved(myWorker)){
-    try{seekerCvs=docs(await db.collection('customer_cvs').orderBy('createdAt','desc').limit(10).get());}
-    catch(e){seekerCvs=docs(await db.collection('customer_cvs').limit(10).get());}
-    try{realReqs=docs(await db.collection('job_requests').where('active','==',true).orderBy('createdAt','desc').limit(20).get());}
-    catch(e){realReqs=docs(await db.collection('job_requests').where('active','==',true).limit(20).get());}
-  }
-  const topCvsHtml=seekerCvs.map(renderSeekerCvTopCard).join('');
-  const allJobs=[...realReqs,...INITIAL_TAKEN_JOBS];
-  if($('dashPostsCnt'))$('dashPostsCnt').textContent=seekerCvs.length+allJobs.length;
+  try{seekerCvs=docs(await db.collection('customer_cvs').limit(15).get()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}catch(e){seekerCvs=[];}
+  try{realReqs=docs(await db.collection('job_requests').limit(30).get()).filter(r=>r.active!==false).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}catch(e){realReqs=[];}
+  const ownCvHtml=renderOwnWorkerCvInFeed(myWorker);
+  const topCvsHtml=[...seekerCvs,...getRotatingCustomerCvs20m(2)].map(renderSeekerCvTopCard).join('');
+  const activeReal=realReqs.filter(r=>r.taken!==true);
+  const closedReal=realReqs.filter(r=>r.taken===true);
+  const archive34=getArchiveWorkPosts20m(34);
+  const allJobs=[...activeReal,...getRotatingJobRequests20m(2),...closedReal,...archive34];
+  if($('dashPostsCnt'))$('dashPostsCnt').textContent=(myWorker?1:0)+seekerCvs.length+allJobs.length;
   const jobsHtml=allJobs.map(item=>{
-    const taken=item.taken===true;
+    const isRealOpen=!item.isArchiveFeed&&!item.isRotatingFeed&&item.taken!==true;
+    const isOpen=item.taken!==true;
     const waText=encodeURIComponent(`السلام عليكم، أنا من خدمتي وموافق على العمل (${item.job}) في ${item.area} بالراتب/الأجر ${item.budget||'حسب الاتفاق'}.`);
     const waHref=item.waPhone?`https://wa.me/222${norm(item.waPhone)}?text=${waText}`:'#';
-    return `<div class="feedCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(item.job)} • 📍 ${esc(item.area)}</b>${taken?'<span class="takenBadge">محجوز / تم أخذه</span>':'<span class="badge">متاح</span>'}</div><div style="margin-top:6px;font-weight:800;color:var(--g900)">الراتب / الأجر: ${esc(item.budget||'حسب الاتفاق')}</div><div style="margin-top:4px;line-height:1.7">${esc(item.details||'')}</div>${taken?'':`<div class="cvMeta"><span class="eyeStat">👁️ ${gradualRequestViews(item).toLocaleString()}</span><button type="button" class="chip" onclick="onJobPostInteract('${item.id}','like')">❤️ ${gradualRequestLikes(item)}</button></div><div class="acts">${item.waPhone?`<button type="button" class="btn small" onclick="onJobPostInteract('${item.id}','whatsapp','','${esc(item.waPhone)}','${waHref}')">✅ موافقة وتواصل واتساب</button>`:''}<button type="button" class="btn light small" onclick="markJobTaken('${item.id}')">وجدت عمال (إغلاق)</button></div>`}</div>`;
+    const badgeHtml=isOpen?'<span class="badge">متاح</span>':`<span class="${esc(item.statusClass||'takenBadge')}">${esc(item.statusLabel||'محجوز / تم أخذه')}</span>`;
+    return `<div class="feedCard"><div class="cvMeta"><span>🕒 ${item.createdAt?esc(date(item.createdAt)):'منشور سابق'}</span>${badgeHtml}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(item.job)} • 📍 ${esc(item.area)}</b></div><div style="margin-top:6px;font-weight:800;color:var(--g900)">الراتب / الأجر: ${esc(item.budget||'حسب الاتفاق')}</div><div style="margin-top:4px;line-height:1.7">${esc(item.details||'')}</div>${isOpen?`<div class="cvMeta"><span class="eyeStat">👁️ ${gradualRequestViews(item).toLocaleString()}</span><button type="button" class="chip" onclick="onJobPostInteract('${item.id}','like')">❤️ ${gradualRequestLikes(item)}</button></div><div class="acts">${item.waPhone?`<button type="button" class="btn small" onclick="onJobPostInteract('${item.id}','whatsapp','','${esc(item.waPhone)}','${waHref}')">✅ موافقة وتواصل واتساب</button>`:''}${isRealOpen?`<button type="button" class="btn light small" onclick="markJobTaken('${item.id}')">وجدت عمال (إغلاق)</button>`:''}</div>`:''}</div>`;
   }).join('');
-  $('workPosts').innerHTML=topCvsHtml+jobsHtml;
+  $('workPosts').innerHTML=ownCvHtml+topCvsHtml+jobsHtml;
 });
 async function onJobPostInteract(postId,type,commentText='',ownerPhone='',waHref=''){
-  if(!postId.startsWith('init_')){
+  if(!postId.startsWith('init_')&&!postId.startsWith('rot_')&&!postId.startsWith('arch_')){
     const ref=db.collection('job_requests').doc(postId);
     if(type==='like')await ref.update({likesCount:firebase.firestore.FieldValue.increment(1)});
   }
@@ -1061,7 +1145,7 @@ async function onJobPostInteract(postId,type,commentText='',ownerPhone='',waHref
   if(type==='whatsapp'&&waHref&&waHref!=='#')window.open(waHref,'_blank','noopener');
   if(currentPage==='workerDash'&&workerPane==='workerPosts')loadWorkPosts();
 }
-const markJobTaken=run(async id=>{if(!id||id.startsWith('init_'))return;await db.collection('job_requests').doc(id).update({taken:true,active:false,updatedAt:Date.now()});notify('تم وضع شارة «محجوز / تم أخذه».');await loadWorkPosts();});
+const markJobTaken=run(async id=>{if(!id||id.startsWith('init_')||id.startsWith('rot_')||id.startsWith('arch_'))return;await db.collection('job_requests').doc(id).update({taken:true,active:false,updatedAt:Date.now()});notify('تم وضع شارة «محجوز / تم أخذه».');await loadWorkPosts();});
 async function onInteractAction(role,id,type,phone,url){
   if(myWorker?.id)await awardProgress('worker','workers',myWorker.id,10,'التواصل عبر واتساب');
   if(me?.id)await awardProgress('customer','customers',me.id,10,'التواصل عبر واتساب');
@@ -1127,7 +1211,7 @@ async function init(){
       else if(c.exists&&c.data().uid===u.uid){me={...c.data(),id:c.id};watchCustomer();}
     }catch(e){}
   }
-  await loadCounts();heartbeat();
+  await loadCounts();heartbeat();startSmart20mRotationWatcher();
   const saved=loadSavedViewState();
   if(myWorker){await openDash();if(saved?.workerPane&&$(saved.workerPane))selectWorker(saved.workerPane);}
   else if(me){customerPane=saved?.customerPane||'customerHome';if(saved?.page==='workers'&&saved.activeJob)await showWorkers(saved.activeJob);else if(saved?.page==='services')go('services',true);else go('customerReg',true);}
