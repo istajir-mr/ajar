@@ -1,439 +1,731 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خدمتي - أصبح العمل أسهل</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;font-family:system-ui,Arial;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#f3f5f3;color:#12261c;padding-bottom:76px}
-main{max-width:560px;margin:auto;padding:16px}.hidden{display:none!important}
+body{margin:0;background:#f3f5f3;color:#12261c;padding-bottom:90px}
+main{max-width:560px;margin:auto;padding:16px}
+.hidden{display:none!important}
 .hero{min-height:92svh;margin:-16px -16px 0;padding:22px 18px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,rgba(4,47,36,.05) 30%,rgba(4,47,36,.75)),url('447fc952-f505-78b5-c14d-b071a1a6440e.jpeg') center/cover no-repeat #064e3b;color:#fff;border-radius:0 0 28px 28px}
-.heroBox{background:transparent;padding:6px 4px;text-align:center;margin-bottom:14px}
-.logo{font-size:56px;font-weight:900;line-height:1.1;background:linear-gradient(90deg,#047857,#059669,#d4a017);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(255,255,255,.9))}
+.heroBox{text-align:center;margin-bottom:14px}
+.logo{font-size:56px;font-weight:900;line-height:1.1;background:linear-gradient(90deg,#047857,#059669,#d4a017);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px #fff)}
 .slogan{font-size:27px;font-weight:900;color:#047857;margin:2px 0 8px;text-shadow:0 2px 8px #fff,0 0 14px #fff}
 .heroDesc{color:#000;font-size:18px;font-weight:800;line-height:1.8;margin:0;text-shadow:0 1px 8px #fff,0 0 16px #fff}
-.search{width:100%;padding:16px;border:0;border-radius:16px;font-size:17px}
+.search,input,select,textarea{width:100%;padding:15px;margin:7px 0;border:1px solid #cbd5cf;border-radius:14px;font-size:17px;background:#fff}
 .chips{display:flex;gap:8px;overflow:auto;padding:14px 0 4px;scrollbar-width:none}
 .chip{flex:0 0 auto;background:#ffffff2b;color:#fff;border:1px solid #ffffff66;padding:10px 16px;border-radius:30px;font-weight:700}
-.btn{display:block;width:100%;padding:16px;margin:10px 0;border:0;border-radius:16px;background:#067647;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.btn{display:block;width:100%;padding:16px;margin:10px 0;border:0;border-radius:16px;background:#067647;color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
 .gold{background:#d4af37;color:#12261c}.light{background:#e7ece8;color:#12261c}.red{background:#dc2626}
-.small{padding:11px;font-size:15px;margin:5px 0}a.btn{text-decoration:none;text-align:center}
-h1{text-align:center;color:#064e3b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #1232;text-align:center}
+.small{padding:11px;font-size:15px;margin:5px 0}
+h1{text-align:center;color:#064e3b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card,.welcome,.post,.activity,.adminRow{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #1232}
+.card,.welcome{text-align:center}
 .card .ico{font-size:46px}
-input,select,textarea{width:100%;padding:15px;margin:7px 0;border:1px solid #cbd5cf;border-radius:14px;font-size:17px;background:#fff}
-.worker{text-align:right}.workerTop{display:flex;gap:13px;align-items:center}
-.worker img{width:82px;height:82px;border-radius:50%;object-fit:cover;background:#ddd;border:3px solid #d4af37}
-.row{display:flex;gap:8px}.row>*{flex:1}
+.worker,.post,.adminRow{text-align:right}
+.workerTop,.row{display:flex;gap:10px}
+.workerTop{align-items:center}
+.worker img,.avatar{width:82px;height:82px;border-radius:50%;object-fit:cover;background:#ddd;border:3px solid #d4af37}
+.row>*{flex:1;min-width:0}
 .badge{background:#dcfce7;color:#166534;padding:3px 11px;border-radius:20px;font-size:13px;font-weight:700}
 .new{background:#fef3c7;color:#92400e}.off{background:#fee2e2;color:#991b1b}
-.cv{background:#f6f8f6;border-radius:14px;padding:11px;margin-top:11px;line-height:1.9;font-size:15px}
-.warn{background:#fef3c7;padding:13px;border-radius:14px;margin:10px 0;line-height:1.9}
-.welcome{background:#fff;padding:22px 18px;border-radius:20px;margin:12px 0;box-shadow:0 4px 18px #1232;text-align:center;line-height:1.9;font-size:17px}
+.cv,.warn,.terms{padding:14px;border-radius:14px;margin:10px 0;line-height:1.9}
+.cv{background:#f6f8f6}.warn{background:#fef3c7}.terms{background:#fff}
+.welcome{line-height:1.9;font-size:17px}
 .welcome h2{color:#064e3b;margin:4px 0}
-nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -3px 18px #0002;display:flex;z-index:9}
+nav{position:fixed;bottom:0;right:0;left:0;background:#fff;box-shadow:0 -3px 18px #0002;display:flex;z-index:9;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:11px 4px;font-size:13px;font-weight:800;color:#064e3b}
 .adminlink{text-align:center;color:#ffffffcc;margin-top:12px;cursor:pointer}
 .cat{font-size:21px;font-weight:900;color:#064e3b;margin:22px 4px 4px}
-.waFloat{position:fixed;left:14px;bottom:150px;z-index:20;background:#25d366;color:#fff;text-decoration:none;width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:25px;border-radius:50%;box-shadow:0 6px 20px #0004}
+.waFloat{position:fixed;left:14px;bottom:150px;z-index:8;background:#25d366;color:#fff;text-decoration:none;width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:25px;border-radius:50%;box-shadow:0 6px 20px #0004}
 .check{display:flex;gap:9px;align-items:flex-start;background:#fff;padding:13px;border-radius:14px;margin:10px 0;line-height:1.7}
-.check input{width:auto;margin-top:5px}.terms{line-height:2;background:#fff;padding:18px;border-radius:18px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats .card{padding:12px 4px;margin:8px 0}.stats b{font-size:23px;color:#064e3b}
-.stars{color:#d4af37;font-size:19px;font-weight:800}
-.rate button{border:0;background:none;font-size:30px;cursor:pointer;padding:2px}
-.activity{background:#fff;border-radius:16px;padding:13px 16px;margin:8px 0;line-height:1.8;box-shadow:0 3px 12px #1231}
-.tabs{display:flex;gap:7px;margin:12px 0}.tabs button{flex:1;border:2px solid #067647;background:#fff;color:#064e3b;border-radius:14px;padding:12px 3px;font-weight:900;font-size:14px}
+.check input{width:auto;margin-top:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats .card{padding:12px 4px;margin:8px 0}.stats b{font-size:23px;color:#064e3b}
+.stars,.rate button{color:#d4af37;font-size:19px;font-weight:800}
+.rate button{border:0;background:none;font-size:28px;cursor:pointer;padding:2px}
+.tabs,.acts{display:flex;gap:7px;margin:12px 0;flex-wrap:wrap}
+.tabs button{flex:1;border:2px solid #067647;background:#fff;color:#064e3b;border-radius:14px;padding:12px 3px;font-weight:900;font-size:14px}
 .tabs button.on{background:#067647;color:#fff}
-.adminRow{background:#fff;border-radius:16px;padding:12px;margin:8px 0;box-shadow:0 3px 12px #1231;text-align:right;line-height:1.75;font-size:15px}
-.adminRow .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.adminRow .acts>*{flex:1;min-width:70px;padding:9px 4px;font-size:14px;margin:0;border-radius:11px}
-.post{background:#fff;border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 4px 16px #1232;text-align:right;line-height:1.85}
-details{background:#fff;border-radius:16px;padding:13px;margin:12px 0}summary{font-weight:900;color:#064e3b;cursor:pointer}
-</style></head><body><main>
-
-<section id="home"><div class="hero">
-<div class="heroBox"><div class="logo">خدمتي ✦</div><div class="slogan">أصبح العمل أسهل</div>
-<p class="heroDesc">شغالة منزل، مربية أطفال، عامل بناء، معلم، شوفير، سباك، كهربائي، وكل الأعمال الأخرى في موريتانيا</p></div>
-<input class="search" id="homeSearch" style="display:none" placeholder="🔎 ابحث عن عامل أو خدمة" onkeydown="if(event.key==='Enter')searchJob()">
+.adminRow{padding:12px;line-height:1.75;font-size:15px}
+.acts>*{flex:1;min-width:70px;padding:9px 4px;font-size:14px;margin:0;border-radius:11px}
+.post,.activity{line-height:1.8}
+details{background:#fff;border-radius:16px;padding:13px;margin:12px 0}
+summary{font-weight:900;color:#064e3b;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<div class="hero">
+<div class="heroBox">
+<div class="logo">خدمتي ✦</div>
+<div class="slogan">أصبح العمل أسهل</div>
+<p class="heroDesc">شغالة منزل، مربية أطفال، عامل بناء، معلم، شوفير، سباك، كهربائي، وكل الأعمال الأخرى في موريتانيا</p>
+</div>
+<input class="search" id="homeSearch" style="display:none" placeholder="🔎 ابحث عن عامل أو خدمة">
 <div class="chips" id="chips" style="display:none"></div>
 <button class="btn gold" onclick="go('customerReg')">أنا أبحث عن عامل</button>
 <button class="btn" onclick="go('workerAuth')">أنا أريد العمل</button>
 <div class="adminlink" onclick="go('terms')">قواعد وشروط الاستخدام</div>
-<div class="adminlink" onclick="go('adminLogin')">الإدارة</div></div>
+<div class="adminlink" onclick="go('adminLogin')">الإدارة</div>
+</div>
 <div id="homeStats" style="display:none"></div><div id="activityBox" style="display:none"></div>
-<div id="recentBox" style="display:none"></div><div id="homeCats" style="display:none"></div></section>
+<div id="recentBox" style="display:none"></div><div id="homeCats" style="display:none"></div>
+</section>
 
-<section id="customerReg" class="hidden"><h1>أنا أبحث عن عامل</h1>
+<section id="customerReg" class="hidden">
+<h1>أنا أبحث عن عامل</h1>
 <div class="welcome"><h2>هل لديك حساب مفعّل؟</h2>
 <button class="btn gold" onclick="customerMode('login')">عندي حساب مفعّل</button>
 <button class="btn" onclick="customerMode('new')">أريد حساب جديد</button></div>
 <div id="customerLoginBox" class="hidden">
 <input id="clPhone" placeholder="رقم الهاتف" inputmode="tel">
-<input id="clCode" placeholder="الكود السري: 8 أرقام وحروف" maxlength="8">
+<input id="clCode" type="password" placeholder="الكود السري: 8 أرقام وحروف" maxlength="8">
 <button class="btn" onclick="loginCustomer()">دخول</button></div>
 <div id="customerNewBox" class="hidden">
-<input id="cName" placeholder="الاسم"><input id="cPhone" placeholder="رقم الهاتف والواتساب" inputmode="tel">
-<input id="cCode" placeholder="اختر كود سري: 8 أرقام وحروف" maxlength="8">
+<input id="cName" placeholder="الاسم">
+<input id="cPhone" placeholder="رقم الهاتف والواتساب" inputmode="tel">
+<input id="cCode" type="password" placeholder="اختر كود سري: 8 أرقام وحروف" maxlength="8">
 <select id="cArea"></select>
 <label class="check"><input type="checkbox" id="cAgree"><span>أوافق على <a href="#" onclick="go('terms');return false">قواعد وشروط الاستخدام</a></span></label>
-<button class="btn" onclick="registerCustomer()">فتح حساب جديد</button></div>
+<button class="btn" onclick="registerCustomer()">فتح حساب جديد</button>
+</div>
 <div id="payBox"></div>
-<button class="btn light" onclick="myOrders()">متابعة طلباتي وتقييم العامل</button><div id="ordersBox"></div></section>
+<button class="btn light" onclick="myOrders()">متابعة طلباتي وتقييم العامل</button>
+<div id="ordersBox"></div>
+<button class="btn light" onclick="logout()">تسجيل الخروج</button>
+</section>
 
-<section id="services" class="hidden"><h1>اختر الخدمة</h1>
-<input id="svcSearch" placeholder="🔎 ابحث عن مهنة" oninput="renderServices()"><div id="serviceGrid"></div></section>
+<section id="services" class="hidden">
+<h1>اختر الخدمة</h1>
+<input id="svcSearch" placeholder="🔎 ابحث عن مهنة" oninput="renderServices()">
+<div id="serviceGrid"></div>
+</section>
+<section id="workers" class="hidden">
+<h1 id="workersTitle"></h1><div id="workerList"></div>
+<button class="btn light" onclick="go('services')">رجوع للخدمات</button>
+</section>
 
-<section id="workers" class="hidden"><h1 id="workersTitle"></h1><div id="workerList"></div>
-<button class="btn light" onclick="go('services')">رجوع للخدمات</button></section>
-
-<section id="workerAuth" class="hidden"><h1>أنا أريد العمل</h1>
-<div class="warn">✅ التسجيل مجاني. أكمل الإجراءات وحط سيرتك الذاتية وواتسابك ونوع عملك. حسابك يراجع من الإدارة، وبعد تفعيله تظهر سيرتك للي يبحثون عن عامل وتشوف منشورات العمل.</div>
-<input id="wName" placeholder="الاسم الكامل"><input id="wPhone" placeholder="رقم الهاتف والواتساب" inputmode="tel">
+<section id="workerAuth" class="hidden">
+<h1>أنا أريد العمل</h1>
+<div class="warn">✅ التسجيل مجاني. أكمل بياناتك وحط سيرتك الذاتية وواتسابك ونوع عملك. حسابك يراجع من الإدارة، وبعد تفعيله تظهر سيرتك وتشوف منشورات العمل.</div>
+<input id="wName" placeholder="الاسم الكامل">
+<input id="wPhone" placeholder="رقم الهاتف والواتساب" inputmode="tel">
 <input id="wPass" type="password" placeholder="كلمة المرور">
-<div class="row"><input id="wAge" type="number" placeholder="العمر"><input id="wExp" type="number" placeholder="سنوات الخبرة"></div>
-<input id="wSalary" placeholder="الراتب أو السعر اللي تبيه"><select id="wJob"></select><select id="wArea"></select>
+<div class="row"><input id="wAge" type="number" min="0" placeholder="العمر"><input id="wExp" type="number" min="0" placeholder="سنوات الخبرة"></div>
+<input id="wSalary" placeholder="الراتب أو السعر اللي تبيه">
+<select id="wJob"></select><select id="wArea"></select>
 <textarea id="wBio" rows="3" placeholder="اكتب عن نفسك: وش تعرف تسوي؟"></textarea>
 <label>صورتك الشخصية</label><input id="wPhoto" type="file" accept="image/*">
 <label class="check"><input type="checkbox" id="wAgree"><span>أوافق على <a href="#" onclick="go('terms');return false">قواعد وشروط الاستخدام</a> وبياناتي صحيحة</span></label>
 <button class="btn" onclick="registerWorker()">تسجيل جديد</button>
-<button class="btn gold" onclick="loginWorker()">دخول بحسابي</button></section>
+<button class="btn gold" onclick="loginWorker()">دخول بحسابي</button>
+</section>
 
-<section id="workerDash" class="hidden"><h1>لوحتي</h1><div id="dashInfo"></div>
+<section id="workerDash" class="hidden">
+<h1>لوحتي</h1><div id="dashInfo"></div>
 <button class="btn gold" onclick="shareWorker()">📲 مشاركة سيرتي في واتساب</button>
 <button class="btn" id="availBtn" onclick="toggleAvail()"></button>
 <h2>📣 منشورات العمل</h2><div id="workPosts"></div>
-<h2>الطلبات اللي وصلتني</h2><div id="wOrders"></div><h2>تعديل سيرتي الذاتية</h2>
+<h2>الطلبات اللي وصلتني</h2><div id="wOrders"></div>
+<h2>تعديل سيرتي الذاتية</h2>
 <input id="eName" placeholder="الاسم"><select id="eJob"></select>
-<div class="row"><input id="eAge" type="number" placeholder="العمر"><input id="eExp" type="number" placeholder="سنوات الخبرة"></div>
+<div class="row"><input id="eAge" type="number" min="0" placeholder="العمر"><input id="eExp" type="number" min="0" placeholder="سنوات الخبرة"></div>
 <input id="eSalary" placeholder="الراتب أو السعر"><select id="eArea"></select>
-<textarea id="eBio" rows="3" placeholder="اكتب عن نفسك"></textarea><input id="ePhoto" type="file" accept="image/*">
+<textarea id="eBio" rows="3" placeholder="اكتب عن نفسك"></textarea>
+<input id="ePhoto" type="file" accept="image/*">
 <button class="btn gold" onclick="saveWorkerEdit()">حفظ التعديل</button>
-<button class="btn light" onclick="logout()">تسجيل الخروج</button></section>
+<button class="btn light" onclick="logout()">تسجيل الخروج</button>
+</section>
 
-<section id="terms" class="hidden"><h1>قواعد وشروط الاستخدام</h1><div class="terms">
+<section id="terms" class="hidden">
+<h1>قواعد وشروط الاستخدام</h1>
+<div class="terms">
 <b>أولاً: طبيعة المنصة</b><br>منصة «خدمتي» منصة إلكترونية وسيطة تربط بين العميل والعامل، وليست جهة توظيف ولا صاحب عمل.<br>
-<b>ثانياً: صحة البيانات</b><br>يتحمل كل مستخدم المسؤولية الكاملة عن صحة بياناته، بما في ذلك الاسم ورقم الهاتف والسيرة الذاتية والخبرة والسعر المعلن، ويحافظ على كوده السري ولا يشاركه مع غيره.<br>
-<b>ثالثاً: حساب العامل</b><br>تسجيل الباحث عن عمل مجاني، ولا تظهر سيرته الذاتية في المنصة إلا بعد مراجعة الإدارة وتفعيل حسابه. يحق للإدارة إيقاف أو حذف أي حساب مخالف.<br>
-<b>رابعاً: اشتراك البحث عن العمال وعدم استرداد المبلغ</b><br>الباحث عن عامل يدفع اشتراكاً قدره 200 أوقية مقابل إتاحة البحث وأنواع الخدمات والاطلاع على بيانات العمال والتواصل معهم ونشر منشورات العمل لمدة 15 يوماً من تاريخ التفعيل. هذا الاشتراك مقابل إتاحة البحث فقط، ولا يضمن العثور على عامل مناسب. بعد التفعيل يكون المبلغ <b>غير قابل للاسترداد نهائياً</b>، بما في ذلك عدم العثور على عامل أو عدم استخدام الحساب أو إيقافه لمخالفة القواعد.<br>
-<b>خامساً: منشورات العمل</b><br>يكتب الباحث عن عامل ما يحتاجه وينشره، ويتواصل معه العامل عبر واتساب مباشرة. لا توجد تعليقات ولا إعجاب في المنصة، ويحق للإدارة حذف أي منشور مخالف.<br>
-<b>سادساً: الاتفاق والدفع بين الطرفين</b><br>يتم الاتفاق على العمل والأجر مباشرة بين الطرفين، ولا تكون المنصة طرفاً فيه ولا تتحمل مسؤولية الدفع أو جودة التنفيذ أو أي خلاف بينهما. يُنصح بالاتفاق الواضح قبل البدء وعدم دفع مبالغ كبيرة مقدماً.<br>
-<b>سابعاً: الممنوعات</b><br>يُحظر تقديم بيانات كاذبة أو انتحال شخصية الغير أو الاحتيال أو الإزعاج أو نشر محتوى مخالف للقانون. يحق للإدارة إيقاف أو حذف الحساب المخالف دون تعويض.<br>
-<b>ثامناً: التقييم وحدود المسؤولية</b><br>التقييم بالنجوم بعد إرسال الطلب فقط. لا تضمن المنصة صحة جميع البيانات ولا كفاءة العامل، وعلى كل طرف التحقق بنفسه قبل الاتفاق.<br>
-<b>تاسعاً: تعديل القواعد والبلاغات</b><br>يحق للإدارة تعديل هذه القواعد، ويُعد استمرار الاستخدام موافقة عليها. للبلاغات تواصل مع الإدارة عبر واتساب.
-</div><button class="btn" onclick="go('home')">رجوع للرئيسية</button></section>
+<b>ثانياً: صحة البيانات</b><br>يتحمل كل مستخدم المسؤولية عن صحة بياناته، ويحافظ على كوده السري ولا يشاركه مع غيره.<br>
+<b>ثالثاً: حساب العامل</b><br>تسجيل الباحث عن عمل مجاني، ولا تظهر سيرته إلا بعد مراجعة الإدارة وتفعيل حسابه. يحق للإدارة إيقاف أو حذف أي حساب مخالف.<br>
+<b>رابعاً: اشتراك البحث عن العمال</b><br>الباحث عن عامل يدفع اشتراكاً قدره 200 أوقية مقابل إتاحة البحث وأنواع الخدمات والاطلاع على بيانات العمال والتواصل معهم ونشر منشورات العمل لمدة 15 يوماً من تاريخ التفعيل. الاشتراك مقابل إتاحة البحث فقط، ولا يضمن العثور على عامل مناسب. بعد التفعيل يكون المبلغ غير قابل للاسترداد، وفق القوانين المعمول بها.<br>
+<b>خامساً: منشورات العمل</b><br>يكتب الباحث عن عامل ما يحتاجه، ويتواصل معه العامل عبر واتساب مباشرة. لا توجد تعليقات ولا إعجاب، ويحق للإدارة حذف أي منشور مخالف.<br>
+<b>سادساً: الاتفاق والدفع</b><br>يتم الاتفاق على العمل والأجر مباشرة بين الطرفين. ينصح بالاتفاق الواضح قبل البدء وعدم دفع مبالغ كبيرة مقدماً.<br>
+<b>سابعاً: الممنوعات</b><br>يُحظر تقديم بيانات كاذبة أو انتحال شخصية الغير أو الاحتيال أو الإزعاج أو نشر محتوى مخالف للقانون.<br>
+<b>ثامناً: التقييم</b><br>التقييم بالنجوم بعد قبول الطلب. لا تضمن المنصة صحة جميع البيانات ولا كفاءة العامل، وعلى كل طرف التحقق قبل الاتفاق.<br>
+<b>تاسعاً: البلاغات</b><br>للبلاغات تواصل مع الإدارة عبر واتساب.
+</div>
+<button class="btn" onclick="go('home')">رجوع للرئيسية</button>
+</section>
 
-<section id="adminLogin" class="hidden"><h1>الإدارة</h1>
-<input id="aEmail" placeholder="بريد الإدارة"><input id="aPass" type="password" placeholder="كلمة المرور">
-<button class="btn" onclick="loginAdmin()">دخول</button></section>
-
-<section id="admin" class="hidden"><h1>لوحة الإدارة</h1>
-<div id="adminStats"></div>
+<section id="adminLogin" class="hidden">
+<h1>الإدارة</h1>
+<input id="aEmail" type="email" placeholder="بريد الإدارة">
+<input id="aPass" type="password" placeholder="كلمة المرور">
+<button class="btn" onclick="loginAdmin()">دخول</button>
+</section>
+<section id="admin" class="hidden">
+<h1>لوحة الإدارة</h1><div id="adminStats"></div>
 <input id="search" placeholder="🔎 ابحث برقم أو اسم الشخص" oninput="renderAdmin()">
 <div class="tabs">
 <button id="tab-new" onclick="setTab('new')">عمال جدد</button>
 <button id="tab-active" onclick="setTab('active')">عمال مفعّلين</button>
-<button id="tab-customers" onclick="setTab('customers')">باحثون عن عامل</button></div>
+<button id="tab-customers" onclick="setTab('customers')">باحثون عن عامل</button>
+</div>
 <div id="adminList"></div>
 <h2>📣 منشورات العمل</h2><div id="adminPosts"></div>
 <h2>الطلبات</h2><div id="adminOrders"></div>
 <details><summary>⚙️ الإعدادات: إضافة مهنة أو حي</summary>
 <div class="row"><input id="newJob" placeholder="مهنة جديدة"><button class="btn small" onclick="addSetting('jobs','newJob')">إضافة</button></div>
-<div class="row"><input id="newArea" placeholder="حي جديد"><button class="btn small" onclick="addSetting('areas','newArea')">إضافة</button></div></details>
+<div class="row"><input id="newArea" placeholder="حي جديد"><button class="btn small" onclick="addSetting('areas','newArea')">إضافة</button></div>
+</details>
 <details><summary>🧾 سجل التفعيل والتجديد</summary><div id="adminLogs"></div></details>
-<button class="btn light" onclick="logout()">تسجيل الخروج</button></section>
+<button class="btn light" onclick="logout()">تسجيل الخروج</button>
+</section>
 </main>
 
-<a class="waFloat" id="waFloat" target="_blank" title="واتساب الإدارة" href="https://wa.me/22222829705?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D8%BA%D9%89%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%AE%D8%AF%D9%85%D8%AA%D9%8A">💬</a>
-<nav><button onclick="go('home')">🏠<br>الرئيسية</button><button onclick="go('services')">🧰<br>الخدمات</button>
-<button onclick="go('customerReg')">🔎<br>أبحث عن عامل</button><button onclick="go('workerAuth')">📄<br>أريد العمل</button></nav>
+<a class="waFloat" id="waFloat" target="_blank" rel="noopener" title="واتساب الإدارة" href="https://wa.me/22222829705">💬</a>
+<nav>
+<button onclick="go('home')">🏠<br>الرئيسية</button>
+<button onclick="go('services')">🧰<br>الخدمات</button>
+<button onclick="go('customerReg')">🔎<br>أبحث عن عامل</button>
+<button onclick="go('workerAuth')">📄<br>أريد العمل</button>
+</nav>
 
 <script>
-const ADMIN_WA="22222829705",ADMIN_EMAIL="mavtoh24@gmail.com";
-const firebaseConfig={apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"};
+const ADMIN_WA="22222829705";
+const ADMIN_EMAIL="mavtoh24@gmail.com";
+const firebaseConfig={
+  apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",
+  authDomain:"khidmati-393ac.firebaseapp.com",
+  projectId:"khidmati-393ac",
+  storageBucket:"khidmati-393ac.firebasestorage.app",
+  messagingSenderId:"855443179987",
+  appId:"1:855443179987:web:74ebdcb2be38b880520726"
+};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),$=id=>document.getElementById(id);
+const auth=firebase.auth(),db=firebase.firestore();
+const $=id=>document.getElementById(id);
+const DAY=86400000;
 let AREAS=["تفرغ زينة","لكصر","السبخة","الميناء","عرفات","الرياض","دار النعيم","تيارت","توجنين"];
 let CATS=[
 ["عمالة منزلية",[["عاملة منزل","🏠"],["مربية أطفال","👶"],["طباخ","👨‍🍳"],["سائق","🚗"],["حارس","🛡️"],["تنظيف","🧹"]]],
 ["حرفيين",[["سباكة","🔧"],["كهرباء","💡"],["نجارة","🪚"],["دهان","🎨"],["تكييف","❄️"],["حدادة","⚙️"]]],
 ["بناء",[["عامل بناء","🧱"],["معلم بناء","👷"],["بلاط","◼️"],["جبس","🏗️"]]],
 ["تعليم",[["معلم","📚"],["مدرس خصوصي","✏️"],["تحفيظ قرآن","📖"]]],
-["خدمات أخرى",[["عامل عام","💪"],["نقل أثاث","🚚"],["توصيل","🛵"],["حلاق","✂️"],["خياط","🧵"]]]];
-let me=JSON.parse(localStorage.getItem("customer")||"null"),myWorker=null,allWorkers=[],allCustomers=[],allOrders=[],allPosts=[],adminTab="new",onlineCount=0,workerCache={};
+["خدمات أخرى",[["عامل عام","💪"],["نقل أثاث","🚚"],["توصيل","🛵"],["حلاق","✂️"],["خياط","🧵"]]]
+];
+let me=null,myWorker=null,allWorkers=[],allCustomers=[],allOrders=[],allPosts=[];
+let adminTab="new",onlineCount=0,workerCache={},orderUnsub=null;
+let authBusy=false,anonPending=null;
 const allJobs=()=>CATS.flatMap(c=>c[1]);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const paid=()=>!!(me&&!me.blocked&&me.accessEnd>Date.now());
+const paid=()=>!!(me&&auth.currentUser&&me.uid===auth.currentUser.uid&&!me.blocked&&me.accessEnd>Date.now());
+function gateHome(){let on=paid();$("homeSearch").style.display=on?"block":"none";$("chips").style.display=on?"flex":"none";["homeStats","activityBox","recentBox","homeCats"].forEach(id=>$(id).style.display=on?"block":"none")}
 const workerApproved=w=>!!(w&&!w.blocked&&w.approved===true&&w.subEnd>Date.now());
-const cleanSalary=s=>{let p=String(s||"").split(/[\/\n]/).map(x=>x.trim()).filter(Boolean);return [...new Set(p)].join(" / ")};
-const normPhone=p=>String(p||"").replace(/\D/g,"").replace(/^222/,"");
-const validPhone=p=>/^\d{8}$/.test(normPhone(p));
-function gateHome(){let on=paid();
-$("homeSearch").style.display=on?"block":"none";
-$("chips").style.display=on?"flex":"none";
-["homeStats","activityBox","recentBox","homeCats"].forEach(id=>$(id).style.display=on?"block":"none")}
-function go(id){if((id==="services"||id==="workers")&&!paid())id="customerReg";
-document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
-$(id).classList.remove("hidden");$("waFloat").style.display=id==="home"?"flex":"none";
-if(id==="home")gateHome();scrollTo(0,0);heartbeat()}
-function stars(x){if(!x||!x.ratingCount)return '<span class="stars">☆☆☆☆☆</span> جديد';
-let a=x.ratingSum/x.ratingCount,r=Math.round(a);
-return `<span class="stars">${"★".repeat(r)}${"☆".repeat(5-r)}</span> ${a.toFixed(1)} (${x.ratingCount})`}
-function rateBtns(fn,id,target){return `<div class="rate">${[1,2,3,4,5].map(n=>`<button onclick="${fn}('${id}','${target}',${n})">⭐</button>`).join("")}</div>`}
-function fillSelects(){["cArea","wArea","eArea"].forEach(id=>$(id).innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join(""));
-let jobs=CATS.map(c=>`<optgroup label="${esc(c[0])}">${c[1].map(j=>`<option>${esc(j[0])}</option>`).join("")}</optgroup>`).join("");
-$("wJob").innerHTML=jobs;$("eJob").innerHTML=jobs;
-$("chips").innerHTML=CATS.map(c=>`<button class="chip" onclick="go('services')">${esc(c[0])}</button>`).join("");
-renderServices();
-$("homeCats").innerHTML=CATS.map(c=>`<div class="cat">${esc(c[0])}</div><div class="grid">${c[1].slice(0,4).map(jobCard).join("")}</div>`).join("");
-gateHome()}
-const jobCard=j=>`<div class="card" onclick="openJob('${esc(j[0])}')"><div class="ico">${j[1]}</div><b>${esc(j[0])}</b></div>`;
-function renderServices(){if(!paid()){$("serviceGrid").innerHTML="";return}
-let q=($("svcSearch")?.value||"").trim();
-$("serviceGrid").innerHTML=CATS.map(c=>{let jobs=c[1].filter(j=>!q||j[0].includes(q));
-return jobs.length?`<div class="cat">${esc(c[0])}</div><div class="grid">${jobs.map(jobCard).join("")}</div>`:""}).join("")||"<p>ما لقينا ذي المهنة</p>"}
-function searchJob(){if(!paid())return go("customerReg");
-let q=$("homeSearch").value.trim(),j=allJobs().find(x=>x[0].includes(q));
-j?openJob(j[0]):(go("services"),$("svcSearch").value=q,renderServices())}
-function openJob(job){if(paid())return showWorkers(job);
-sessionStorage.setItem("job",job);go("customerReg")}
-function customerMode(m){$("customerLoginBox").classList.toggle("hidden",m!=="login");
-$("customerNewBox").classList.toggle("hidden",m!=="new")}
+const cleanSalary=s=>[...new Set(String(s||"").split(/[\/\n]/).map(x=>x.trim()).filter(Boolean))].join(" / ");
 const validCode=c=>/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{8}$/.test(c);
-function showPay(){gateHome();if(!me)return;
-if(me.blocked){$("payBox").innerHTML=`<div class="welcome"><h2>حسابك موقوف</h2>تواصل مع الإدارة.</div>`;return}
-if(paid()){let days=Math.ceil((me.accessEnd-Date.now())/86400000);
-$("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${esc(me.name)} 👋</h2>
-✅ حسابك مفعّل، باقي لك ${days} يوم${days<=3?"<br>⚠️ قرب ينتهي حسابك، جدّد قبل ما يتوقف":""}<br>ابحث واختر العامل اللي يناسبك</div>
-<button class="btn gold" onclick="go('services')">أنا أبحث عن عامل</button>
-<div class="post"><b>📣 انشر عملك</b><br>اكتب نوع العمل والشخص اللي تدور عليه، والعمال المفعّلين يشوفون منشورك ويتواصلون معاك واتساب.
-<textarea id="postText" rows="3" placeholder="مثال: أبغى سباك متخصص يصلح تسرب ماء في عرفات..."></textarea>
-<button class="btn" onclick="publishPost()">نشر</button><div id="myPosts"></div></div>`;
-loadMyPosts();return}
-$("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${esc(me.name)} 👋</h2>
-تم فتح حسابك بنجاح.<br>⏳ <b>حسابك في خانة انتظار التفعيل</b><br>
-تواصل مع خدمتي لتدفع الاشتراك، <b>200 أوقية لمدة 15 يوم</b>، وبعدها يتفعّل حسابك وتدخل برقمك وكودك السري على طول.</div>
-<a class="btn" target="_blank" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("السلام عليكم، أنا "+me.name+"، رقمي "+me.phone+"، فتحت حساب في خدمتي وحسابي ينتظر التفعيل، أبغى أدفع اشتراك البحث عن العمال 200 أوقية لمدة 15 يوم")}">💬 تواصل مع خدمتي في واتساب</a>
-<button class="btn light" onclick="refreshCustomer()">دفعت، تحقق من تفعيلي</button>`}
-async function publishPost(){if(!paid())return alert("حسابك مو مفعّل");
-let text=$("postText").value.trim();if(text.length<5)return alert("اكتب تفاصيل العمل");
-try{await db.collection("posts").add({text,customerName:me.name,customerPhone:me.phone,area:me.area||"",createdAt:Date.now(),active:true});
-$("postText").value="";alert("تم نشر عملك 📣");loadMyPosts()}catch(e){alert("ما تم النشر، حاول مرة ثانية")}}
-async function loadMyPosts(){if(!me||!$("myPosts"))return;
-try{let snap=await db.collection("posts").where("customerPhone","==",me.phone).get();
-let list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);
-$("myPosts").innerHTML=list.map(p=>`<div class="post">${esc(p.text)}<br><small>${new Date(p.createdAt).toLocaleString("ar")}</small>
-<button class="btn small light" onclick="delPost('${p.id}')">حذف المنشور</button></div>`).join("")}catch(e){}}
-async function delPost(id){if(confirm("حذف المنشور؟")){await db.collection("posts").doc(id).delete();
-loadMyPosts();if(!$("admin").classList.contains("hidden"))loadAdmin()}}
-async function loadSettings(){try{let d=await db.collection("settings").doc("general").get();
-if(d.exists){(d.data().areas||[]).forEach(a=>{if(!AREAS.includes(a))AREAS.push(a)});
-(d.data().jobs||[]).forEach(j=>{if(!allJobs().some(x=>x[0]===j))CATS[4][1].push([j,"🛠️"])})}}catch(e){}
-fillSelects();
-if(me&&me.phone){try{await ensureAnon();let d=await db.collection("customers").doc(me.phone).get();
-if(d.exists){me={id:d.id,...d.data()};localStorage.setItem("customer",JSON.stringify(me))}
-else{me=null;localStorage.removeItem("customer")}}catch(e){}}
-gateHome();renderServices();loadHomeAlive();heartbeat()}
-loadSettings();setInterval(heartbeat,30000);
-const phoneEmail=p=>normPhone(p)+"@khidmati.app";
-const wa=p=>"https://wa.me/222"+normPhone(p);
-const isNew=w=>w.createdAt&&Date.now()-w.createdAt<7*86400000;
-async function ensureAnon(){if(!auth.currentUser)await auth.signInAnonymously()}
+const phoneNorm=p=>String(p||"").replace(/\D/g,"").replace(/^222(?=\d{8}$)/,"");
+const phoneEmail=p=>phoneNorm(p)+"@khidmati.app";
+const wa=p=>"https://wa.me/222"+phoneNorm(p);
+const isNew=w=>w.createdAt&&Date.now()-w.createdAt<7*DAY;
+const date=t=>t?new Date(t).toLocaleString("ar"):"-";
+const fail=e=>{console.error(e);alert("تعذر إكمال العملية: "+(e.message||e))};
+const run=fn=>async(...args)=>{try{return await fn(...args)}catch(e){fail(e)}};
+const readDocs=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+const adminOk=()=>auth.currentUser&&auth.currentUser.email===ADMIN_EMAIL;
+const ready=new Promise(resolve=>{
+ const off=auth.onAuthStateChanged(()=>{off();resolve()});
+});
 let deviceId=localStorage.getItem("deviceId")||("d"+Date.now()+Math.random().toString(36).slice(2));
 localStorage.setItem("deviceId",deviceId);
-async function heartbeat(){try{if(document.hidden)return;await ensureAnon();if(!auth.currentUser)return;
-let role=auth.currentUser.email===ADMIN_EMAIL?"admin":myWorker?"worker":me?"customer":"visitor";
-await db.collection("presence").doc(deviceId).set({role,phone:(myWorker&&myWorker.phone)||(me&&me.phone)||"",name:(myWorker&&myWorker.name)||(me&&me.name)||"",lastSeen:Date.now()},{merge:true})}catch(e){}}
-function workerCard(w){workerCache[w.id]=w;let bio=String(w.bio||"").trim(),sal=cleanSalary(w.salary);
-if(bio&&sal&&bio.replace(/\D/g,"")===sal.replace(/\D/g,""))bio="";
-return `<div class="card worker"><div class="workerTop"><img src="${esc(w.photo||"")}">
-<div><b style="font-size:21px">${esc(w.name)}</b><br>${esc(w.job)} - ${esc(w.area)}<br>${stars(w)}<br>
-<span class="badge ${w.available?"":"off"}">${w.available?"🟢 متاح الآن":"🔴 متوقف"}</span>
-${isNew(w)?'<span class="badge new">جديد</span>':""}</div></div>
-<div class="cv">📄 <b>السيرة الذاتية</b><br>${w.age?"العمر: "+esc(w.age)+" سنة<br>":""}${w.exp?"الخبرة: "+esc(w.exp)+" سنة<br>":""}${sal?"الراتب / السعر: "+esc(sal)+"<br>":""}${esc(bio)}</div>
-<div class="row"><a class="btn small" href="${wa(w.phone)}" target="_blank">💬 دردشة خاصة</a>
-<a class="btn small gold" href="tel:${esc(w.phone)}">اتصال</a></div>
-<button class="btn small light" onclick="sendOrder('${w.id}')">إرسال طلب</button></div>`}
-async function loadHomeAlive(){gateHome();if(!paid())return;
-try{await ensureAnon();
-let snap=await db.collection("workers").get();
-let list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(w=>workerApproved(w)&&w.available)
-.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-$("homeStats").innerHTML=`<div class="stats"><div class="card"><b>${list.length}</b><br>عامل متاح</div><div class="card"><b>${allJobs().length}</b><br>خدمة</div><div class="card"><b>${AREAS.length}</b><br>حي</div></div>`;
-$("recentBox").innerHTML=list.length?`<div class="welcome"><h2>مرحب بيك في خدمتي 👋</h2>في ${list.length} عامل متاح ينتظرك
-<button class="btn gold" onclick="go('services')">أنا أبحث عن عامل</button></div>`:"";
-$("activityBox").innerHTML=list.length?`<div class="cat">🔥 نشاط المنصة</div>`+list.slice(0,4)
-.map(w=>`<div class="activity">✨ انضم عامل <b>${esc(w.job)}</b> جديد في ${esc(w.area)}</div>`).join(""):"";
-}catch(e){}}
-async function registerCustomer(){let name=$("cName").value.trim(),phone=normPhone($("cPhone").value),code=$("cCode").value.trim();
-if(!name||!validPhone(phone))return alert("اكتب الاسم ورقم هاتف صحيح من 8 أرقام");
-if(!validCode(code))return alert("الكود السري لازم 8 بالضبط، وفيه حروف وأرقام. مثال: Sidi2091");
-if(!$("cAgree").checked)return alert("وافق على قواعد وشروط الاستخدام أول");
-try{let cred=await auth.createUserWithEmailAndPassword(phoneEmail(phone),code);
-me={name,phone,waPhone:phone,area:$("cArea").value,accessEnd:0,blocked:false};
-await db.collection("customers").doc(phone).set({...me,uid:cred.user.uid,createdAt:Date.now()});
-localStorage.setItem("customer",JSON.stringify(me));showPay();heartbeat()}
-catch(e){alert(e.code==="auth/email-already-in-use"?"ذا الرقم عنده حساب، اختر: عندي حساب مفعّل وادخل بكودك":"خطأ: "+e.message)}}
-async function loginCustomer(){let phone=normPhone($("clPhone").value),code=$("clCode").value.trim();
-if(!validPhone(phone)||!validCode(code))return alert("اكتب رقمك وكودك السري 8 أرقام وحروف");
-try{await auth.signInWithEmailAndPassword(phoneEmail(phone),code);
-let d=await db.collection("customers").doc(phone).get();
-if(!d.exists){await auth.signOut();return alert("ذا الرقم مو مسجل كباحث عن عامل")}
-me={id:d.id,...d.data()};localStorage.setItem("customer",JSON.stringify(me));
-showPay();heartbeat();loadHomeAlive();renderServices();
-let j=sessionStorage.getItem("job");
-if(paid()&&j){sessionStorage.removeItem("job");showWorkers(j)}}
-catch(e){alert("الرقم أو الكود السري غلط")}}
-async function refreshCustomer(){if(!me)return;
-let d=await db.collection("customers").doc(me.phone).get();
-if(d.exists){me={id:d.id,...d.data()};localStorage.setItem("customer",JSON.stringify(me))}
-showPay();loadHomeAlive();renderServices();if(paid())go("services")}
-async function showWorkers(job){if(!paid())return openJob(job);
-$("workersTitle").textContent=job;go("workers");$("workerList").innerHTML="<div class='card'>جاري التحميل...</div>";
-try{let snap=await db.collection("workers").where("job","==",job).get();
-let list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(workerApproved);
-list.sort((a,b)=>(b.available-a.available)||((b.area===(me&&me.area))-(a.area===(me&&me.area)))||((b.createdAt||0)-(a.createdAt||0)));
-$("workerList").innerHTML=list.length?list.map(workerCard).join(""):"<div class='card'>ما في عمال مفعّلين في ذي الخدمة الحين</div>"}
-catch(e){$("workerList").innerHTML="<div class='card'>صار خطأ في التحميل، حاول مرة ثانية</div>"}}
-async function sendOrder(wid){if(!paid())return go("customerReg");
-let w=workerCache[wid]||{},details=prompt("اكتب تفاصيل الطلب ل "+(w.name||"العامل"));if(!details)return;
-await db.collection("orders").add({workerId:wid,workerName:w.name||"",customerName:me.name,customerPhone:me.phone,customerWa:me.phone,area:me.area,details,status:"قيد الانتظار",customerRated:false,workerRated:false,createdAt:Date.now()});
-alert("وصل طلبك، تابع حالته وقيم العامل من متابعة طلباتي")}
-async function myOrders(){if(!me)return alert("ادخل بحسابك أول مرة برقمك وكودك");
-let snap=await db.collection("orders").where("customerPhone","==",me.phone).get();
-let list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);
-$("ordersBox").innerHTML=list.map(o=>`<div class="card"><b>${esc(o.workerName)}</b><br>${esc(o.details)}<br>الحالة: ${esc(o.status)}
-${o.status==="مقبول"&&!o.customerRated?`<br>قيّم العامل بالنجوم:${rateBtns("rateWorker",o.id,o.workerId)}`:""}
-${o.customerRated?"<br>⭐ تم تقييمك للعامل":""}</div>`).join("")||"<p>ما عندك طلبات</p>"}
-async function rateWorker(orderId,workerId,n){
-await db.collection("workers").doc(workerId).update({ratingSum:firebase.firestore.FieldValue.increment(n),ratingCount:firebase.firestore.FieldValue.increment(1)});
-await db.collection("orders").doc(orderId).update({customerRated:true});alert("شكرًا، وصل تقييمك ⭐");myOrders()}
-async function rateCustomer(orderId,phone,n){
-await db.collection("customers").doc(phone).set({ratingSum:firebase.firestore.FieldValue.increment(n),ratingCount:firebase.firestore.FieldValue.increment(1)},{merge:true});
-await db.collection("orders").doc(orderId).update({workerRated:true});alert("شكرًا، وصل تقييمك ⭐")}
-function compressPhoto(file){return new Promise(res=>{if(!file)return res("");
-let img=new Image();img.onload=()=>{let c=document.createElement("canvas"),s=Math.min(1,300/img.width);
-c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-res(c.toDataURL("image/jpeg",.7))};img.onerror=()=>res("");img.src=URL.createObjectURL(file)})}
-async function registerWorker(){let name=$("wName").value.trim(),phone=normPhone($("wPhone").value),pass=$("wPass").value;
-if(!name||!validPhone(phone)||pass.length<6)return alert("اكتب الاسم ورقم هاتف صحيح من 8 أرقام وكلمة مرور 6 حروف على الأقل");
-if(!$("wAgree").checked)return alert("وافق على قواعد وشروط الاستخدام أول");
-try{let cred=await auth.createUserWithEmailAndPassword(phoneEmail(phone),pass);
-let photo=await compressPhoto($("wPhoto").files[0]);
-await db.collection("workers").doc(cred.user.uid).set({name,phone,job:$("wJob").value,area:$("wArea").value,
-age:$("wAge").value,exp:$("wExp").value,salary:cleanSalary($("wSalary").value),bio:$("wBio").value.trim(),
-photo,available:false,approved:false,blocked:false,subEnd:0,ratingSum:0,ratingCount:0,createdAt:Date.now()});
-alert("تم التسجيل مجاناً ✅ حسابك عند الإدارة للمراجعة، وبعد تفعيله تظهر سيرتك للناس");openDash()}
-catch(e){alert(e.code==="auth/email-already-in-use"?"ذا الرقم مسجل، اضغط دخول بحسابي":"خطأ: "+e.message)}}
-async function loginWorker(){let phone=normPhone($("wPhone").value);
-if(!validPhone(phone))return alert("اكتب رقم هاتف صحيح من 8 أرقام");
-try{await auth.signInWithEmailAndPassword(phoneEmail(phone),$("wPass").value);openDash()}
-catch(e){alert("الهاتف أو كلمة المرور غلط")}}
-function shareWorker(){if(!myWorker)return;
-let text=`السلام عليكم، أنا ${myWorker.name}، ${myWorker.job} في ${myWorker.area}.\n${myWorker.exp?"خبرتي "+myWorker.exp+" سنة.\n":""}${myWorker.salary?"سعري: "+cleanSalary(myWorker.salary)+"\n":""}شوف سيرتي الذاتية واطلبني من منصة خدمتي:\nhttps://mavtoh24-cloud.github.io/khidmati/`;
-window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank")}
-async function openDash(){let d=await db.collection("workers").doc(auth.currentUser.uid).get();
-if(!d.exists){await auth.signOut();return alert("ذا الرقم مو مسجل كعامل")}
-myWorker={id:d.id,...d.data()};go("workerDash");renderDash();loadWorkPosts();heartbeat();
-db.collection("orders").where("workerId","==",myWorker.id).onSnapshot(async snap=>{
-let list=snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.createdAt-a.createdAt);
-let fresh=list.filter(o=>o.status==="قيد الانتظار").length,cards=[];
-for(let o of list){let c={};try{let cd=await db.collection("customers").doc(o.customerPhone).get();if(cd.exists)c=cd.data()}catch(e){}
-cards.push(`<div class="card"><b>${esc(o.customerName)}</b> - ${esc(o.area)}<br>${stars(c)}<br>${esc(o.details)}<br>الحالة: ${esc(o.status)}
-<div class="row"><a class="btn small" href="${wa(o.customerWa||o.customerPhone)}" target="_blank">💬 واتساب</a>
-<button class="btn small" onclick="setOrder('${o.id}','مقبول')">قبول</button>
-<button class="btn small light" onclick="setOrder('${o.id}','مرفوض')">رفض</button></div>
-${o.status==="مقبول"&&!o.workerRated?`قيّمه بالنجوم:${rateBtns("rateCustomer",o.id,o.customerPhone)}`:""}
-${o.workerRated?"⭐ تم تقييمك له":""}</div>`)}
-$("wOrders").innerHTML=(fresh?`<div class="warn">🔔 عندك ${fresh} طلب جديد</div>`:"")+(cards.join("")||"<p>ما في طلبات</p>")})}
-async function loadWorkPosts(){if(!workerApproved(myWorker)){$("workPosts").innerHTML="<div class='warn'>منشورات العمل تظهر لك بعد تفعيل حسابك من الإدارة.</div>";return}
-try{let snap=await db.collection("posts").get();
-let list=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.active!==false).sort((a,b)=>b.createdAt-a.createdAt);
-$("workPosts").innerHTML=list.length?list.map(p=>`<div class="post"><b>${esc(p.customerName)}</b> - ${esc(p.area)}<br>${esc(p.text)}
-<br><small>${new Date(p.createdAt).toLocaleString("ar")}</small><hr>هل يصلح لك هذا العمل؟
-<a class="btn small" target="_blank" href="${wa(p.customerPhone)}?text=${encodeURIComponent("السلام عليكم، شفت منشورك في خدمتي: "+p.text)}">💬 تواصل واتساب</a></div>`).join(""):"<p>ما في منشورات عمل الحين</p>"}
-catch(e){$("workPosts").innerHTML="<p>صار خطأ في تحميل المنشورات</p>"}}
-function renderDash(){let ok=workerApproved(myWorker);
-$("dashInfo").innerHTML=`<div class="card"><img src="${esc(myWorker.photo||"")}" style="width:95px;height:95px;border-radius:50%;object-fit:cover">
-<h2>${esc(myWorker.name)}</h2>${esc(myWorker.job)} - ${esc(myWorker.area)}<br>${stars(myWorker)}<br>
-${myWorker.blocked?'<span class="badge off">حسابك موقوف</span>':ok?`<span class="badge ${myWorker.available?"":"off"}">${myWorker.available?"🟢 متاح الآن":"🔴 متوقف"}</span><br>✅ حسابك مفعّل وسيرتك ظاهرة للي يبحثون عن عامل`:'<span class="badge new">⏳ حسابك ينتظر تفعيل الإدارة</span><br>سيرتك ما تظهر للناس إلا بعد التفعيل'}</div>`;
-$("availBtn").textContent=myWorker.available?"أنا متاح للشغل ✅ (اضغط للإيقاف)":"أنا متوقف ⏸️ (اضغط للتشغيل)";
-$("eName").value=myWorker.name;$("eJob").value=myWorker.job;$("eArea").value=myWorker.area;
-$("eAge").value=myWorker.age||"";$("eExp").value=myWorker.exp||"";
-$("eSalary").value=cleanSalary(myWorker.salary);$("eBio").value=myWorker.bio||""}
-async function toggleAvail(){if(!workerApproved(myWorker))return alert("حسابك للحين ما تفعّل من الإدارة");
-myWorker.available=!myWorker.available;
-await db.collection("workers").doc(myWorker.id).update({available:myWorker.available});renderDash()}
-const setOrder=(id,status)=>db.collection("orders").doc(id).update({status});
-async function saveWorkerEdit(){if(!$("eName").value.trim())return alert("اكتب الاسم");
-let photo=await compressPhoto($("ePhoto").files[0]);
-let data={name:$("eName").value.trim(),job:$("eJob").value,area:$("eArea").value,age:$("eAge").value,exp:$("eExp").value,
-salary:cleanSalary($("eSalary").value),bio:$("eBio").value.trim()};
-if(photo)data.photo=photo;
-await db.collection("workers").doc(myWorker.id).update(data);Object.assign(myWorker,data);renderDash();alert("تم الحفظ")}
-async function loginAdmin(){try{await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPass").value);
-if(auth.currentUser.email!==ADMIN_EMAIL){await auth.signOut();return alert("ذا الحساب مو إدارة")}
-go("admin");loadAdmin();heartbeat()}catch(e){alert("البريد أو كلمة المرور غلط")}}
-async function loadAdmin(){try{
-allWorkers=(await db.collection("workers").get()).docs.map(d=>({id:d.id,...d.data()}));
-allCustomers=(await db.collection("customers").get()).docs.map(d=>({id:d.id,...d.data()}));
-allOrders=(await db.collection("orders").get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);
-allPosts=(await db.collection("posts").get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);
-try{let ps=await db.collection("presence").where("lastSeen",">",Date.now()-120000).get();onlineCount=ps.size}catch(e){onlineCount=0}
-let logs=(await db.collection("logs").get()).docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);
-$("adminLogs").innerHTML=logs.map(l=>`<div class="adminRow">${esc(l.text)}<br>${new Date(l.at).toLocaleString("ar")}</div>`).join("");
-renderAdmin()}catch(e){alert("صار خطأ في تحميل الإدارة، حاول مرة ثانية")}}
+
+async function ensureAnon(){
+ await ready;
+ if(authBusy)return null;
+ if(auth.currentUser)return auth.currentUser;
+ if(!anonPending)anonPending=auth.signInAnonymously().then(r=>r.user).finally(()=>anonPending=null);
+ return anonPending;
+}
+async function authAction(fn){
+ authBusy=true;
+ try{await ready;if(anonPending)await anonPending;return await fn()}
+ finally{authBusy=false}
+}
+async function heartbeat(){
+ try{
+  if(document.hidden||authBusy)return;
+  const u=await ensureAnon();if(!u)return;
+  const role=adminOk()?"admin":myWorker&&myWorker.id===u.uid?"worker":me&&me.uid===u.uid?"customer":"visitor";
+  await db.collection("presence").doc(deviceId).set({role,lastSeen:Date.now()},{merge:true});
+ }catch(e){console.warn(e)}
+}
+function go(id){
+ if((id==="services"||id==="workers")&&!paid())id="customerReg";
+ document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ $("waFloat").style.display=id==="home"?"flex":"none";
+ if(id==="home")gateHome();
+ if(id==="customerReg")showPay();
+ if(id==="workerAuth"&&myWorker&&auth.currentUser?.uid===myWorker.id){go("workerDash");return}
+ window.scrollTo(0,0);heartbeat();
+}
+function stars(x){
+ const count=Number(x?.ratingCount)||0;
+ if(!count)return '<span class="stars">☆☆☆☆☆</span> جديد';
+ const a=Math.max(0,Math.min(5,(Number(x.ratingSum)||0)/count)),r=Math.round(a);
+ return `<span class="stars">${"★".repeat(r)}${"☆".repeat(5-r)}</span> ${a.toFixed(1)} (${count})`;
+}
+function rateBtns(fn,id,target){
+ return `<div class="rate">${[1,2,3,4,5].map(n=>`<button onclick="${fn}('${id}','${target}',${n})">⭐</button>`).join("")}</div>`;
+}
+function fillSelects(){
+ ["cArea","wArea","eArea"].forEach(id=>{
+  const old=$(id).value;
+  $(id).innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
+  if(AREAS.includes(old))$(id).value=old;
+ });
+ const old=$("wJob").value;
+ const jobsHtml=CATS.map(c=>`<optgroup label="${esc(c[0])}">${c[1].map(j=>`<option>${esc(j[0])}</option>`).join("")}</optgroup>`).join("");
+ $("wJob").innerHTML=jobsHtml;$("eJob").innerHTML=jobsHtml;
+ if(allJobs().some(j=>j[0]===old))$("wJob").value=old;
+ $("chips").innerHTML=CATS.map((c,i)=>`<button class="chip" onclick="openCategory(${i})">${esc(c[0])}</button>`).join("");
+ $("homeCats").innerHTML=CATS.map(c=>`<div class="cat">${esc(c[0])}</div><div class="grid">${c[1].slice(0,4).map(jobCard).join("")}</div>`).join("");
+ renderServices();gateHome();
+}
+function openCategory(i){go("services");$("svcSearch").value="";renderServices();$("serviceGrid").children[i*2]?.scrollIntoView()}
+function jobCard(j){
+ const i=allJobs().findIndex(x=>x[0]===j[0]);
+ return `<div class="card" style="cursor:pointer" onclick="openJob(allJobs()[${i}][0])"><div class="ico">${j[1]}</div><b>${esc(j[0])}</b></div>`;
+}
+function renderServices(){
+ if(!paid()){$("serviceGrid").innerHTML="";return}
+ const q=$("svcSearch").value.trim();
+ $("serviceGrid").innerHTML=CATS.map(c=>{
+  const jobs=c[1].filter(j=>!q||j[0].includes(q));
+  return jobs.length?`<div class="cat">${esc(c[0])}</div><div class="grid">${jobs.map(jobCard).join("")}</div>`:"";
+ }).join("")||"<p>ما لقينا ذي المهنة</p>";
+}
+function searchJob(){
+ if(!paid())return go("customerReg");
+ const q=$("homeSearch").value.trim(),j=q&&allJobs().find(x=>x[0].includes(q));
+ if(j)openJob(j[0]);else{go("services");$("svcSearch").value=q;renderServices()}
+}
+$("homeSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchJob()});
+function openJob(job){
+ if(paid())return showWorkers(job);
+ sessionStorage.setItem("job",job);go("customerReg");
+}
+function customerMode(m){
+ $("customerLoginBox").classList.toggle("hidden",m!=="login");
+ $("customerNewBox").classList.toggle("hidden",m!=="new");
+}
+function showPay(){
+ gateHome();
+ if(!me||auth.currentUser?.uid!==me.uid){$("payBox").innerHTML="";return}
+ if(me.blocked){$("payBox").innerHTML='<div class="warn">حسابك موقوف، تواصل مع الإدارة.</div>';return}
+ if(paid()){
+  const days=Math.ceil((me.accessEnd-Date.now())/DAY);
+  $("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${esc(me.name)} 👋</h2>
+  ✅ حسابك مفعّل، باقي لك ${days} يوم${days<=3?"<br>⚠️ قرب ينتهي حسابك، جدّد قبل ما يتوقف":""}<br>ابحث واختر العامل اللي يناسبك</div>
+  <button class="btn gold" onclick="go('services')">أنا أبحث عن عامل</button>
+  <div class="post"><b>📣 انشر عملك</b><br>اكتب نوع العمل والشخص اللي تدور عليه، والعمال المفعّلين يشوفون منشورك ويتواصلون معاك واتساب.
+  <textarea id="postText" rows="3" placeholder="مثال: أبغى سباك متخصص يصلح تسرب ماء في عرفات..."></textarea>
+  <button class="btn" onclick="publishPost()">نشر</button><div id="myPosts"></div></div>`;
+  loadMyPosts();return;
+ }
+ $("payBox").innerHTML=`<div class="welcome"><h2>مرحب بيك في خدمتي يا ${esc(me.name)} 👋</h2>
+ ⏳ حسابك في انتظار التفعيل.<br>تواصل مع خدمتي لتدفع الاشتراك، <b>200 أوقية لمدة 15 يوم</b>، وبعدها يتفعّل حسابك وتدخل برقمك وكودك السري على طول.</div>
+ <a class="btn" target="_blank" rel="noopener" href="https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("السلام عليكم، أنا "+me.name+"، رقمي "+me.phone+"، فتحت حساب في خدمتي وحسابي ينتظر التفعيل، أبغى أدفع اشتراك البحث عن العمال 200 أوقية لمدة 15 يوم")}">💬 تواصل مع خدمتي في واتساب</a>
+ <button class="btn light" onclick="refreshCustomer()">دفعت، تحقق من تفعيلي</button>`;
+}
+const registerCustomer=run(async()=>{
+ const name=$("cName").value.trim(),phone=phoneNorm($("cPhone").value),code=$("cCode").value.trim();
+ if(!name||phone.length!==8)return alert("اكتب الاسم ورقم الهاتف الموريتاني من 8 أرقام");
+ if(!validCode(code))return alert("الكود لازم 8 بالضبط وفيه حروف وأرقام. مثال: Sidi2091");
+ if(!$("cAgree").checked)return alert("وافق على قواعد وشروط الاستخدام أول");
+ try{
+  await authAction(async()=>{
+   const cred=await auth.createUserWithEmailAndPassword(phoneEmail(phone),code);
+   const data={name,phone,waPhone:phone,area:$("cArea").value,accessEnd:0,blocked:false,uid:cred.user.uid,createdAt:Date.now()};
+   await db.collection("customers").doc(phone).set(data);
+   me={...data,id:phone};
+  });
+  showPay();heartbeat();
+ }catch(e){if(e.code==="auth/email-already-in-use")alert("ذا الرقم عنده حساب، اختر الدخول");else throw e}
+});
+const loginCustomer=run(async()=>{
+ const phone=phoneNorm($("clPhone").value),code=$("clCode").value.trim();
+ if(phone.length!==8||!validCode(code))return alert("اكتب رقمك وكودك السري 8 أرقام وحروف");
+ await authAction(async()=>{
+  const cred=await auth.signInWithEmailAndPassword(phoneEmail(phone),code);
+  const d=await db.collection("customers").doc(phone).get();
+  if(!d.exists||d.data().uid!==cred.user.uid)throw Error("ما لقينا حساب الزبون");
+  me={...d.data(),id:d.id};myWorker=null;
+ });
+ showPay();heartbeat();loadHomeAlive();renderServices();
+ const job=sessionStorage.getItem("job");
+ if(paid()&&job){sessionStorage.removeItem("job");await showWorkers(job)}
+});
+const refreshCustomer=run(async()=>{
+ if(!me||auth.currentUser?.uid!==me.uid){customerMode("login");return alert("ادخل بحسابك أول")}
+ const d=await db.collection("customers").doc(me.phone).get();
+ if(!d.exists){me=null;showPay();return alert("الحساب غير موجود")}
+ me={...d.data(),id:d.id};showPay();loadHomeAlive();renderServices();
+ if(paid()){
+  const job=sessionStorage.getItem("job");
+  if(job){sessionStorage.removeItem("job");await showWorkers(job)}else go("services");
+ }else alert("حسابك ما زال غير مفعّل");
+});
+const publishPost=run(async()=>{
+ if(!paid())return alert("حسابك مو مفعّل");
+ const text=$("postText").value.trim();if(text.length<5)return alert("اكتب تفاصيل العمل");
+ await db.collection("posts").add({text,customerName:me.name,customerPhone:me.phone,area:me.area,createdAt:Date.now(),active:true});
+ $("postText").value="";alert("تم نشر عملك 📣");await loadMyPosts();
+});
+const loadMyPosts=run(async()=>{
+ if(!me||!$("myPosts"))return;
+ const snap=await db.collection("posts").where("customerPhone","==",me.phone).get();
+ const list=readDocs(snap).sort((a,b)=>b.createdAt-a.createdAt);
+ if(!$("myPosts"))return;
+ $("myPosts").innerHTML=list.map(p=>`<div class="post">${esc(p.text)}<br><small>${date(p.createdAt)}</small>
+ <button class="btn small light" onclick="delPost('${p.id}')">حذف المنشور</button></div>`).join("");
+});
+const delPost=run(async id=>{
+ if(!confirm("حذف المنشور؟"))return;
+ await db.collection("posts").doc(id).delete();
+ if(adminOk())await loadAdmin();else await loadMyPosts();
+});
+const loadSettings=run(async()=>{
+ try{
+  const d=await db.collection("settings").doc("general").get();
+  if(d.exists){
+   (d.data().areas||[]).forEach(a=>{if(!AREAS.includes(a))AREAS.push(a)});
+   (d.data().jobs||[]).forEach(j=>{if(!allJobs().some(x=>x[0]===j))CATS[4][1].push([j,"🛠️"])});
+  }
+ }finally{fillSelects()}
+});
+function workerCard(w){
+ workerCache[w.id]=w;
+ const bio=String(w.bio||"").trim(),sal=cleanSalary(w.salary);
+ return `<div class="card worker"><div class="workerTop">
+ ${w.photo?`<img src="${esc(w.photo)}" alt="">`:""}
+ <div><b style="font-size:21px">${esc(w.name)}</b><br>${esc(w.job)} - ${esc(w.area)}<br>${stars(w)}<br>
+ <span class="badge ${w.available?"":"off"}">${w.available?"🟢 متاح الآن":"🔴 متوقف"}</span>
+ ${isNew(w)?'<span class="badge new">جديد</span>':""}</div></div>
+ <div class="cv">📄 <b>السيرة الذاتية</b><br>
+ ${w.age?"العمر: "+esc(w.age)+" سنة<br>":""}${w.exp?"الخبرة: "+esc(w.exp)+" سنة<br>":""}
+ ${sal?"الراتب / السعر: "+esc(sal)+"<br>":""}${esc(bio)}</div>
+ <div class="row"><a class="btn small" href="${wa(w.phone)}" target="_blank" rel="noopener">💬 دردشة خاصة</a>
+ <a class="btn small gold" href="tel:+222${phoneNorm(w.phone)}">اتصال</a></div>
+ <button class="btn small light" onclick="sendOrder('${w.id}')">إرسال طلب</button></div>`;
+}
+const loadHomeAlive=run(async()=>{
+ gateHome();if(!paid())return;
+ await ensureAnon();
+ const snap=await db.collection("workers").get();
+ const list=readDocs(snap).filter(w=>workerApproved(w)&&w.available).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ $("homeStats").innerHTML=`<div class="stats"><div class="card"><b>${list.length}</b><br>عامل متاح</div>
+ <div class="card"><b>${allJobs().length}</b><br>خدمة</div><div class="card"><b>${AREAS.length}</b><br>حي</div></div>`;
+ $("recentBox").innerHTML=list.length?`<div class="welcome"><h2>مرحب بيك في خدمتي 👋</h2>في ${list.length} عامل متاح ينتظرك
+ <button class="btn gold" onclick="go('services')">أنا أبحث عن عامل</button></div>`:"";
+ $("activityBox").innerHTML=list.length?'<div class="cat">🔥 نشاط المنصة</div>'+list.slice(0,4).map(w=>`<div class="activity">✨ انضم عامل <b>${esc(w.job)}</b> جديد في ${esc(w.area)}</div>`).join(""):"";
+});
+async function showWorkers(job){
+ if(!paid())return openJob(job);
+ $("workersTitle").textContent=job;go("workers");
+ $("workerList").innerHTML='<div class="card">جاري تحميل العمال...</div>';
+ try{
+  const snap=await db.collection("workers").where("job","==",job).get();
+  const list=readDocs(snap).filter(workerApproved);
+  list.sort((a,b)=>(Number(!!b.available)-Number(!!a.available))||
+   (Number(b.area===me.area)-Number(a.area===me.area))||((b.createdAt||0)-(a.createdAt||0)));
+  $("workerList").innerHTML=list.length?list.map(workerCard).join(""):'<div class="card">ما في عمال مفعّلين في ذي الخدمة الحين</div>';
+ }catch(e){$("workerList").textContent="تعذر تحميل العمال: "+e.message}
+}
+const sendOrder=run(async wid=>{
+ if(!paid())return go("customerReg");
+ const w=workerCache[wid];if(!w)return;
+ const details=prompt("اكتب تفاصيل الطلب ل "+w.name);
+ if(!details?.trim())return;
+ await db.collection("orders").add({workerId:wid,workerName:w.name,customerName:me.name,customerPhone:me.phone,customerWa:me.phone,area:me.area,details:details.trim(),status:"قيد الانتظار",customerRated:false,workerRated:false,createdAt:Date.now()});
+ alert("وصل طلبك، تابع حالته من متابعة طلباتي");
+});
+const myOrders=run(async()=>{
+ if(!me||auth.currentUser?.uid!==me.uid)return alert("ادخل بحسابك أول");
+ const snap=await db.collection("orders").where("customerPhone","==",me.phone).get();
+ const list=readDocs(snap).sort((a,b)=>b.createdAt-a.createdAt);
+ $("ordersBox").innerHTML=list.map(o=>`<div class="card"><b>${esc(o.workerName)}</b><br>${esc(o.details)}<br>الحالة: ${esc(o.status)}
+ ${o.status==="مقبول"&&!o.customerRated?`<br>قيّم العامل بالنجوم:${rateBtns("rateWorker",o.id,o.workerId)}`:""}
+ ${o.customerRated?"<br>⭐ تم تقييمك للعامل":""}</div>`).join("")||"<p>ما عندك طلبات</p>";
+});
+const rateWorker=run(async(orderId,workerId,n)=>{
+ const order=db.collection("orders").doc(orderId),worker=db.collection("workers").doc(workerId);
+ await db.runTransaction(async tx=>{
+  const d=await tx.get(order),w=await tx.get(worker);
+  if(!d.exists||!w.exists)throw Error("الطلب أو العامل غير موجود");
+  const o=d.data();
+  if(!me||o.customerPhone!==me.phone||o.workerId!==workerId||o.status!=="مقبول"||o.customerRated)throw Error("لا يمكن تقييم هذا الطلب");
+  tx.update(worker,{ratingSum:(w.data().ratingSum||0)+n,ratingCount:(w.data().ratingCount||0)+1});
+  tx.update(order,{customerRated:true});
+ });
+ alert("شكرًا، وصل تقييمك ⭐");await myOrders();
+});
+const rateCustomer=run(async(orderId,phone,n)=>{
+ const order=db.collection("orders").doc(orderId),customer=db.collection("customers").doc(phone);
+ await db.runTransaction(async tx=>{
+  const d=await tx.get(order),c=await tx.get(customer);
+  if(!d.exists||!c.exists)throw Error("الطلب أو الحساب غير موجود");
+  const o=d.data();
+  if(o.workerId!==myWorker?.id||o.customerPhone!==phone||o.status!=="مقبول"||o.workerRated)throw Error("لا يمكن تقييم هذا الطلب");
+  tx.update(customer,{ratingSum:(c.data().ratingSum||0)+n,ratingCount:(c.data().ratingCount||0)+1});
+  tx.update(order,{workerRated:true});
+ });
+ alert("شكرًا، وصل تقييمك ⭐");
+});
+function compressPhoto(file){
+ return new Promise((resolve,reject)=>{
+  if(!file)return resolve("");
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   try{
+    const c=document.createElement("canvas"),s=Math.min(1,300/Math.max(img.width,img.height));
+    c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    resolve(c.toDataURL("image/jpeg",.7));
+   }catch(e){reject(e)}finally{URL.revokeObjectURL(url)}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("تعذر قراءة الصورة"))};img.src=url;
+ });
+}
+const registerWorker=run(async()=>{
+ const name=$("wName").value.trim(),phone=phoneNorm($("wPhone").value),pass=$("wPass").value;
+ if(!name||phone.length!==8||pass.length<6)return alert("اكتب الاسم ورقم موريتاني من 8 أرقام وكلمة مرور 6 حروف على الأقل");
+ if(!$("wAgree").checked)return alert("وافق على قواعد وشروط الاستخدام أول");
+ const photo=await compressPhoto($("wPhoto").files[0]);
+ try{
+  await authAction(async()=>{
+   const cred=await auth.createUserWithEmailAndPassword(phoneEmail(phone),pass);
+   await db.collection("workers").doc(cred.user.uid).set({
+    name,phone,job:$("wJob").value,area:$("wArea").value,
+    age:$("wAge").value,exp:$("wExp").value,salary:cleanSalary($("wSalary").value),bio:$("wBio").value.trim(),
+    photo,available:false,approved:false,blocked:false,subEnd:0,ratingSum:0,ratingCount:0,createdAt:Date.now()
+   });
+   me=null;
+  });
+  alert("تم التسجيل مجاناً ✅ حسابك عند الإدارة للمراجعة، وبعد تفعيله تظهر سيرتك للناس");await openDash();
+ }catch(e){if(e.code==="auth/email-already-in-use")alert("ذا الرقم مسجل، اضغط دخول بحسابي");else throw e}
+});
+const loginWorker=run(async()=>{
+ const phone=phoneNorm($("wPhone").value),pass=$("wPass").value;
+ if(phone.length!==8||!pass)return alert("اكتب الهاتف وكلمة المرور");
+ await authAction(async()=>{await auth.signInWithEmailAndPassword(phoneEmail(phone),pass);me=null});
+ await openDash();
+});
+function shareWorker(){
+ if(!myWorker)return;
+ const text=`السلام عليكم، أنا ${myWorker.name}، ${myWorker.job} في ${myWorker.area}.\n${myWorker.exp?"خبرتي "+myWorker.exp+" سنة.\n":""}${myWorker.salary?"سعري: "+cleanSalary(myWorker.salary)+"\n":""}شوف سيرتي الذاتية واطلبني من منصة خدمتي:\nhttps://mavtoh24-cloud.github.io/khidmati/`;
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
+}
+const openDash=run(async()=>{
+ if(!auth.currentUser||auth.currentUser.isAnonymous)return;
+ const d=await db.collection("workers").doc(auth.currentUser.uid).get();
+ if(!d.exists)return alert("ما لقينا حساب عامل بهذا الرقم");
+ myWorker={...d.data(),id:d.id};go("workerDash");renderDash();await loadWorkPosts();heartbeat();
+ if(orderUnsub)orderUnsub();
+ orderUnsub=db.collection("orders").where("workerId","==",myWorker.id).onSnapshot(async snap=>{
+  try{
+   const list=readDocs(snap).sort((a,b)=>b.createdAt-a.createdAt);
+   const fresh=list.filter(o=>o.status==="قيد الانتظار").length;
+   const cards=[];
+   for(const o of list){
+    let c={};
+    try{const cd=await db.collection("customers").doc(o.customerPhone).get();if(cd.exists)c=cd.data()}catch(e){}
+    cards.push(`<div class="card"><b>${esc(o.customerName)}</b> - ${esc(o.area)}<br>${stars(c)}<br>${esc(o.details)}<br>الحالة: ${esc(o.status)}
+    <div class="row"><a class="btn small" href="${wa(o.customerWa||o.customerPhone)}" target="_blank" rel="noopener">💬 واتساب</a></div>
+    ${o.status==="قيد الانتظار"?`<div class="row"><button class="btn small" onclick="setOrder('${o.id}','مقبول')">قبول</button>
+    <button class="btn small light" onclick="setOrder('${o.id}','مرفوض')">رفض</button></div>`:""}
+    ${o.status==="مقبول"&&!o.workerRated?`قيّمه بالنجوم:${rateBtns("rateCustomer",o.id,o.customerPhone)}`:""}
+    ${o.workerRated?"⭐ تم تقييمك له":""}</div>`);
+   }
+   $("wOrders").innerHTML=(fresh?`<div class="warn">🔔 عندك ${fresh} طلب جديد</div>`:"")+(cards.join("")||"<p>ما في طلبات</p>");
+  }catch(e){console.error(e)}
+ },e=>{$("wOrders").textContent="تعذر تحميل الطلبات: "+e.message});
+});
+const loadWorkPosts=run(async()=>{
+ if(!workerApproved(myWorker)){$("workPosts").innerHTML='<div class="warn">منشورات العمل تظهر بعد تفعيل حسابك من الإدارة.</div>';return}
+ const snap=await db.collection("posts").get();
+ const list=readDocs(snap).filter(p=>p.active!==false).sort((a,b)=>b.createdAt-a.createdAt);
+ $("workPosts").innerHTML=list.length?list.map(p=>`<div class="post"><b>${esc(p.customerName)}</b> - ${esc(p.area)}<br>${esc(p.text)}
+ <br><small>${date(p.createdAt)}</small><hr>هل يصلح لك هذا العمل؟
+ <a class="btn small" target="_blank" rel="noopener" href="${wa(p.customerPhone)}?text=${encodeURIComponent("السلام عليكم، شفت منشورك في خدمتي: "+p.text)}">💬 تواصل واتساب</a></div>`).join(""):"<p>ما في منشورات عمل الحين</p>";
+});
+function renderDash(){
+ const ok=workerApproved(myWorker);
+ $("dashInfo").innerHTML=`<div class="card">${myWorker.photo?`<img class="avatar" src="${esc(myWorker.photo)}" alt="">`:""}
+ <h2>${esc(myWorker.name)}</h2>${esc(myWorker.job)} - ${esc(myWorker.area)}<br>${stars(myWorker)}<br>
+ ${myWorker.blocked?'<span class="badge off">حسابك موقوف</span>':ok?
+ `<span class="badge ${myWorker.available?"":"off"}">${myWorker.available?"🟢 متاح الآن":"🔴 متوقف"}</span><br>✅ حسابك مفعّل وسيرتك ظاهرة للي يبحثون عن عامل`:
+ '<span class="badge new">⏳ حسابك ينتظر تفعيل الإدارة</span><br>سيرتك ما تظهر للناس إلا بعد التفعيل'}</div>`;
+ $("availBtn").textContent=myWorker.available?"أنا متاح للشغل ✅ (اضغط للإيقاف)":"أنا متوقف ⏸️ (اضغط للتشغيل)";
+ $("availBtn").disabled=!ok;
+ $("eName").value=myWorker.name||"";$("eJob").value=myWorker.job;$("eArea").value=myWorker.area;
+ $("eAge").value=myWorker.age||"";$("eExp").value=myWorker.exp||"";
+ $("eSalary").value=cleanSalary(myWorker.salary);$("eBio").value=myWorker.bio||"";
+}
+const toggleAvail=run(async()=>{
+ if(!workerApproved(myWorker))return alert("حسابك للحين ما تفعّل من الإدارة");
+ const available=!myWorker.available;
+ await db.collection("workers").doc(myWorker.id).update({available});
+ myWorker.available=available;renderDash();
+});
+const setOrder=run(async(id,status)=>{
+ if(!myWorker)return;
+ await db.collection("orders").doc(id).update({status});
+});
+const saveWorkerEdit=run(async()=>{
+ if(!myWorker)return;
+ const data={name:$("eName").value.trim(),job:$("eJob").value,area:$("eArea").value,age:$("eAge").value,exp:$("eExp").value,
+ salary:cleanSalary($("eSalary").value),bio:$("eBio").value.trim()};
+ if(!data.name)return alert("اكتب اسمك");
+ const photo=await compressPhoto($("ePhoto").files[0]);if(photo)data.photo=photo;
+ await db.collection("workers").doc(myWorker.id).update(data);
+ Object.assign(myWorker,data);renderDash();alert("تم الحفظ");
+});
+const loginAdmin=run(async()=>{
+ await authAction(async()=>{
+  await auth.signInWithEmailAndPassword($("aEmail").value.trim(),$("aPass").value);
+  if(!adminOk()){await auth.signOut();throw Error("ذا الحساب مو إدارة")}
+  me=null;myWorker=null;
+ });
+ go("admin");await loadAdmin();heartbeat();
+});
+const loadAdmin=run(async()=>{
+ if(!adminOk())return;
+ const [w,c,o,p,l]=await Promise.all(["workers","customers","orders","posts","logs"].map(n=>db.collection(n).get()));
+ allWorkers=readDocs(w);allCustomers=readDocs(c);
+ allOrders=readDocs(o).sort((a,b)=>b.createdAt-a.createdAt);
+ allPosts=readDocs(p).sort((a,b)=>b.createdAt-a.createdAt);
+ try{const ps=await db.collection("presence").where("lastSeen",">",Date.now()-120000).get();onlineCount=ps.size}catch(e){onlineCount=0}
+ $("adminLogs").innerHTML=readDocs(l).sort((a,b)=>b.at-a.at).map(x=>`<div class="adminRow">${esc(x.text)}<br>${date(x.at)}</div>`).join("");
+ renderAdmin();
+});
 function setTab(t){adminTab=t;renderAdmin()}
-function adminWorkerRow(w){let ok=workerApproved(w);
-return `<div class="adminRow"><b>${esc(w.name)}</b> <span class="badge ${w.blocked?"off":ok?"":"new"}">${w.blocked?"موقوف":ok?"مفعّل":"جديد ينتظر التفعيل"}</span><br>
-📞 ${esc(w.phone)} | ${esc(w.job)} | ${esc(w.area)}<br>${stars(w)}${w.age?" | العمر "+esc(w.age):""}${w.exp?" | الخبرة "+esc(w.exp)+" سنة":""}${w.salary?" | السعر "+esc(cleanSalary(w.salary)):""}
-${w.bio?"<br>"+esc(w.bio):""}<br><small>سجل: ${w.createdAt?new Date(w.createdAt).toLocaleString("ar"):"-"}</small>
-<div class="acts"><a class="btn" href="${wa(w.phone)}" target="_blank">واتساب</a>
-<button class="btn gold" onclick="activateWorker('${w.id}')">${ok?"إظهار":"تفعيل"}</button>
-<button class="btn light" onclick="closeWorker('${w.id}')">إغلاق</button>
-<button class="btn red" onclick="delWorker('${w.id}')">حذف</button></div></div>`}
-function adminCustomerRow(c){let days=Math.max(0,Math.ceil(((c.accessEnd||0)-Date.now())/86400000));
-return `<div class="adminRow"><b>${esc(c.name)}</b> <span class="badge ${c.blocked?"off":days?"":"new"}">${c.blocked?"موقوف":days?"مفعّل، باقي "+days+" يوم":"ينتظر التفعيل"}</span><br>
-📞 ${esc(c.phone)} | ${esc(c.area||"")}<br>${stars(c)}<br><small>سجل: ${c.createdAt?new Date(c.createdAt).toLocaleString("ar"):"-"}</small>
-<div class="acts"><a class="btn" href="${wa(c.phone)}" target="_blank">واتساب</a>
-<button class="btn gold" onclick="activateCustomer('${c.id}')">فعّل 15 يوم / 200</button>
-<button class="btn light" onclick="closeCustomer('${c.id}')">${c.blocked?"فك الإغلاق":"إغلاق"}</button>
-<button class="btn red" onclick="delCustomer('${c.id}')">حذف</button></div></div>`}
-function renderAdmin(){let q=($("search").value||"").trim(),now=Date.now();
-["new","active","customers"].forEach(t=>$("tab-"+t).classList.toggle("on",adminTab===t&&!q));
-let newW=allWorkers.filter(w=>!workerApproved(w)),activeW=allWorkers.filter(workerApproved);
-let paidC=allCustomers.filter(c=>!c.blocked&&c.accessEnd>now);
-$("adminStats").innerHTML=`<div class="stats">
-<div class="card"><b>${onlineCount}</b><br>داخلين الحين</div><div class="card"><b>${newW.length}</b><br>عمال جدد</div><div class="card"><b>${activeW.length}</b><br>عمال مفعّلين</div>
-<div class="card"><b>${allCustomers.length}</b><br>باحثون عن عامل</div><div class="card"><b>${paidC.length}</b><br>حساب مفعّل</div><div class="card"><b>${allWorkers.length+allCustomers.length}</b><br>المسجلين كلهم</div></div>`;
-let match=x=>String(x.name||"").includes(q)||String(x.phone||"").includes(q);
-$("adminList").innerHTML=q?
-(allWorkers.filter(match).map(adminWorkerRow).join("")+allCustomers.filter(match).map(adminCustomerRow).join("")||"<div class='card'>ما لقينا شخص بهذا الاسم أو الرقم</div>"):
-adminTab==="new"?(newW.map(adminWorkerRow).join("")||"<div class='card'>ما في عمال جدد ينتظرون التفعيل</div>"):
-adminTab==="active"?(activeW.map(adminWorkerRow).join("")||"<div class='card'>ما في عمال مفعّلين</div>"):
-(allCustomers.map(adminCustomerRow).join("")||"<div class='card'>ما في باحثين عن عامل</div>");
-$("adminPosts").innerHTML=allPosts.map(p=>`<div class="adminRow"><b>${esc(p.customerName)}</b> - ${esc(p.area)} - ${esc(p.customerPhone)}<br>${esc(p.text)}
-<div class="acts"><a class="btn" href="${wa(p.customerPhone)}" target="_blank">واتساب</a>
-<button class="btn red" onclick="delPost('${p.id}')">حذف المنشور</button></div></div>`).join("")||"<p>ما في منشورات</p>";
-$("adminOrders").innerHTML=allOrders.map(o=>`<div class="adminRow"><b>${esc(o.customerName)}</b> ← ${esc(o.workerName)}<br>${esc(o.details)}<br>${esc(o.status)}</div>`).join("")||"<p>ما في طلبات</p>"}
-async function activateCustomer(id){let c=allCustomers.find(x=>x.id===id);if(!c)return;
-let base=Math.max(Date.now(),c.accessEnd||0);
-await db.collection("customers").doc(id).update({accessEnd:base+15*86400000,blocked:false});
-await db.collection("logs").add({text:"تفعيل حساب "+c.name+" 15 يوم / 200 أوقية",at:Date.now()});loadAdmin()}
-async function closeCustomer(id){let c=allCustomers.find(x=>x.id===id);if(!c)return;
-await db.collection("customers").doc(id).update({blocked:!c.blocked});loadAdmin()}
-async function delCustomer(id){if(confirm("حذف الباحث عن عامل نهائيًا؟")){await db.collection("customers").doc(id).delete();loadAdmin()}}
-async function activateWorker(id){let w=allWorkers.find(x=>x.id===id);
-await db.collection("workers").doc(id).update({approved:true,blocked:false,available:true,subEnd:Date.now()+3650*86400000});
-await db.collection("logs").add({text:"تفعيل عامل "+(w?w.name:id),at:Date.now()});loadAdmin()}
-async function closeWorker(id){await db.collection("workers").doc(id).update({blocked:true,available:false});loadAdmin()}
-async function delWorker(id){if(confirm("حذف العامل نهائيًا؟")){await db.collection("workers").doc(id).delete();loadAdmin()}}
-async function addSetting(key,inputId){let v=$(inputId).value.trim();if(!v)return;
-if(key==="areas"){if(!AREAS.includes(v))AREAS.push(v)}
-else if(!allJobs().some(x=>x[0]===v))CATS[4][1].push([v,"🛠️"]);
-await db.collection("settings").doc("general").set({areas:AREAS,jobs:allJobs().map(j=>j[0])},{merge:true});
-fillSelects();alert("تمت الإضافة")}
-async function logout(){await auth.signOut();myWorker=null;me=null;
-localStorage.removeItem("customer");gateHome();renderServices();go("home")}
-</script></body></html>
+function adminWorkerRow(w){
+ const ok=workerApproved(w);
+ return `<div class="adminRow"><b>${esc(w.name)}</b> <span class="badge ${w.blocked?"off":ok?"":"new"}">${w.blocked?"موقوف":ok?"مفعّل":"جديد ينتظر التفعيل"}</span><br>
+ 📞 ${esc(w.phone)} | ${esc(w.job)} | ${esc(w.area)}<br>${stars(w)}
+ ${w.age?" | العمر "+esc(w.age):""}${w.exp?" | الخبرة "+esc(w.exp)+" سنة":""}${w.salary?" | السعر "+esc(cleanSalary(w.salary)):""}
+ ${w.bio?"<br>"+esc(w.bio):""}<br><small>سجل: ${date(w.createdAt)}</small>
+ <div class="acts"><a class="btn" href="${wa(w.phone)}" target="_blank" rel="noopener">واتساب</a>
+ <button class="btn gold" onclick="activateWorker('${w.id}')">${ok?"إظهار":"تفعيل"}</button>
+ <button class="btn light" onclick="closeWorker('${w.id}')">إغلاق</button>
+ <button class="btn red" onclick="delWorker('${w.id}')">حذف</button></div></div>`;
+}
+function adminCustomerRow(c){
+ const days=Math.max(0,Math.ceil(((c.accessEnd||0)-Date.now())/DAY));
+ return `<div class="adminRow"><b>${esc(c.name)}</b> <span class="badge ${c.blocked?"off":days?"":"new"}">${c.blocked?"موقوف":days?"مفعّل، باقي "+days+" يوم":"ينتظر التفعيل"}</span><br>
+ 📞 ${esc(c.phone)} | ${esc(c.area)}<br>${stars(c)}<br><small>سجل: ${date(c.createdAt)}</small>
+ <div class="acts"><a class="btn" href="${wa(c.phone)}" target="_blank" rel="noopener">واتساب</a>
+ <button class="btn gold" onclick="activateCustomer('${c.id}')">فعّل 15 يوم / 200</button>
+ <button class="btn light" onclick="closeCustomer('${c.id}')">${c.blocked?"فك الإغلاق":"إغلاق"}</button>
+ <button class="btn red" onclick="delCustomer('${c.id}')">حذف</button></div></div>`;
+}
+function renderAdmin(){
+ const q=$("search").value.trim();
+ ["new","active","customers"].forEach(t=>$("tab-"+t).classList.toggle("on",adminTab===t&&!q));
+ const newW=allWorkers.filter(w=>!workerApproved(w)),activeW=allWorkers.filter(workerApproved);
+ const paidC=allCustomers.filter(c=>!c.blocked&&c.accessEnd>Date.now());
+ $("adminStats").innerHTML=`<div class="stats">
+ <div class="card"><b>${onlineCount}</b><br>داخلين الحين</div>
+ <div class="card"><b>${newW.length}</b><br>عمال جدد</div>
+ <div class="card"><b>${activeW.length}</b><br>عمال مفعّلين</div>
+ <div class="card"><b>${allCustomers.length}</b><br>باحثون عن عامل</div>
+ <div class="card"><b>${paidC.length}</b><br>حساب مفعّل</div>
+ <div class="card"><b>${allWorkers.length+allCustomers.length}</b><br>المسجلين كلهم</div></div>`;
+ const match=x=>String(x.name||"").includes(q)||String(x.phone||"").includes(q);
+ let html="";
+ if(q)html=allWorkers.filter(match).map(adminWorkerRow).join("")+allCustomers.filter(match).map(adminCustomerRow).join("");
+ else if(adminTab==="new")html=newW.map(adminWorkerRow).join("");
+ else if(adminTab==="active")html=activeW.map(adminWorkerRow).join("");
+ else html=allCustomers.map(adminCustomerRow).join("");
+ $("adminList").innerHTML=html||'<div class="card">ما في حسابات في هذه الخانة</div>';
+ $("adminPosts").innerHTML=allPosts.map(p=>`<div class="adminRow"><b>${esc(p.customerName)}</b> - ${esc(p.area)} - ${esc(p.customerPhone)}<br>${esc(p.text)}
+ <div class="acts"><a class="btn" href="${wa(p.customerPhone)}" target="_blank" rel="noopener">واتساب</a>
+ <button class="btn red" onclick="delPost('${p.id}')">حذف المنشور</button></div></div>`).join("")||"<p>ما في منشورات</p>";
+ $("adminOrders").innerHTML=allOrders.map(o=>`<div class="adminRow"><b>${esc(o.customerName)}</b> ← ${esc(o.workerName)}<br>${esc(o.details)}<br>${esc(o.status)}</div>`).join("")||"<p>ما في طلبات</p>";
+}
+const activateCustomer=run(async id=>{
+ if(!adminOk())return;
+ const c=allCustomers.find(x=>x.id===id);if(!c)return;
+ if(!confirm("تأكيد تفعيل 15 يوم بعد استلام 200 أوقية؟"))return;
+ const base=Math.max(Date.now(),c.accessEnd||0);
+ await db.collection("customers").doc(id).update({accessEnd:base+15*DAY,blocked:false});
+ await db.collection("logs").add({text:"تفعيل حساب "+c.name+" 15 يوم / 200 أوقية",at:Date.now()});await loadAdmin();
+});
+const closeCustomer=run(async id=>{
+ if(!adminOk())return;
+ const c=allCustomers.find(x=>x.id===id);if(!c)return;
+ await db.collection("customers").doc(id).update({blocked:!c.blocked});await loadAdmin();
+});
+const delCustomer=run(async id=>{
+ if(!adminOk())return;
+ if(confirm("حذف وثيقة الباحث عن عامل؟ حساب Authentication لن يحذف تلقائياً.")){
+  await db.collection("customers").doc(id).delete();await loadAdmin();
+ }
+});
+const activateWorker=run(async id=>{
+ if(!adminOk())return;
+ const w=allWorkers.find(x=>x.id===id);if(!w)return;
+ await db.collection("workers").doc(id).update({approved:true,blocked:false,available:true,subEnd:Date.now()+3650*DAY});
+ await db.collection("logs").add({text:"تفعيل عامل "+w.name,at:Date.now()});
+ await loadAdmin();loadHomeAlive();
+});
+const closeWorker=run(async id=>{
+ if(!adminOk())return;
+ await db.collection("workers").doc(id).update({blocked:true,available:false});await loadAdmin();
+});
+const delWorker=run(async id=>{
+ if(!adminOk())return;
+ if(confirm("حذف وثيقة العامل؟ حساب Authentication لن يحذف تلقائياً.")){
+  await db.collection("workers").doc(id).delete();await loadAdmin();
+ }
+});
+const addSetting=run(async(key,inputId)=>{
+ if(!adminOk())return;
+ const v=$(inputId).value.trim();if(!v)return;
+ if(key==="areas"){if(!AREAS.includes(v))AREAS.push(v)}
+ else if(!allJobs().some(x=>x[0]===v))CATS[4][1].push([v,"🛠️"]);
+ await db.collection("settings").doc("general").set({areas:AREAS,jobs:allJobs().map(j=>j[0])},{merge:true});
+ $(inputId).value="";fillSelects();alert("تمت الإضافة");
+});
+const logout=run(async()=>{
+ if(orderUnsub){orderUnsub();orderUnsub=null}
+ await authAction(()=>auth.signOut());me=null;myWorker=null;
+ $("ordersBox").innerHTML="";$("payBox").innerHTML="";gateHome();renderServices();go("home");
+});
+async function init(){
+ fillSelects();
+ await ready;
+ try{
+  const u=auth.currentUser;
+  if(u&&!u.isAnonymous&&!adminOk()){
+   const phone=phoneNorm((u.email||"").split("@")[0]);
+   const [c,w]=await Promise.all([db.collection("customers").doc(phone).get(),db.collection("workers").doc(u.uid).get()]);
+   if(c.exists&&c.data().uid===u.uid)me={...c.data(),id:c.id};
+   if(w.exists)myWorker={...w.data(),id:w.id};
+  }
+ }catch(e){console.warn(e)}
+ await loadSettings();
+ gateHome();renderServices();
+ await loadHomeAlive();
+ heartbeat();
+}
+init().catch(console.error);
+setInterval(heartbeat,30000);
+</script>
+</body>
+</html>
