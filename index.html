@@ -1,6 +1,3 @@
-وش رايك في هذ الكود
-
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -87,6 +84,7 @@ body:has(#home:not(.hidden)) main{max-width:none;padding:0}
 .homeLinks button{background:none;border:0;color:#d4e5db;font-size:13px}
 .smart{background:linear-gradient(135deg,#d9f2e3,#fdf3d8);border:2px solid #d4af37;border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 6px 20px #d4af3733}
 .smart h2{font-size:19px;margin:0 0 8px}
+.aiReplyBox{margin-top:10px;padding:12px;border-radius:14px;background:#ffffff;border:1px solid #d4af37;line-height:1.7;white-space:pre-wrap}
 .serviceCard{margin:0;min-height:115px;border:2px solid #cfe6d6;border-top:5px solid #d4af37;color:#064e3b;background:linear-gradient(180deg,#ffffff,#eef7f0)}
 .serviceCard small{color:#067647;font-weight:800}
 .empty{padding:20px;text-align:center;color:#52685c}
@@ -128,6 +126,7 @@ body:has(#home:not(.hidden)) main{max-width:none;padding:0}
 <input id="clPhone" type="tel" placeholder="رقم الهاتف">
 <input id="clCode" type="password" placeholder="الكود السري">
 <button class="btn" onclick="loginCustomer()">دخول</button>
+<button type="button" class="btn light small" onclick="forgotPass('customer')">نسيت كلمة المرور؟ (تواصل مع الإدارة)</button>
 </div>
 <div id="customerNewBox" class="hidden">
 <input id="cName" placeholder="الاسم">
@@ -195,6 +194,7 @@ body:has(#home:not(.hidden)) main{max-width:none;padding:0}
 <label class="check"><input id="wAgree" type="checkbox">أوافق على <button type="button" class="linkBtn" onclick="go('terms')">الشروط</button></label>
 <button class="btn" onclick="registerWorker()">تسجيل جديد</button>
 <button class="btn gold" onclick="loginWorker()">دخول بحسابي</button>
+<button type="button" class="btn light small" onclick="forgotPass('worker')">نسيت كلمة المرور؟ (تواصل مع الإدارة)</button>
 </section>
 
 <section id="workerDash" class="hidden">
@@ -284,6 +284,7 @@ body:has(#home:not(.hidden)) main{max-width:none;padding:0}
 <script>
 const ADMIN_WA='22222829705';
 const ADMIN_EMAIL='mavtoh24@gmail.com';
+const AI_WORKER_URL='https://khidmati-ai.mavtoh24.workers.dev';
 firebase.initializeApp({
 apiKey:'AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs',
 authDomain:'khidmati-393ac.firebaseapp.com',
@@ -384,15 +385,35 @@ if(hits.length)score=Math.max(score,20+hits.length*8);
 }
 return score;
 }
-function smartSuggest(){
+function forgotPass(role){
+const phone=norm(val(role==='customer'?'clPhone':'wPhone'))||'غير محدد';
+const type=role==='customer'?'زبون':'عامل';
+const msg=`السلام عليكم، نسيت كلمة المرور لحساب (${type}) في خدمتي، رقمي: ${phone}`;
+window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+}
+async function smartSuggest(){
 const q=val('smartQuery');
-if(!q){$('smartResults').textContent='اكتب وصف العمل أولاً';return}
+const box=$('smartResults');
+if(!q){box.innerHTML='<div class="warn">اكتب وصف العمل أولاً.</div>';return;}
 const matches=jobs().map((j,i)=>({j,i,s:searchScore(j[0],q)}))
 .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);
-$('smartResults').innerHTML=matches.length?
+const buttonsHtml=matches.length?
 '<p><b>الخدمات المقترحة:</b></p>'+matches.map(x=>
 `<button class="btn light" onclick="openJob(${x.i})">${x.j[1]} ${esc(x.j[0])}</button>`).join(''):
-'<div class="warn">لم أتعرف على الخدمة. اذكر نوع العمل أو المشكلة بكلمات أوضح.</div>';
+'';
+box.innerHTML=buttonsHtml+'<div class="aiReplyBox" id="aiLiveReply">جاري استشارة مساعد خدمتي...</div>';
+try{
+const availableJobs=[...new Set(Object.keys(counts).filter(k=>counts[k]>0))];
+const prompt=`المهن المتاحة حالياً: ${availableJobs.join('، ') || 'غير محددة'}. طلب الزبون: ${q}`;
+const url=`${AI_WORKER_URL}?q=${encodeURIComponent(prompt)}`;
+const res=await fetch(url,{method:'GET'});
+const data=await res.json();
+$('aiLiveReply').textContent=data.reply||'لم يصل رد من المساعد.';
+}catch(e){
+$('aiLiveReply').textContent=matches.length?
+'تعذر الاتصال بالمساعد الذكي حالياً، يمكنك اختيار المهنة من الأزرار أعلاه.':
+'لم أتعرف على الخدمة. اذكر نوع العمل أو المشكلة بكلمات أوضح.';
+}
 }
 function quickSearch(q){$('svcSearch').value=q;renderServices()}
 function renderServices(){
@@ -827,14 +848,22 @@ if(!admin())return;const c=ac.find(x=>x.id===id);
 if(c){await db.collection('customers').doc(id).update({blocked:!c.blocked});await loadAdmin()}
 });
 const delWorker=run(async id=>{
-if(admin()&&confirm('حذف وثيقة العامل؟ حساب الدخول يبقى موجوداً.')){
-await db.collection('workers').doc(id).delete();await loadAdmin();await loadCounts();
-}
+if(!admin())return;
+const w=aw.find(x=>x.id===id);
+if(!confirm('إيقاف وحذف وثيقة العامل؟ (حذف حساب Auth النهائي يتم من Firebase Console أو Backend)'))return;
+await db.collection('workers').doc(id).update({blocked:true,available:false,approved:false}).catch(()=>{});
+await db.collection('workers').doc(id).delete();
+if(w)await db.collection('logs').add({text:'حذف وثيقة عامل '+w.name,at:Date.now()});
+await loadAdmin();await loadCounts();
 });
 const delCustomer=run(async id=>{
-if(admin()&&confirm('حذف وثيقة الزبون؟ حساب الدخول يبقى موجوداً.')){
-await db.collection('customers').doc(id).delete();await loadAdmin();
-}
+if(!admin())return;
+const c=ac.find(x=>x.id===id);
+if(!confirm('إيقاف وحذف وثيقة الزبون؟ (حذف حساب Auth النهائي يتم من Firebase Console أو Backend)'))return;
+await db.collection('customers').doc(id).update({blocked:true,accessEnd:0}).catch(()=>{});
+await db.collection('customers').doc(id).delete();
+if(c)await db.collection('logs').add({text:'حذف وثيقة زبون '+c.name,at:Date.now()});
+await loadAdmin();
 });
 const addSetting=run(async(key,id)=>{
 if(!admin())return;const v=val(id);if(!v)return;
