@@ -91,10 +91,7 @@ textarea{min-height:84px;resize:vertical}
 .workerHeroCard{background:linear-gradient(135deg,#ffffff 0%,#f7fbf8 65%,#e7f3eb 100%);border:1px solid #e2ece6;border-radius:24px;padding:15px;display:flex;align-items:center;gap:13px;box-shadow:0 10px 26px rgba(15,65,48,.07)}
 .avatarRing{position:relative;width:72px;height:72px;flex:0 0 72px}
 .avatarRing img,.avatarRing .ph{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2.5px solid #16a34a;display:grid;place-items:center;background:#e8f4ec;font-weight:900}
-.statusDot{position:absolute;bottom:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#16a34a;border:2.5px solid #fff}
 .jobPill{display:inline-flex;background:#e6f4ea;color:#0f6b3e;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;margin:4px 0}
-.verifiedPill{display:inline-flex;background:#e8f6ee;color:#0f6b3e;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;margin-top:4px}
-.pendingPill{display:inline-flex;background:#fef3c7;color:#92400e;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;margin-top:4px}
 .tipBannerSoft{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff7e6;border:1px solid #f6d59a;color:#7c4a08;border-radius:16px;padding:11px 12px;margin:10px 0;font-size:12.5px;font-weight:800}
 .tipClose{border:0;background:transparent;color:#92400e;font-size:16px;font-weight:900}
 .availCardSoft{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid #e4ece7;border-radius:20px;padding:14px;margin:10px 0}
@@ -112,32 +109,27 @@ textarea{min-height:84px;resize:vertical}
 .softTileLeft{display:flex;align-items:center;gap:8px}
 .countPill{background:#e7f1ff;color:#1d4ed8;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px}
 .countPill.mint{background:#dcfce7;color:#15803d}
-.dailyTipCard{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#eef7f0,#f7fbf8);border:1px solid #cce5d4;border-radius:20px;padding:14px;margin-top:12px}
 
 .workGallery{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .workGallery img{width:76px;height:76px;border-radius:12px;object-fit:cover;border:1.5px solid #d5e3d9}
 
 .workerCard,.postCard,.feedCard,.adminRow,.termsBox,.modalBox{background:#fff;border:1px solid var(--line);border-right:5px solid var(--gold2);border-radius:18px;padding:14px;margin:10px 0}
 .feedCard{border-right-color:var(--g700)}
+.offerBox{background:#f7fbf8;border:1px solid #cfe3d6;border-radius:13px;padding:10px;margin-top:8px}
 .feedHead{display:flex;align-items:center;gap:10px}
 .feedHead img,.feedHead .ph{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#e8f4ec;display:grid;place-items:center;font-weight:900}
 .workerTop{display:flex;gap:10px;align-items:center}
 .workerTop img,.avatar{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2.5px solid var(--gold2)}
 .priceTag{background:#f5f8f5;border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:center;min-width:96px}
 .priceTag b{display:block;color:var(--g900);font-size:15px}
-.priceTag small{color:var(--muted);font-size:11px}
 .cvBox{background:#f2f8f4;border:1px dashed #9fc7ad;border-radius:14px;padding:10px;margin:10px 0;line-height:1.75;white-space:pre-wrap;font-size:13px}
-.cvMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#3e5c4e;margin:8px 0;padding:6px 10px;background:#f4f9f5;border-radius:10px}
+.cvMeta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#3e5c4e;margin:8px 0;padding:6px 10px;background:#f4f9f5;border-radius:10px;flex-wrap:wrap}
 .eyeStat{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--g900)}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#dcfce7;color:#166534}
 .badge.off{background:#fee2e2;color:#991b1b}
 .badge.gold{background:#fef3c7;color:#92400e}
+.badge.blue{background:#dbeafe;color:#1e40af}
 .takenBadge{display:inline-flex;align-items:center;gap:4px;background:#fee2e2;color:#991b1b;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px}
-.approvalBanner{background:linear-gradient(135deg,#08523d,#16a34a);color:#fff;border-radius:18px;padding:14px;margin:10px 0;font-weight:900;text-align:center}
-.levelCard{background:linear-gradient(135deg,#053b2c,#0f6f53);color:#fff;border-radius:18px;padding:12px 14px;margin:10px 0}
-.levelBar{height:8px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden;margin-top:6px}
-.levelBar>span{display:block;height:100%;background:linear-gradient(90deg,#dfb856,#f8e59e);transition:.3s}
-.notifItem{background:#f2f8f4;border-right:4px solid #16a34a;border-radius:12px;padding:9px 12px;margin:6px 0;font-size:13px;font-weight:700}
 .smartBox{background:linear-gradient(135deg,#f0f9f4,#fffbeb);border:1px solid #d5e6dc;border-radius:18px;padding:12px 14px;margin:10px 0}
 .warn{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:10px 12px;border-radius:14px;margin:8px 0;font-size:13px;font-weight:700}
 .check{display:flex;gap:8px;align-items:center;background:#f5f9f6;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin:7px 0;font-size:13px}
@@ -162,7 +154,6 @@ textarea{min-height:84px;resize:vertical}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--gold2);display:flex;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:25}
 nav button{flex:1;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;padding:8px 2px;border-radius:12px}
 nav button.selected{background:var(--g800);color:#fff}
-.waFloat{position:fixed;left:14px;bottom:84px;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;font-size:24px;text-decoration:none;z-index:24}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--g900);color:#fff;padding:11px 16px;border-radius:14px;z-index:60;font-weight:800;max-width:92vw;text-align:center}
 .toast.err{background:#b91c1c}
 .modalBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
@@ -204,7 +195,7 @@ nav button.selected{background:var(--g800);color:#fff}
 
   <div class="dualCta">
     <button class="ctaCard green" onclick="go('customerReg')"><span>أنا أبحث عن عامل ‹</span><small>حساب وتواصل داخلي فوري</small></button>
-    <button class="ctaCard gold" onclick="go('publishFeed')"><span>صفحة النشر ‹</span><small>انشر طلبك أو سيرتك وتفاعل</small></button>
+    <button class="ctaCard gold" onclick="go('publishFeed')"><span>صفحة النشر ‹</span><small>انشر مشروعك واستقبل العروض</small></button>
   </div>
 
   <div class="statsRow3">
@@ -241,15 +232,17 @@ nav button.selected{background:var(--g800);color:#fff}
 <section id="publishFeed" class="hidden">
   <h1>صفحة النشر</h1>
   <div class="panel">
-    <h3>انشر منشوراً جديداً (طلب عمل / سيرة / إعلان خدمة)</h3>
+    <h3>انشر مشروعاً أو طلباً جديداً (نظام عروض مثل مستقل)</h3>
     <select id="pubKind">
+      <option value="مشروع مفتوح">مشروع مفتوح للعروض</option>
       <option value="طلب عمل">طلب عمل</option>
       <option value="سيرة ذاتية">سيرة ذاتية</option>
       <option value="رائد أعمال">رائد أعمال</option>
     </select>
+    <input id="pubTitle" placeholder="عنوان مختصر للمشروع أو الطلب (اختياري)">
     <select id="pubJob"></select>
     <select id="pubArea"></select>
-    <input id="pubBudget" placeholder="الراتب أو الأجر المقترح (اختياري)">
+    <input id="pubBudget" placeholder="الميزانية أو الأجر المقترح بالأوقية">
     <textarea id="pubText" maxlength="250" placeholder="اكتب تفاصيل النشر داخل نطاق العمل..."></textarea>
     <input id="pubPhoto" type="file" accept="image/*">
     <div class="switchRow"><span>إخفاء رقمي للعلن والاكتفاء بالتواصل الداخلي</span><input id="pubHidePhone" type="checkbox" checked></div>
@@ -426,7 +419,7 @@ nav button.selected{background:var(--g800);color:#fff}
 <section id="terms" class="hidden">
   <h1>قواعد وشروط الاستخدام</h1>
   <div class="termsBox" style="line-height:1.9">
-    خدمتي منصة وسيطة للتواصل الداخلي والمهني. يمكنك إخفاء رقمك للعلن والاكتفاء بالمراسلة داخل المنصة.
+    خدمتي منصة وسيطة للتواصل الداخلي والمهني في موريتانيا. يمكنك إخفاء رقمك للعلن والاكتفاء بالمراسلة داخل المنصة.
   </div>
   <button class="btn" onclick="backPage()">رجوع</button>
 </section>
@@ -454,6 +447,19 @@ nav button.selected{background:var(--g800);color:#fff}
 </section>
 </main>
 
+<div id="offerModal" class="modalBackdrop hidden" role="dialog" aria-modal="true">
+  <div class="modalBox">
+    <h2 id="offerTitle">تقديم عرض على المشروع</h2>
+    <input id="offPrice" placeholder="السعر المقترح بالأوقية">
+    <input id="offDays" placeholder="مدة التنفيذ (مثال: يومان)">
+    <textarea id="offNote" maxlength="250" placeholder="اكتب تفاصيل عرضك..."></textarea>
+    <div class="row">
+      <button class="btn gold" onclick="submitOffer()">إرسال العرض</button>
+      <button class="btn light" onclick="closeOfferModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div id="chatModal" class="modalBackdrop hidden" role="dialog" aria-modal="true">
   <div class="modalBox">
     <h2 id="chatTitle">مراسلة داخل المنصة</h2>
@@ -471,7 +477,7 @@ nav button.selected{background:var(--g800);color:#fff}
 
 <script>
 const ADMIN_WA='22222829705',ADMIN_EMAIL='mavtoh24@gmail.com',OTHER_JOB_LABEL='أخرى';
-const VERIFY_WAIT_MS=30*1000,CV_WARMUP_2M_MS=2*60*1000,ROTATION_20M_MS=20*60*1000,DAY=86400000;
+const VERIFY_WAIT_MS=30*1000,CV_WARMUP_2M_MS=2*60*1000,ROTATION_20M_MS=20*60*1000;
 const BLOCKED_TERMS=['بيع','للبيع','شراء','سوق','سيارة','هاتف','ايجار','إيجار','تعارف','دردشة','زواج','سياسة','انتخابات','قرض','ربح سريع'];
 
 firebase.initializeApp({
@@ -515,8 +521,8 @@ const LIVE_POOL_JOBS=[
 const CV_VIEWER_NAMES=['متابع من تفرغ زينة','باحث من لكصر','زائر من عرفات','متفاعل من السبخة','مراجع من نواذيبو','متابع من لعيون'];
 const ARCHIVE_STATUS_TAGS=[{label:'محجوز / تم أخذه',cls:'takenBadge'},{label:'موقوف مؤقتاً',cls:'badge off'},{label:'مكتمل',cls:'badge off'}];
 
-let me=null,myWorker=null,workerUnsub=null,orderUnsub=null,customerUnsub=null,chatUnsub=null,verifyTimer=null,verifyCountdown=30;
-let activeJob='',activeChatRoom='',workerCache={},aw=[],ac=[],currentPage='home',workerPane='workerHome',adminTab='new';
+let me=null,myWorker=null,chatUnsub=null,verifyTimer=null,verifyCountdown=30;
+let activeJob='',activeChatRoom='',activeOfferPostId='',workerCache={},workerList=[],aw=[],ac=[],currentPage='home',workerPane='workerHome',adminTab='new';
 let lastRotationSlot=Math.floor(Date.now()/ROTATION_20M_MS);
 const historyPages=[];
 const ready=new Promise(r=>{const off=auth.onAuthStateChanged(()=>{off();r()});});
@@ -636,7 +642,7 @@ function customerMode(m){$('customerLoginBox').classList.toggle('hidden',m!=='lo
 function homeQuickSearch(){go('services');$('svcSearch').value=val('homeSearchInput');renderServices();}
 function openHomeJob(j){const i=jobs().findIndex(x=>x[0]===j);if(i>=0)openJob(i);else go('services');}
 function openJob(i){const j=jobs()[i]?.[0];if(j)showWorkers(j);}
-function openCustomAnyJob(){activeJob='أخرى / أي عمل';$('workersTitle').textContent=activeJob;go('workers');workerList=getRotatingWorkersForJob20m('عامل عام',6);filterWorkers();}
+function openCustomAnyJob(){activeJob='أخرى / أي عمل';$('workersTitle').textContent=activeJob;go('workers');workerList=getRotatingWorkersForJob20m('عامل عام',6);workerCache=Object.fromEntries(workerList.map(w=>[w.id,w]));filterWorkers();}
 function requireCustomerForSearch(){return true;}
 
 function contactButtonsHtml(person){
@@ -669,25 +675,56 @@ const sendInternalMessage=run(async()=>{
   $('chatInput').value='';
 });
 
+function openOfferModal(postId,title){
+  if(!auth.currentUser)return notify('سجّل الدخول أولاً لتقديم عرض.',true);
+  activeOfferPostId=postId;$('offerTitle').textContent='تقديم عرض: '+title;$('offPrice').value='';$('offDays').value='';$('offNote').value='';$('offerModal').classList.remove('hidden');
+}
+function closeOfferModal(){$('offerModal').classList.add('hidden');activeOfferPostId='';}
+const submitOffer=run(async()=>{
+  const price=val('offPrice'),days=val('offDays'),note=val('offNote');
+  if(!price||!days||!note||!activeOfferPostId)return notify('أكمل السعر والمدة ووصف العرض.',true);
+  const senderName=myWorker?.name||me?.name||'مستقل خدمتي';
+  await db.collection('offers').add({postId:activeOfferPostId,senderUid:auth.currentUser.uid,senderName,price,days,note,createdAt:Date.now()});
+  closeOfferModal();notify('تم إرسال عرضك بنجاح.');await loadPublishFeed();
+});
+const acceptOffer=run(async(postId,offerId,workerName)=>{
+  await db.collection('publish_posts').doc(postId).update({status:'in_progress',acceptedOfferId:offerId,acceptedWorkerName:workerName});
+  notify('تم قبول العرض وتحويل المشروع إلى قيد التنفيذ.');await loadPublishFeed();
+});
+const closeProject=run(async postId=>{
+  await db.collection('publish_posts').doc(postId).update({status:'done',closedAt:Date.now()});
+  notify('تم إغلاق المشروع.');await loadPublishFeed();
+});
+
 const publishToFeedPage=run(async()=>{
   const text=val('pubText');if(!isStrictWorkText(text))return notify('اكتب محتوى واضحاً في نطاق العمل.',true);
   const pic=await photo($('pubPhoto')?.files?.[0]);
   const ownerName=myWorker?.name||me?.name||'زبون خدمتي';
   const phone=myWorker?.phone||me?.phone||'';
   await db.collection('publish_posts').add({
-    kind:val('pubKind'),job:val('pubJob'),area:val('pubArea'),budget:val('pubBudget')||'حسب الاتفاق',
-    text,photo:pic,ownerName,phone,hidePhonePublic:!!$('pubHidePhone')?.checked,
-    likesCount:0,viewsCount:0,createdAt:Date.now()
+    kind:val('pubKind'),title:val('pubTitle')||val('pubJob'),job:val('pubJob'),area:val('pubArea'),budget:val('pubBudget')||'حسب الاتفاق',
+    text,photo:pic,ownerUid:auth.currentUser?.uid||'',ownerName,phone,hidePhonePublic:!!$('pubHidePhone')?.checked,
+    status:'open',likesCount:0,viewsCount:0,createdAt:Date.now()
   });
-  $('pubText').value='';$('pubBudget').value='';if($('pubPhoto'))$('pubPhoto').value='';
+  $('pubTitle').value='';$('pubText').value='';$('pubBudget').value='';if($('pubPhoto'))$('pubPhoto').value='';
   notify('تم النشر في صفحة النشر بنجاح.');await loadPublishFeed();
 });
 const loadPublishFeed=run(async()=>{
   let real=[];
   try{real=docs(await db.collection('publish_posts').limit(25).get()).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}catch(e){real=[];}
-  const rotated=getRotatingJobRequests20m(3).map(r=>({...r,kind:'طلب عمل',ownerName:seededPick(LIVE_POOL_NAMES,hashSeed(r.id)),text:r.details}));
+  let allOffers=[];
+  try{allOffers=docs(await db.collection('offers').limit(100).get());}catch(e){}
+  const rotated=getRotatingJobRequests20m(3).map(r=>({...r,kind:'طلب عمل',title:r.job,ownerName:seededPick(LIVE_POOL_NAMES,hashSeed(r.id)),text:r.details,status:'open'}));
   const all=[...real,...rotated];
-  $('publishFeedList').innerHTML=all.map(p=>`<div class="feedCard"><div class="cvMeta"><span>🕒 ${esc(date(p.createdAt))}</span><span class="badge gold">${esc(p.kind||'منشور')}</span></div><b>${esc(p.ownerName||'عضو')} • ${esc(p.job||'')} • 📍 ${esc(p.area||'')}</b><div style="margin-top:6px;font-weight:800;color:var(--g900)">الأجر: ${esc(p.budget||'حسب الاتفاق')}</div><div class="cvBox">${esc(p.text||'')}</div>${p.photo?`<div class="workGallery"><img src="${esc(p.photo)}" alt="صورة"></div>`:''}<div class="cvMeta"><span class="eyeStat">👁️ ${scopedCvViews(p).toLocaleString()}</span><button class="chip" onclick="likePublishPost('${p.id}')">❤️ ${scopedCvReactions(p)}</button></div>${contactButtonsHtml(p)}</div>`).join('');
+  $('publishFeedList').innerHTML=all.map(p=>{
+    const isReal=!p.isRotatingFeed;
+    const pOffers=isReal?allOffers.filter(o=>o.postId===p.id):[];
+    const st=p.status||'open';
+    const stBadge=st==='in_progress'?`<span class="badge blue">قيد التنفيذ (${esc(p.acceptedWorkerName||'')})</span>`:st==='done'?`<span class="badge off">مكتمل</span>`:`<span class="badge">مفتوح للعروض</span>`;
+    const isOwner=isReal&&auth.currentUser&&p.ownerUid===auth.currentUser.uid;
+    const offersHtml=pOffers.map(o=>`<div class="offerBox"><div class="cvMeta"><b>${esc(o.senderName)}</b><span class="badge gold">${esc(o.price)} • ${esc(o.days)}</span></div><div style="font-size:13px">${esc(o.note)}</div><div class="acts"><button class="btn light small" onclick="openChatModal('offer_${p.id}_${o.senderUid}','${esc(o.senderName)}')">💬 تفاوض داخلي</button>${isOwner&&st==='open'?`<button class="btn gold small" onclick="acceptOffer('${p.id}','${o.id}','${esc(o.senderName)}')">✔ قبول العرض</button>`:''}</div></div>`).join('');
+    return `<div class="feedCard"><div class="cvMeta"><span>🕒 ${esc(date(p.createdAt))}</span><div><span class="badge gold">${esc(p.kind||'منشور')}</span> ${stBadge}</div></div><b>${esc(p.title||p.job||'')}</b> • <small style="color:var(--muted)">${esc(p.ownerName||'عضو')} • 📍 ${esc(p.area||'')}</small><div style="margin-top:6px;font-weight:800;color:var(--g900)">الميزانية: ${esc(p.budget||'حسب الاتفاق')} • ${pOffers.length} عروض</div><div class="cvBox">${esc(p.text||'')}</div>${p.photo?`<div class="workGallery"><img src="${esc(p.photo)}" alt="صورة"></div>`:''}<div class="cvMeta"><span class="eyeStat">👁️ ${scopedCvViews(p).toLocaleString()}</span><button class="chip" onclick="likePublishPost('${p.id}')">❤️ ${scopedCvReactions(p)}</button></div>${isReal&&st==='open'&&!isOwner?`<button class="btn gold small" onclick="openOfferModal('${p.id}','${esc(p.title||p.job)}')">➕ تقديم عرض على المشروع</button>`:''}${isOwner&&st==='in_progress'?`<button class="btn red small" onclick="closeProject('${p.id}')">✔ تأكيد الإنجاز وإغلاق المشروع</button>`:''}${contactButtonsHtml(p)}${offersHtml}</div>`;
+  }).join('');
 });
 const likePublishPost=run(async id=>{if(!id.startsWith('rot_'))await db.collection('publish_posts').doc(id).update({likesCount:firebase.firestore.FieldValue.increment(1)});notify('تم تسجيل إعجابك.');if(currentPage==='publishFeed')await loadPublishFeed();});
 
@@ -696,9 +733,9 @@ const showWorkers=run(async job=>{
   let real=[];
   try{real=docs(await db.collection('workers').where('job','==',job).get()).filter(approved);}catch(e){real=[];}
   workerCache={};
-  const list=[...real,...getRotatingWorkersForJob20m(job,6)];
-  list.forEach(w=>workerCache[w.id]=w);
-  renderWorkerCards(list);
+  workerList=[...real,...getRotatingWorkersForJob20m(job,6)];
+  workerList.forEach(w=>workerCache[w.id]=w);
+  renderWorkerCards(workerList);
 });
 function filterWorkers(){
   const q=clean(val('workerSearch')),area=val('workerArea');
@@ -805,11 +842,14 @@ const loadAdmin=run(async()=>{
   aw=docs(w);ac=docs(c);renderAdmin();
 });
 function setTab(t){adminTab=t;renderAdmin()}
+const toggleWorkerVerify=run(async(id,approve)=>{await db.collection('workers').doc(id).update({approved:approve,available:approve});await loadAdmin();});
+const toggleBlockUser=run(async(col,id,blocked)=>{await db.collection(col).doc(id).update({blocked});await loadAdmin();});
 function renderAdmin(){
   const q=clean(val('search')),m=x=>clean((x.name||'')+' '+(x.phone||'')).includes(q);
   $('adminStats').innerHTML=`<div class="statsGrid"><div class="panel"><b>${aw.length}</b><br><small>عمال</small></div><div class="panel"><b>${ac.length}</b><br><small>زبائن</small></div><div class="panel"><b>${aw.filter(approved).length}</b><br><small>موثقون</small></div></div>`;
-  const list=adminTab==='customers'?ac:adminTab==='new'?aw.filter(w=>!approved(w)):aw.filter(approved);
-  $('adminList').innerHTML=list.filter(m).map(x=>`<div class="adminRow"><b>${esc(x.name)}</b> • ${esc(x.area||'')}<br><small>${esc(x.phone||'')}</small></div>`).join('')||'لا توجد حسابات';
+  const isCust=adminTab==='customers';
+  const list=isCust?ac:adminTab==='new'?aw.filter(w=>!approved(w)):aw.filter(approved);
+  $('adminList').innerHTML=list.filter(m).map(x=>`<div class="adminRow"><b>${esc(x.name)}</b> • ${esc(x.area||'')}<br><small>${esc(x.phone||'')}</small><div class="acts">${!isCust?`<button class="btn small ${approved(x)?'light':'gold'}" onclick="toggleWorkerVerify('${x.id}',${!approved(x)})">${approved(x)?'إلغاء التوثيق':'توثيق'}</button>`:''}<button class="btn small ${x.blocked?'gold':'red'}" onclick="toggleBlockUser('${isCust?'customers':'workers'}','${x.id}',${!x.blocked})">${x.blocked?'فك الحظر':'حظر'}</button></div></div>`).join('')||'لا توجد حسابات';
 }
 const logout=run(async()=>{if(verifyTimer)clearInterval(verifyTimer);await auth.signOut();me=myWorker=null;go('home',true);});
 function saveWorkerDraft(){}
