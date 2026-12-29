@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ISTAJIR | استأجر — أكبر منصة تأجير في موريتانيا</title>
+<title>ISTAJIR | المنصة الموريتانية للتأجير</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="IMG_2487.png">
 <link rel="apple-touch-icon" href="IMG_2487.png">
-<meta name="theme-color" content="#062e1f">
+<meta name="theme-color" content="#141716">
 <style>
 *{box-sizing:border-box;font-family:system-ui,Tahoma}
 body{margin:0;background:#f4f7f5;color:#13221c;padding-bottom:145px}
@@ -106,39 +106,61 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .waNote{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;margin:8px 0}
 .copyBtn{width:100%;padding:11px;border:1px solid #0b5d3b;border-radius:13px;background:#fff;color:#0b5d3b;font-weight:900;cursor:pointer;margin-top:6px}
 
-/* شاشة البداية الذكية والسيادية (بدون إعلانات) */
-.splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:linear-gradient(155deg,#041b13 0%,#063524 52%,#0b5d3b 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;transition:opacity .4s ease}
+/* شاشة التعريف بأسلوب الصورة المرفقة */
+.splash{position:fixed;inset:0;z-index:20;overflow-y:auto;background:#141716;color:#fff;transition:opacity .35s ease}
 .splash.hide{opacity:0;pointer-events:none}
-.gridGlow{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:28px 28px;opacity:.35;pointer-events:none;animation:gridDrift 14s linear infinite}
-@keyframes gridDrift{from{transform:translateY(0)}to{transform:translateY(28px)}}
-.splashInner{position:relative;z-index:2;width:100%;max-width:440px;padding:28px 22px;border-radius:28px;background:rgba(4,24,17,.68);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);box-shadow:0 28px 70px rgba(0,0,0,.5)}
-.splashLogo{width:84px;height:84px;border-radius:22px;object-fit:cover;margin:0 auto 14px;display:block;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.splashTag{display:inline-block;background:rgba(255,255,255,.12);color:#a7f3d0;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px}
-.splashH1{font-size:29px;font-weight:900;line-height:1.25;margin:0 0 10px}
-.splashSub{font-size:14px;color:#d1fae5;line-height:1.7;margin:0 0 18px}
-.splashCities{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-size:12px;color:#ecfdf5;opacity:.9}
-.splashCities span{background:rgba(255,255,255,.1);padding:4px 10px;border-radius:999px}
-.splashBar{height:4px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin-bottom:14px}
-.splashFill{height:100%;width:100%;background:#34d399;transform-origin:right;animation:splashTimer 6s linear forwards}
-@keyframes splashTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.splashSkip{width:100%;border:0;background:#fff;color:#063524;font-weight:900;padding:12px 20px;border-radius:14px;cursor:pointer;font-size:15px}
+.splashHero{position:relative;min-height:78vh;display:flex;align-items:center;justify-content:center;padding:28px 20px;text-align:center;background:linear-gradient(to bottom,rgba(14,17,16,.78),rgba(14,17,16,.68) 52%,rgba(20,23,22,.98)),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1100&auto=format&fit=crop") center/cover no-repeat}
+.splashHeroBox{max-width:460px;width:100%}
+.splashBrandRow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:14px}
+.splashBrandRow img{width:22px;height:22px;border-radius:6px;object-fit:cover}
+.splashH1{font-size:30px;font-weight:900;line-height:1.35;margin:0 0 12px}
+.splashSub{font-size:15px;line-height:1.8;color:#e5e7eb;margin:0 0 22px}
+.splashActions{display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto}
+.splashBtnPrimary{border:0;background:#fff;color:#111827;font-weight:900;font-size:15px;padding:13px 18px;border-radius:10px;cursor:pointer}
+.splashBtnGhost{border:1.5px solid rgba(255,255,255,.72);background:rgba(20,23,22,.45);color:#fff;font-weight:800;font-size:14px;padding:12px 18px;border-radius:10px;cursor:pointer}
+.splashHow{background:#1c1f1e;padding:26px 20px 48px;border-top:1px solid rgba(255,255,255,.08)}
+.splashHowInner{max-width:520px;margin:0 auto}
+.splashHow h2{margin:0 0 16px;font-size:22px;font-weight:900;text-align:center}
+.splashStep{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.splashStep b{display:block;font-size:15px;color:#fff;margin-bottom:4px}
+.splashStep small{display:block;font-size:13px;color:#cbd5e1;line-height:1.7}
 
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerContent{max-width:64%}.banner b{font-size:17.5px}.splashH1{font-size:24px}.demoRow{flex-wrap:wrap}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerContent{max-width:64%}.banner b{font-size:17.5px}.splashH1{font-size:25px}.demoRow{flex-wrap:wrap}}
 </style></head><body>
 
 <div class="splash" id="splashScreen">
-  <div class="gridGlow"></div>
-  <div class="splashInner">
-    <img class="splashLogo" src="IMG_2487.png" alt="ISTAJIR">
-    <div class="splashTag">المنصة الوطنية الأولى للتأجير في موريتانيا</div>
-    <h1 class="splashH1">ابدأ بالتأجير وحقق دخلاً</h1>
-    <p class="splashSub">سيارات، عقارات، أزياء، ومعدات في سوق موحد يربط الملاك بالزبناء بسرعة وثقة.</p>
-    <div class="splashCities">
-      <span>نواكشوط</span><span>نواذيبو</span><span>العيون</span><span>كيفه</span>
+  <section class="splashHero">
+    <div class="splashHeroBox">
+      <div class="splashBrandRow">
+        <img src="IMG_2487.png" alt="ISTAJIR">
+        <span>ISTAJIR • منصة موريتانية</span>
+      </div>
+      <h1 class="splashH1">استأجر وأجّر في موريتانيا<br>بثقة وسرعة</h1>
+      <p class="splashSub">منصة موريتانية تجمع السيارات، المنازل، الأزياء، والمعدات في سوق موحد — ابدأ بالتأجير وحقق دخلاً.</p>
+      <div class="splashActions">
+        <button type="button" class="splashBtnPrimary" onclick="closeSplash()">اكتشف ←</button>
+        <button type="button" class="splashBtnGhost" onclick="contactSplashWhatsapp()">واتساب الإدارة</button>
+      </div>
     </div>
-    <div class="splashBar"><div class="splashFill"></div></div>
-    <button type="button" class="splashSkip" onclick="closeSplash()">دخول المنصة ←</button>
-  </div>
+  </section>
+  <section class="splashHow">
+    <div class="splashHowInner">
+      <h2>كيف تعمل المنصة</h2>
+      <div class="splashStep">
+        <b>✓ اختر غرضك أو أضف استمارتك</b>
+        <small>تصفح الإعلانات المتاحة أو املأ الاستمارة السريعة بالنوع والسعر والمدة (7، 15، أو 30 يوماً).</small>
+      </div>
+      <div class="splashStep">
+        <b>✓ تواصل مباشر مع الإدارة</b>
+        <small>أرسل ملخص الاستمارة والفاتورة التلقائية عبر واتساب المنصة ليتم مراجعتها ونشرها.</small>
+      </div>
+      <div class="splashStep">
+        <b>✓ ابدأ بالتأجير وحقق دخلاً</b>
+        <small>تابع مشاهدات إعلانك وتفاعل الزبناء في نواكشوط، نواذيبو، العيون، وكيفة.</small>
+      </div>
+      <button type="button" class="splashBtnPrimary" style="width:100%;margin-top:8px" onclick="closeSplash()">دخول المنصة الآن ←</button>
+    </div>
+  </section>
 </div>
 
 <header>
@@ -423,7 +445,7 @@ const DAILY_PRICE_PRESETS={
 };
 
 const TERMS_TEXT=[
-"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا مع قسم مستقل للوظائف.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تتحمل مسؤولية التعاقد المباشر.","2. الاشتراكات والفواتير","تشمل مدد النشر 3 خيارات: 7 أيام (50 أوقية)، 15 يوماً (150 أوقية)، شهر (300 أوقية)."
+"1. تعريف المنصة","ISTAJIR منصة موريتانية متخصصة في عرض خدمات التأجير داخل موريتانيا مع قسم مستقل للوظائف.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تتحمل مسؤولية التعاقد المباشر.","2. الاشتراكات والفواتير","تشمل مدد النشر 3 خيارات: 7 أيام (50 أوقية)، 15 يوماً (150 أوقية)، شهر (300 أوقية)."
 ].join("\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
@@ -443,14 +465,17 @@ const isBlocked=a=>getStatus(a)!=="active";
 const normalizeTerm=u=>u==="يوم"?"إيجار يومي":u==="أسبوع"?"إيجار أسبوعي":u==="شهر"?"إيجار شهري":(u||"إيجار يومي");
 $("termsBox").textContent=TERMS_TEXT;
 
-/* إغلاق الشاشة الذكية تلقائياً بعد 6 ثوانٍ */
 const splashEl=$("splashScreen");
-let splashTimer=splashEl?setTimeout(()=>closeSplash(),6000):null;
 window.closeSplash=()=>{
-  if(splashTimer)clearTimeout(splashTimer);
   if(!splashEl)return;
   splashEl.classList.add("hide");
-  setTimeout(()=>{splashEl.style.display="none";splashEl.classList.remove("hide")},400);
+  setTimeout(()=>{splashEl.style.display="none";splashEl.classList.remove("hide")},350);
+};
+window.contactSplashWhatsapp=()=>{
+  const msg="السلام عليكم إدارة ISTAJIR (المنصة الموريتانية)، أرغب في التواصل معكم.";
+  const waUrl=`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`;
+  const win=window.open(waUrl,"_blank");
+  if(!win)location.href=waUrl;
 };
 
 function buildAdsList(liveAds=[]){
@@ -601,7 +626,6 @@ window.submitAdRequest=()=>{
   closeSubmitM();
 };
 
-/* مراجعة الاستمارات في لوحة الإدارة */
 onSnapshot(query(subCol,orderBy("createdAt","desc")),s=>{
   submissions=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="approved");
   renderSubmissions();
@@ -628,7 +652,6 @@ window.approveSubmission=async id=>{
 };
 window.rejectSubmission=async id=>{if(!auth.currentUser||!confirm("رفض وحذف الطلب؟"))return;try{await deleteDoc(doc(db,"submissions",id))}catch{}};
 
-/* صور الإعلانات الافتراضية في لوحة الإدارة */
 window.setDemoFilter=f=>{demoFilter=f;renderDemoImgsAdmin()};
 window.onDemoPickFile=async(id,input)=>{const f=input.files&&input.files[0];if(!f)return;draftDemoImgs[id]=await shrink(f);input.value="";renderDemoImgsAdmin()};
 window.saveDemoImg=async id=>{
