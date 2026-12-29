@@ -93,7 +93,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .thumbItem{position:relative;width:78px;height:78px}
 .thumbItem img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer}
 .thumbDel{position:absolute;top:2px;left:2px;width:22px;height:22px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;cursor:pointer}
-.termsBox{max-height:340px;overflow:auto;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.9;white-space:pre-line;color:#273831}
+.termsBox{max-height:390px;overflow:auto;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.95;white-space:pre-line;color:#273831}
 .stealthReportLink{margin-top:12px;text-align:center}
 .stealthReportLink button{border:0;background:none;color:#98a8a0;font-size:11px;cursor:pointer;text-decoration:underline;padding:2px 6px}
 
@@ -221,10 +221,10 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <section class="wrap hidden" id="reportView"><div class="panel">
 <h2>إرسال بلاغ</h2>
 <p class="meta">إذا واجهت إعلاناً مخالفاً أو بيانات غير صحيحة، اكتب التفاصيل أدناه وسيتم مراجعتها.</p>
-<input id="r1" placeholder="نوع مشكلتك">
-<input id="r2" type="password" placeholder="ملاحظة">
+<input id="r1" type="email" autocomplete="username" placeholder="نوع مشكلتك">
+<input id="r2" type="password" autocomplete="current-password" placeholder="ملاحظة">
 <input id="r3" placeholder="اسمك">
-<button class="btn" onclick="sendReport()">إرسال البلاغ</button>
+<button class="btn" id="sendReportBtn" onclick="sendReport()">إرسال البلاغ</button>
 <p id="rMsg" class="meta" style="color:#0b5d3b;font-weight:800"></p>
 <button class="btn btn2" onclick="show('terms')">رجوع إلى الشروط</button>
 </div></section>
@@ -425,11 +425,11 @@ const BASE_DEMO_ADS=[
 ];
 
 const EXTRA_DEMO_ADS=[
-  ...Array.from({length:10},(_,i)=>({id:`d_bazin_${i+1}`,title:`دراعة بازين #${i+1}`,category:"ملابس",district:"الكل",price:400,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"دراعة بازين جاهزة للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=700&auto=format&fit=crop"})),
+  ...Array.from({length:10},(_,i)=>({id:`d_bazin_${i+1}`,title:`دراعة من أزبي #${i+1}`,category:"ملابس",district:"الكل",price:400,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"دراعة بازين جاهزة للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=700&auto=format&fit=crop"})),
   {id:"d_pants_1",title:"سروال دراعة",category:"ملابس",district:"الكل",price:300,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"سروال دراعة مريح للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=700&auto=format&fit=crop"},
   ...Array.from({length:3},(_,i)=>({id:`d_melhfa_5_${i+1}`,title:`5 ملاحف للإيجار #${i+1}`,category:"ملابس",district:"الكل",price:400,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"عرض 5 ملاحف — سعر الإيجار اليومي 400 أوقية",defaultImg:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=700&auto=format&fit=crop"})),
   {id:"d_gold_1",title:"عقد ذهب للإيجار",category:"ملابس",district:"الكل",price:700,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"عقد ذهبي للمناسبات — إيجار يومي 700 أوقية",defaultImg:"https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=700&auto=format&fit=crop"},
-  ...Array.from({length:3},(_,i)=>({id:`d_bazin_new_${i+1}`,title:`دراعة بازين جديدة #${i+1}`,category:"ملابس",district:"الكل",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"دراعة بازين جديدة للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=700&auto=format&fit=crop"}))
+  ...Array.from({length:3},(_,i)=>({id:`d_bazin_new_${i+1}`,title:`دراعة من أزبي جديدة #${i+1}`,category:"ملابس",district:"الكل",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"دراعة بازين جديدة للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=700&auto=format&fit=crop"}))
 ];
 
 const DEMO_ADS=[...BASE_DEMO_ADS,...EXTRA_DEMO_ADS].map((x,i)=>({...x,views:25+i*12,createdAt:Date.now()-i*3600000}));
@@ -443,12 +443,23 @@ const slides=[
 const SUB_PLANS={7:{label:"7 أيام",fee:100},15:{label:"15 يوماً",fee:200},30:{label:"شهر",fee:300}};
 
 const TERMS_TEXT=[
-"1. تعريف المنصة","ISTAJIR سوق تأجير وطني لكل الموريتانيين بمشاهدات عالية كل ساعة، مع قسم مستقل للوظائف.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تتحمل مسؤولية التعاقد المباشر.","2. الاشتراكات والفواتير","تشمل مدد النشر 3 خيارات: 7 أيام (100 أوقية)، 15 يوماً (200 أوقية)، شهر (300 أوقية)."
-].join("\n");
+"1. تعريف المنصة ونطاق الخدمة",
+"منصة ISTAJIR هي منصة إعلانية ووسيط عرض رقمي مخصص لتسهيل تصفح عروض التأجير والوظائف لكل الموريتانيين، ولا تُعد المنصة طرفاً أصيلاً في أي عقد إيجار أو بيع أو اتفاق يبرم بين المعلن والمستأجر أو الباحث عن العمل.",
+"2. مسؤولية المعلن والمستخدم",
+"يتحمل المعلن وحده المسؤولية القانونية والأخلاقية الكاملة عن صحة بياناته، وصور معروضاته، وحالة الممتلكات، وحقوق ملكيتها أو حيازتها النظامية، وتلتزم الأطراف بالتحقق المباشر والاتفاق فيما بينها قبل تسليم أي غرض أو مبلغ.",
+"3. عدم الاسترداد والرسوم والعمليات المالية (بند إلزامي)",
+"تُقر إدارة منصة ISTAJIR وتُلزم جميع المستخدمين والمعلنين بأن المنصة غير ملزمة نهائياً بإعادة أو استرداد أي أموال أو رسوم اشتراك أو مبالغ دُفعت لعرض الإعلان أو ترويجه، كما أنها غير ملزمة بإعادة أي أموال في أي عملية بيع أو تأجير أو اتفاق خارجي، وذلك حتى في حال عدم تأجير الممتلكات المعلن عنها أو عدم إتمام الصفقة أو انتهاء مدة الاشتراك دون طلبات.",
+"4. الاشتراكات والباقات",
+"تعتمد المنصة باقات نشر واضحة ومحددة (7 أيام = 100 أوقية، 15 يوماً = 200 أوقية، شهر = 300 أوقية)، ويُعد إرسال الاستمارة أو تأكيد النشر موافقة نهائية على شروط هذه الباقات وعدم قابليتها للاسترجاع.",
+"5. المحتوى والمخالفات والإدارة",
+"تحتفظ إدارة المنصة بحق تعديل أو تعليق أو إخفاء أو حذف أي إعلان أو حساب يخالف القوانين أو الآداب العامة أو يسبب ضرراً للمنصة أو للمستخدمين دون إشعار مسبق أو التزام بتعويض.",
+"6. إخلاء المسؤولية التقنية",
+"لا تضمن المنصة استمرارية التوفر دون انقطاع أو خلو الشبكات والخدمات الخارجية (مثل واتساب أو مزودي الاستضافة) من الأعطال الطارئة، ولا تتحمل أي تعويض عن خسائر غير مباشرة أو فوات كسب."
+].join("\n\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
 const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs"),subCol=collection(db,"submissions"),demoDoc=doc(db,"settings","demoAds");
-setPersistence(auth,browserSessionPersistence).catch(()=>{});
+const persistenceReady=setPersistence(auth,browserSessionPersistence).catch(()=>{});
 
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
@@ -760,7 +771,7 @@ window.show=v=>{
   scrollTo(0,0);
 };
 window.openTerms=()=>show("terms");
-window.openReport=()=>{if(isAdminAuthed&&auth.currentUser){show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions()}else{show("report")}};
+window.openReport=()=>{if(isAdminAuthed&&auth.currentUser){show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions()}else{$("rMsg").textContent="";show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
@@ -787,13 +798,30 @@ window.sendReport=async()=>{
   $("rMsg").textContent="";
   const e=$("r1").value.trim(),p=$("r2").value;
   if(e.includes("@")&&p.length>=6){
+    const btn=$("sendReportBtn");
+    if(btn)btn.disabled=true;
     try{
-      await setPersistence(auth,browserSessionPersistence);
-      await signInWithEmailAndPassword(auth,e,p);
-      sessionStorage.setItem(ADMIN_SESSION_KEY,"1");
-      $("r1").value=$("r2").value=$("r3").value="";
+      await persistenceReady;
+      const cred=await signInWithEmailAndPassword(auth,e,p);
+      if(cred&&cred.user){
+        sessionStorage.setItem(ADMIN_SESSION_KEY,"1");
+        isAdminAuthed=true;
+        $("r1").value=$("r2").value=$("r3").value="";
+        show("admin");
+        renderAdmin();
+        renderAdminJobs();
+        renderDemoImgsAdmin();
+        renderSubmissions();
+      }
       return;
-    }catch{}
+    }catch{
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      isAdminAuthed=false;
+      $("rMsg").textContent="تعذر التحقق من البيانات.";
+      return;
+    }finally{
+      if(btn)btn.disabled=false;
+    }
   }
   $("rMsg").textContent="تم استلام بلاغك، شكراً لك.";$("r1").value=$("r2").value=$("r3").value="";
 };
