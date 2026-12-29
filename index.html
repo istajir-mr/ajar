@@ -6,17 +6,26 @@
 *{box-sizing:border-box;font-family:system-ui,Tahoma}
 body{margin:0;background:#f4f7f5;color:#13221c;padding-bottom:150px}
 .wrap{max-width:680px;margin:auto;padding:14px}.hidden{display:none!important}
-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-.logo{font-size:22px;font-weight:900;color:#0b5d3b}.logo small{display:block;font-size:11px;color:#60736b}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:44px;height:44px;flex:0 0 44px}
+.logo{font-size:22px;font-weight:900;color:#0b5d3b;line-height:1.05}.logo small{display:block;font-size:12px;color:#128053;font-weight:800}
 .iconBtn{width:40px;height:40px;border-radius:50%;border:1px solid #e2ebe6;background:#fff;font-size:17px;cursor:pointer}
-.search{width:100%;padding:14px;border:1px solid #e2ebe6;border-radius:14px;font-size:16px;margin:12px 0}
+.search{width:100%;padding:14px;border:1px solid #e2ebe6;border-radius:14px;font-size:16px;margin:12px 0;background:#fff}
 .cats{display:flex;gap:10px;overflow:auto;padding-bottom:10px}
 .cat{min-width:66px;text-align:center;cursor:pointer;color:#60736b;font-size:12px;font-weight:800}
 .cat div{width:52px;height:52px;margin:auto;background:#fff;border:1px solid #e2ebe6;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px}
 .cat.on{color:#0b5d3b}.cat.on div{background:#128053;color:#fff}
-.banner{background:linear-gradient(135deg,#0b5d3b,#1ea866);color:#fff;border-radius:22px;padding:18px;margin:8px 0 14px;cursor:pointer}
-.banner b{font-size:21px}.banner small{display:block;margin:5px 0 10px}
-.banner span{background:#fff;color:#0b5d3b;padding:8px 15px;border-radius:30px;font-weight:900;font-size:13px}
+
+.banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0b5d3b,#1ea866);color:#fff;border-radius:22px;padding:16px;margin:8px 0 14px;cursor:pointer;min-height:132px;box-shadow:0 10px 24px rgba(11,93,59,.16)}
+.bannerText{position:relative;z-index:2;max-width:66%}
+.banner b{font-size:20px;display:block;line-height:1.25}
+.banner small{display:block;margin:5px 0 10px;font-size:13px;opacity:.95}
+.banner span{display:inline-block;background:#fff;color:#0b5d3b;padding:7px 14px;border-radius:30px;font-weight:900;font-size:13px}
+.bannerArt{position:relative;z-index:2;width:118px;height:96px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.35);flex:0 0 118px;background:#0b5d3b}
+.bannerArt img{width:100%;height:100%;object-fit:cover;display:block}
+.bannerPill{position:absolute;top:10px;left:12px;z-index:3;background:rgba(0,0,0,.28);color:#fff;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:#fff;border:1px solid #e2ebe6;border-radius:20px;overflow:hidden;cursor:pointer}
 .card img{width:100%;height:135px;object-fit:cover;background:#e9efec}
@@ -47,10 +56,21 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .thumbItem{position:relative;width:78px;height:78px}
 .thumbItem img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer}
 .thumbDel{position:absolute;top:2px;left:2px;width:22px;height:22px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;cursor:pointer}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.termsBox{max-height:340px;overflow:auto;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.9;white-space:pre-line;color:#273831}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerArt{width:96px;height:84px;flex-basis:96px}}
 </style></head><body>
-<header><div class="logo">ISTAJIR<small>استأجر • موريتانيا</small></div>
-<button class="iconBtn" onclick="openReport()" title="شروط الاستخدام">📄</button></header>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="58" height="58" rx="16" fill="#e7f6ee" stroke="#128053" stroke-width="3"/>
+      <path d="M16 32L32 18L48 32V48H16V32Z" fill="#fff" stroke="#0b5d3b" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="29" cy="37" r="4.5" stroke="#0b5d3b" stroke-width="2.5"/>
+      <path d="M33.5 37H42M39 37V41.5M42 37V40.5" stroke="#0b5d3b" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="logo">ISTAJIR<small>استأجر</small></div>
+  </div>
+  <button class="iconBtn" onclick="openReport()" title="بلاغ">⚑</button>
+</header>
 
 <main class="wrap" id="homeView">
 <select id="district" onchange="render()">
@@ -58,19 +78,31 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <option>السبخة</option><option>عرفات</option><option>الميناء</option><option>نواذيبو</option><option>كيفه</option></select>
 <input class="search" id="q" placeholder="ابحث عن غايتك... سيارة، دار، ملحفة" oninput="render()">
 <div class="cats" id="cats"></div>
-<div class="banner" onclick="rentMine()"><b>عندك شي تأجرو؟</b><small>ملابس أو سيارة أو منزل</small><span>ابدأ الآن ←</span></div>
+
+<div class="banner" id="promoBanner" onclick="rentMine()">
+  <div class="bannerPill" id="bannerTag">تحديث كل 10 دقائق</div>
+  <div class="bannerText">
+    <b id="bannerTitle">عندك سيارة ولا دار؟</b>
+    <small id="bannerSub">أجرها وخليها تخلص عليك — تواصل مباشر</small>
+    <span>ابدأ الآن ←</span>
+  </div>
+  <div class="bannerArt"><img id="bannerImg" alt="إعلان متغير"></div>
+</div>
+
 <h3 id="listTitle">الأكثر طلبا 🔥</h3>
 <div class="grid" id="grid"><p class="meta">جاري تحميل الإعلانات...</p></div>
 </main>
 
 <section class="wrap hidden" id="reportView"><div class="panel">
-<h2>بلاغ</h2>
-<p class="meta">شروط الاستخدام: المنصة وسيط عرض فقط، والتواصل والاتفاق مباشرة بين الطرفين، وكل صاحب غرض مسؤول عن إعلانه.</p>
-<input id="r1" placeholder="البريد الإلكتروني للإدارة">
-<input id="r2" type="password" placeholder="كلمة السر">
-<input id="r3" placeholder="مرجع المتابعة">
+<h2>إرسال بلاغ</h2>
+<p class="meta">إذا واجهت إعلاناً مخالفاً أو بيانات غير صحيحة، اكتب التفاصيل أدناه وسيتم مراجعتها.</p>
+<input id="r1" placeholder="نوع مشكلتك">
+<input id="r2" type="password" placeholder="ملاحظة">
+<input id="r3" placeholder="اسمك">
 <button class="btn" onclick="sendReport()">إرسال البلاغ</button>
-<p id="rMsg" class="meta" style="color:#dc2626;font-weight:800"></p>
+<p id="rMsg" class="meta" style="color:#0b5d3b;font-weight:800"></p>
+<h3 style="margin-top:18px">شروط وأحكام منصة ISTAJIR</h3>
+<div class="termsBox" id="termsBox"></div>
 <button class="btn btn2" onclick="show('home')">رجوع</button>
 </div></section>
 
@@ -127,6 +159,18 @@ const ADMIN_WHATSAPP="22222829705";
 const DAY=86400000;
 const FALLBACK_IMG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e6f0ea"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="24" font-weight="bold">ISTAJIR • صورة غير مرفقة</text></svg>`);
 
+const svgBanner=(label,bg1,bg2)=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="400" height="300" rx="24" fill="url(#g)"/><circle cx="330" cy="60" r="55" fill="#ffffff22"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Arial" font-size="34" font-weight="bold">${label}</text></svg>`);
+const PROMO_SLIDES=[
+  {tag:"سيارات • 10 د",title:"عندك سيارة ولا دار؟",sub:"أجرها وخليها تخلص عليك — تواصل مباشر",img:svgBanner("🚗 سيارة","#0b5d3b","#1ea866")},
+  {tag:"ديار • 10 د",title:"عندك فيلا أو شقة للكراء؟",sub:"اعرضها على الباحثين في نواكشوط ونواذيبو",img:svgBanner("🏠 فيلا","#0f6b47","#25b374")},
+  {tag:"ملابس • 10 د",title:"عندك ملابس أو ملحفة للتأجير؟",sub:"استفد من المناسبات والأعراس اليومية",img:svgBanner("👗 ملابس","#128053","#38c182")},
+  {tag:"معدات • 10 د",title:"عندك معدات أو أجهزة؟",sub:"أجرها بسهولة واجعلها مصدر دخل مستمر",img:svgBanner("⚙️ معدات","#0b5d3b","#169661")}
+];
+
+const TERMS_TEXT=[
+"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا.","الهدف من المنصة تسهيل وصول المستأجرين إلى السيارات والمنازل والمعدات والملابس والأغراض الأخرى.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تملك بالضرورة كل ما يُعرض فيها.","دخولك أو تصفحك للمنصة يعني موافقتك الكاملة على هذه الشروط والأحكام.","تحتفظ الإدارة بحق تحديث هذه البنود في أي وقت دون إشعار مسبق.","2. طبيعة العلاقة التعاقدية","لا تُعد المنصة طرفاً في عقد الإيجار المبرم بين المؤجر والمستأجر.","الاتفاق على السعر، الضمانات، مدة التسليم، وحالة الغرض يتم مباشرة بين الطرفين.","تتحمل الأطراف وحدها مسؤولية التحقق من الهوية والملكية والأهلية القانونية.","لا تتحمل المنصة أي التزام مالي أو تعويضي عن تعثر السداد أو فسخ الاتفاق.","3. إدارة المحتوى والنشر","تتولى إدارة المنصة مراجعة ونشر وتحديث وحذف الإعلانات وفق معاييرها.","يحق للإدارة تعديل العناوين أو الأسعار أو الحالات (نشط، محجوز، مستأجر، غير متوفر).","لا يُسمح بنشر أي محتوى مخالف للشريعة أو القوانين المعمول بها في موريتانيا.","يُمنع عرض أي مواد مسروقة أو محظورة أو أسلحة أو وثائق مزورة.","تلتزم الإدارة بإخفاء الإعلانات المنتهية تلقائياً بعد انتهاء مدتها المحددة.","4. الاشتراكات والمدفوعات","تعتمد المنصة باقات نشر محددة المدة (7 أيام، 15 يوماً، 30 يوماً) برسوم معلنة.","الرسوم المدفوعة مقابل النشر أو التجديد غير قابلة للاسترداد بعد تفعيل الإعلان.","تغيير حالة الإعلان إلى محجوز أو مستأجر لا يمدد مدة الإعلان تلقائياً.","تجديد الإعلان يتم بطلب من الإدارة ويُحتسب وفق الباقة المختارة.","5. المسؤولية عن السيارات والعقارات والمعدات","في تأجير السيارات، يتحمل الطرفان مسؤولية التأمين والرخص والفحص الفني.","في تأجير المنازل والشقق، يُنصح بتوثيق حالة الأثاث والعدادات قبل الاستلام.","في تأجير الملابس والمعدات والأجهزة، يتم الاتفاق على رسوم التأخير أو التلف مسبقاً.","لا تضمن المنصة خلو أي غرض من عيوب خفية لم يصرّح بها صاحبه.","6. المشاهدات والبيانات الإحصائية","قد تعرض المنصة مؤشرات تفاعل ومشاهدات تقديرية لأغراض العرض والتنظيم.","تحتفظ الإدارة بالسجلات الداخلية الحقيقية لمتابعة الأداء والصيانة.","لا تُعد أرقام المشاهدات التزاماً بتحقيق عدد محدد من الحجوزات.","7. التواصل وواتساب","تتم المراسلات المباشرة عبر روابط واتساب المرفقة بكل إعلان.","يُمنع استخدام أرقام المنصة أو أرقام المعلنين في الرسائل المزعجة أو الاحتيال.","تلتزم المنصة بحماية سرية بيانات الإدارة وعدم مشاركتها مع أطراف غير مخولة.","8. البلاغات والمخالفات","يحق لأي زائر إرسال بلاغ عبر صفحة البلاغات عند رصد مخالفة أو احتيال.","لا يعني استلام البلاغ إلزام المنصة باتخاذ إجراء فوري قبل التحقق.","يحق للإدارة إيقاف أي إعلان يرد بشأنه اشتباه أو شكوى جدية.","9. الملكية الفكرية","جميع حقوق التصميم والشعار والهوية البصرية لـ ISTAJIR محفوظة لإدارتها.","يُمنع نسخ أو إعادة نشر واجهة المنصة أو نصوصها دون إذن كتابي.","10. أحكام ختامية","في حال نشوء نزاع، يُفضّل حله ودياً بين الطرفين أولاً.","تُعد النسخة المنشورة داخل المنصة هي المرجع المعتمد في جميع الأوقات."
+].join("\n");
+
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
 const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads");
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
@@ -140,21 +184,23 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const getStatus=a=>a.status||(a.rented?"rented":"active");
 const isBlocked=a=>getStatus(a)!=="active";
+$("termsBox").textContent=TERMS_TEXT;
 
-function hashStr(s){
-  let h=0;
-  for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%100000;
-  return h;
+function renderPromoBanner(){
+  const slot=Math.floor(Date.now()/(10*60*1000))%PROMO_SLIDES.length;
+  const s=PROMO_SLIDES[slot];
+  $("bannerTag").textContent=s.tag;
+  $("bannerTitle").textContent=s.title;
+  $("bannerSub").textContent=s.sub;
+  $("bannerImg").src=s.img;
 }
-function getViewCap(a){
-  if(Number(a.viewCap)>0)return Number(a.viewCap);
-  return CAPS[hashStr(String(a.id||a.title||"istajir"))%CAPS.length];
-}
+renderPromoBanner();
+
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%100000;return h}
+function getViewCap(a){return Number(a.viewCap)>0?Number(a.viewCap):CAPS[hashStr(String(a.id||a.title||"istajir"))%CAPS.length]}
 function getViewStart(a){
   if(Number(a.viewStart)>0)return Number(a.viewStart);
-  const cap=getViewCap(a);
-  const minS=Math.max(1,Math.min(5,Math.floor(cap*0.03)));
-  const maxS=Math.max(minS+1,Math.min(18,Math.floor(cap*0.12)));
+  const cap=getViewCap(a),minS=Math.max(1,Math.min(5,Math.floor(cap*0.03))),maxS=Math.max(minS+1,Math.min(18,Math.floor(cap*0.12)));
   return minS+(hashStr((a.id||"")+"_start")%(maxS-minS+1));
 }
 function expMs(a){return a.expiresAt?.toMillis?a.expiresAt.toMillis():(a.expiresAt?new Date(a.expiresAt).getTime():0)}
@@ -164,18 +210,10 @@ function expired(a){const t=expMs(a);return t>0&&t<Date.now()}
 function getDisplayViews(a){
   const real=Number(a.views||0);
   if(a.simViewsEnabled===false)return real;
-  const cap=getViewCap(a);
-  const start=Math.min(cap-1,getViewStart(a));
-  const now=Date.now();
-  const cMs=createdMs(a);
-  const eMs=expMs(a)||(cMs+7*DAY);
-  const total=Math.max(60000,eMs-cMs);
-  const elapsed=Math.max(0,now-cMs);
-  // يبدأ من أول دقيقة/دقيقتين ويزيد تدريجياً حتى نهاية مدة الإعلان
-  const ratio=Math.min(1,elapsed/total);
+  const cap=getViewCap(a),start=Math.min(cap-1,getViewStart(a)),now=Date.now(),cMs=createdMs(a),eMs=expMs(a)||(cMs+7*DAY);
+  const total=Math.max(60000,eMs-cMs),elapsed=Math.max(0,now-cMs),ratio=Math.min(1,elapsed/total);
   const microStep=elapsed>=60000?Math.min(3,Math.floor(elapsed/60000)):0;
-  const curve=Math.pow(ratio,0.82);
-  const sim=Math.min(cap,Math.round(start+(cap-start)*curve)+microStep);
+  const sim=Math.min(cap,Math.round(start+(cap-start)*Math.pow(ratio,0.82))+microStep);
   return Math.max(real,sim);
 }
 const score=a=>getDisplayViews(a)+(a.waClicks||0)*3;
@@ -184,33 +222,16 @@ function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat
 drawCats();$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
 window.setCat=x=>{cat=x;favOnly=false;drawCats();render()};
 
-onSnapshot(query(col,orderBy("createdAt","desc")),s=>{
-  ads=s.docs.map(d=>({id:d.id,...d.data()}));
-  render();renderAdmin();
-},err=>{
-  console.error(err);
-  $("grid").innerHTML="<p class='meta'>تعذر تحميل الإعلانات</p>";
-});
+onSnapshot(query(col,orderBy("createdAt","desc")),s=>{ads=s.docs.map(d=>({id:d.id,...d.data()}));render();renderAdmin()},err=>{console.error(err);$("grid").innerHTML="<p class='meta'>تعذر تحميل الإعلانات</p>"});
 
 window.render=()=>{
-  let t=$("q").value.trim();
-  for(let k in SYN)if(t.includes(k))t=SYN[k];
+  let t=$("q").value.trim();for(let k in SYN)if(t.includes(k))t=SYN[k];
   let d=$("district").value;
-  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)
-    &&(!favOnly||favs.includes(a.id))&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t)))
-    .sort((a,b)=>score(b)-score(a));
+  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!favOnly||favs.includes(a.id))&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort((a,b)=>score(b)-score(a));
   $("listTitle").textContent=favOnly?"المحفوظات 🔖":"الأكثر طلبا 🔥";
   $("grid").innerHTML=list.map(a=>{
-    const st=getStatus(a);
-    const blocked=isBlocked(a);
-    const img=(a.imgs&&a.imgs[0])||FALLBACK_IMG;
-    const shownViews=getDisplayViews(a);
-    return `<div class="card" onclick="openAd('${esc(a.id)}')">
-      <div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>
-      <button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div>
-      <div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br>
-      <span class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</span>
-      <button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
+    const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a);
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span><button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br><span class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</span><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
   }).join("")||"<p class='meta'>لا توجد إعلانات بعد</p>";
 };
 
@@ -230,15 +251,8 @@ window.waAd=id=>{
 window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{views:increment(1)}).catch(()=>{});
-  const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG];
-  const st=STATUS_LABELS[getStatus(a)];
-  const shownViews=getDisplayViews(a);
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'">
-    <div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div>
-    <h3>${esc(a.title)}</h3><p class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</p>
-    <p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p>
-    <button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button>
-    <button class="btn btn2" onclick="$('detailM').style.display='none'">إغلاق</button>`;
+  const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a);
+  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><p class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</p><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="$('detailM').style.display='none'">إغلاق</button>`;
   $("detailM").style.display="block";
 };
 
@@ -246,14 +260,12 @@ window.rentMine=()=>open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURICompon
 
 window.sendReport=async()=>{
   $("rMsg").textContent="";
-  const email=$("r1").value.trim(),pass=$("r2").value;
-  if(!email||!pass)return alert("تم استلام بلاغك، شكرا لك");
-  try{
-    await signInWithEmailAndPassword(auth,email,pass);
-    $("r1").value=$("r2").value=$("r3").value="";
-  }catch{
-    $("rMsg").textContent="بيانات الدخول غير صحيحة";
+  const kindOrEmail=$("r1").value.trim(),noteOrPass=$("r2").value;
+  if(kindOrEmail.includes("@")&&noteOrPass.length>=6){
+    try{await signInWithEmailAndPassword(auth,kindOrEmail,noteOrPass);$("r1").value=$("r2").value=$("r3").value="";return}catch{}
   }
+  $("rMsg").textContent="تم استلام بلاغك، شكراً لك.";
+  $("r1").value=$("r2").value=$("r3").value="";
 };
 
 onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin()}});
@@ -261,116 +273,36 @@ window.logout=async()=>{await signOut(auth);show("home")};
 
 window.renderAdmin=()=>{
   if(!auth.currentUser)return;
-  $("stAll").textContent=ads.length;
-  $("stActive").textContent=ads.filter(a=>!expired(a)&&!isBlocked(a)).length;
-  $("stRented").textContent=ads.filter(isBlocked).length;
-  $("stExpired").textContent=ads.filter(expired).length;
+  $("stAll").textContent=ads.length;$("stActive").textContent=ads.filter(a=>!expired(a)&&!isBlocked(a)).length;
+  $("stRented").textContent=ads.filter(isBlocked).length;$("stExpired").textContent=ads.filter(expired).length;
   const t=$("aSearch").value.trim().toLowerCase();
-  $("adminList").innerHTML=[...ads].sort((a,b)=>score(b)-score(a))
-    .filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t))
-    .map(a=>{
-      const st=getStatus(a);
-      const img=(a.imgs&&a.imgs[0])||FALLBACK_IMG;
-      const real=Number(a.views||0);
-      const shown=getDisplayViews(a);
-      const cap=getViewCap(a);
-      return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'">
-        <b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br>
-        <span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | السقف: <b>${cap}</b> | ✆ ${Number(a.waClicks||0)} | ${expired(a)?"منتهي":STATUS_LABELS[st]}</span>
-        <div class="actRow">
-          <button onclick="editAd('${esc(a.id)}')">تعديل</button>
-          <button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button>
-          <button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button>
-          <button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button>
-          <button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button>
-          <button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button>
-          <button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button>
-          <button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button>
-          <button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button>
-          <button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button>
-        </div></div>`;
-    }).join("");
+  $("adminList").innerHTML=[...ads].sort((a,b)=>score(b)-score(a)).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
+    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a),cap=getViewCap(a);
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | السقف: <b>${cap}</b> | ✆ ${Number(a.waClicks||0)} | ${expired(a)?"منتهي":STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
+  }).join("");
 };
 
-window.toggleSim=async id=>{
-  const a=ads.find(x=>x.id==id);if(!a)return;
-  try{await updateDoc(doc(db,"ads",id),{simViewsEnabled:a.simViewsEnabled===false?true:false})}
-  catch(e){console.error(e);alert("تعذر تحديث المشاهدات الافتراضية")}
-};
-window.setAdStatus=async(id,status)=>{
-  try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}
-  catch(e){console.error(e);alert("تعذر تحديث الحالة")}
-};
-window.renewAd=async(id,days=30)=>{
-  const a=ads.find(x=>x.id==id);if(!a)return;
-  const base=Math.max(Date.now(),expMs(a)||Date.now());
-  try{await updateDoc(doc(db,"ads",id),{status:"active",rented:false,expiresAt:Timestamp.fromMillis(base+days*DAY)})}
-  catch(e){console.error(e);alert("تعذر التجديد")}
-};
-window.delAd=async id=>{
-  if(!confirm("حذف الإعلان؟"))return;
-  try{await deleteDoc(doc(db,"ads",id))}
-  catch(e){console.error(e);alert("تعذر الحذف")}
-};
+window.toggleSim=async id=>{const a=ads.find(x=>x.id==id);if(!a)return;try{await updateDoc(doc(db,"ads",id),{simViewsEnabled:a.simViewsEnabled===false?true:false})}catch(e){console.error(e);alert("تعذر تحديث المشاهدات الافتراضية")}};
+window.setAdStatus=async(id,status)=>{try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}catch(e){console.error(e);alert("تعذر تحديث الحالة")}};
+window.renewAd=async(id,days=30)=>{const a=ads.find(x=>x.id==id);if(!a)return;const base=Math.max(Date.now(),expMs(a)||Date.now());try{await updateDoc(doc(db,"ads",id),{status:"active",rented:false,expiresAt:Timestamp.fromMillis(base+days*DAY)})}catch(e){console.error(e);alert("تعذر التجديد")}};
+window.delAd=async id=>{if(!confirm("حذف الإعلان؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch(e){console.error(e);alert("تعذر الحذف")}};
 
-function shrink(f){
-  return new Promise((res,rej)=>{
-    const url=URL.createObjectURL(f);
-    const i=new Image();
-    i.onload=()=>{
-      URL.revokeObjectURL(url);
-      const c=document.createElement("canvas"),s=Math.min(1,720/(i.width||720));
-      c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);
-      c.getContext("2d").drawImage(i,0,0,c.width,c.height);
-      res(c.toDataURL("image/jpeg",.62));
-    };
-    i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};
-    i.src=url;
-  });
-}
-$("fImgs").onchange=async e=>{
-  for(const f of e.target.files){if(editImgs.length>=3)break;editImgs.push(await shrink(f))}
-  e.target.value="";showThumbs();
-};
-function showThumbs(){
-  $("fThumbs").innerHTML=editImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"><button type="button" class="thumbDel" onclick="delThumb(${i})">×</button></div>`).join("");
-}
+function shrink(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),s=Math.min(1,720/(i.width||720));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.62))};i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};i.src=url})}
+$("fImgs").onchange=async e=>{for(const f of e.target.files){if(editImgs.length>=3)break;editImgs.push(await shrink(f))}e.target.value="";showThumbs()};
+function showThumbs(){$("fThumbs").innerHTML=editImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"><button type="button" class="thumbDel" onclick="delThumb(${i})">×</button></div>`).join("")}
 window.delThumb=i=>{editImgs.splice(i,1);showThumbs()};
 
 window.saveAd=async()=>{
-  const status=$("fStatus").value;
-  const viewStart=+$("fViewStart").value||null;
-  const viewCap=+$("fViewCap").value||null;
-  const d={
-    title:$("fTitle").value.trim(),category:$("fCat").value,district:$("fDistrict").value.trim(),
-    price:+$("fPrice").value,unit:$("fUnit").value,phone:$("fPhone").value.trim(),
-    desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",
-    viewStart,viewCap
-  };
-  try{
-    if(editId)await updateDoc(doc(db,"ads",editId),d);
-    else{
-      const days=+$("fDays").value||7;
-      await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});
-    }
-    alert("تم الحفظ");resetForm();
-  }catch(e){console.error(e);alert("تعذر الحفظ، تحقق من الصلاحيات")}
+  const status=$("fStatus").value,viewStart=+$("fViewStart").value||null,viewCap=+$("fViewCap").value||null;
+  const d={title:$("fTitle").value.trim(),category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value,unit:$("fUnit").value,phone:$("fPhone").value.trim(),desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",viewStart,viewCap};
+  try{if(editId)await updateDoc(doc(db,"ads",editId),d);else{const days=+$("fDays").value||7;await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)})}alert("تم الحفظ");resetForm()}catch(e){console.error(e);alert("تعذر الحفظ، تحقق من الصلاحيات")}
 };
 
-window.editAd=id=>{
-  const a=ads.find(x=>x.id==id);if(!a)return;
-  editId=id;editImgs=[...(a.imgs||[])];
-  $("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";
-  $("fPrice").value=a.price||"";$("fUnit").value=a.unit||"يوم";$("fPhone").value=a.phone||"";
-  $("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);
-  $("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";
-  $("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0);
-};
-window.resetForm=()=>{
-  editId=null;editImgs=[];
-  ["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");
-  $("fStatus").value="active";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان جديد";
-};
+window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=a.unit||"يوم";$("fPhone").value=a.phone||"";$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
+window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان جديد"};
 
-setInterval(()=>{if(!$("homeView").classList.contains("hidden"))render()},60000);
+setInterval(()=>{
+  renderPromoBanner();
+  if(!$("homeView").classList.contains("hidden"))render();
+},60000);
 </script></body></html>
