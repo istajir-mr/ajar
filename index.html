@@ -17,14 +17,13 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .cat div{width:52px;height:52px;margin:auto;background:#fff;border:1px solid #e2ebe6;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px}
 .cat.on{color:#0b5d3b}.cat.on div{background:#128053;color:#fff}
 
-.banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0b5d3b,#1ea866);color:#fff;border-radius:22px;padding:16px;margin:8px 0 14px;cursor:pointer;min-height:132px;box-shadow:0 10px 24px rgba(11,93,59,.16)}
-.bannerText{position:relative;z-index:2;max-width:66%}
-.banner b{font-size:20px;display:block;line-height:1.25}
-.banner small{display:block;margin:5px 0 10px;font-size:13px;opacity:.95}
-.banner span{display:inline-block;background:#fff;color:#0b5d3b;padding:7px 14px;border-radius:30px;font-weight:900;font-size:13px}
-.bannerArt{position:relative;z-index:2;width:118px;height:96px;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,.35);flex:0 0 118px;background:#0b5d3b}
-.bannerArt img{width:100%;height:100%;object-fit:cover;display:block}
-.bannerPill{position:absolute;top:10px;left:12px;z-index:3;background:rgba(0,0,0,.28);color:#fff;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px}
+.banner{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b5d3b 0%,#128053 58%,#1ea866 100%);color:#fff;border-radius:22px;padding:20px 18px;margin:8px 0 14px;cursor:pointer;box-shadow:0 10px 24px rgba(11,93,59,.16)}
+.banner::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.11);top:-65px;left:-45px;pointer-events:none}
+.bannerTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;position:relative;z-index:1}
+.bannerPill{background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}
+.banner b{position:relative;z-index:1;font-size:21px;display:block;line-height:1.25}
+.banner small{position:relative;z-index:1;display:block;margin:6px 0 12px;font-size:13.5px;opacity:.95}
+.banner span{position:relative;z-index:1;display:inline-block;background:#fff;color:#0b5d3b;padding:8px 16px;border-radius:30px;font-weight:900;font-size:13px}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:#fff;border:1px solid #e2ebe6;border-radius:20px;overflow:hidden;cursor:pointer}
@@ -57,7 +56,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .thumbItem img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer}
 .thumbDel{position:absolute;top:2px;left:2px;width:22px;height:22px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;cursor:pointer}
 .termsBox{max-height:340px;overflow:auto;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.9;white-space:pre-line;color:#273831}
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerArt{width:96px;height:84px;flex-basis:96px}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header>
   <div class="brand">
@@ -80,13 +79,12 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div class="cats" id="cats"></div>
 
 <div class="banner" id="promoBanner" onclick="rentMine()">
-  <div class="bannerPill" id="bannerTag">تحديث كل 10 دقائق</div>
-  <div class="bannerText">
-    <b id="bannerTitle">عندك سيارة ولا دار؟</b>
-    <small id="bannerSub">أجرها وخليها تخلص عليك — تواصل مباشر</small>
-    <span>ابدأ الآن ←</span>
+  <div class="bannerTop">
+    <span class="bannerPill" id="bannerTag">تحديث كل 10 دقائق</span>
   </div>
-  <div class="bannerArt"><img id="bannerImg" alt="إعلان متغير"></div>
+  <b id="bannerTitle">عندك شي تأجرو؟</b>
+  <small id="bannerSub">ملابس أو سيارة أو منزل — تواصل مباشر</small>
+  <span>ابدأ الآن ←</span>
 </div>
 
 <h3 id="listTitle">الأكثر طلبا 🔥</h3>
@@ -159,12 +157,11 @@ const ADMIN_WHATSAPP="22222829705";
 const DAY=86400000;
 const FALLBACK_IMG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e6f0ea"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="24" font-weight="bold">ISTAJIR • صورة غير مرفقة</text></svg>`);
 
-const svgBanner=(label,bg1,bg2)=>"data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="400" height="300" rx="24" fill="url(#g)"/><circle cx="330" cy="60" r="55" fill="#ffffff22"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Arial" font-size="34" font-weight="bold">${label}</text></svg>`);
 const PROMO_SLIDES=[
-  {tag:"سيارات • 10 د",title:"عندك سيارة ولا دار؟",sub:"أجرها وخليها تخلص عليك — تواصل مباشر",img:svgBanner("🚗 سيارة","#0b5d3b","#1ea866")},
-  {tag:"ديار • 10 د",title:"عندك فيلا أو شقة للكراء؟",sub:"اعرضها على الباحثين في نواكشوط ونواذيبو",img:svgBanner("🏠 فيلا","#0f6b47","#25b374")},
-  {tag:"ملابس • 10 د",title:"عندك ملابس أو ملحفة للتأجير؟",sub:"استفد من المناسبات والأعراس اليومية",img:svgBanner("👗 ملابس","#128053","#38c182")},
-  {tag:"معدات • 10 د",title:"عندك معدات أو أجهزة؟",sub:"أجرها بسهولة واجعلها مصدر دخل مستمر",img:svgBanner("⚙️ معدات","#0b5d3b","#169661")}
+  {tag:"تحديث كل 10 دقائق",title:"عندك شي تأجرو؟",sub:"ملابس أو سيارة أو منزل — تواصل مباشر مع الإدارة"},
+  {tag:"سيارات • نواكشوط",title:"عندك سيارة للإيجار؟",sub:"اعرضها وخليها تخلص عليك بسهولة"},
+  {tag:"ديار وشقق",title:"عندك دار أو شقة للكراء؟",sub:"اصل للباحثين في نواكشوط ونواذيبو وكيفه"},
+  {tag:"معدات ومناسبات",title:"عندك معدات أو أجهزة؟",sub:"أجرها واستفد من الطلب اليومي"}
 ];
 
 const TERMS_TEXT=[
@@ -192,7 +189,6 @@ function renderPromoBanner(){
   $("bannerTag").textContent=s.tag;
   $("bannerTitle").textContent=s.title;
   $("bannerSub").textContent=s.sub;
-  $("bannerImg").src=s.img;
 }
 renderPromoBanner();
 
