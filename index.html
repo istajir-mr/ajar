@@ -132,11 +132,15 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <option value="rented">مستأجر</option>
 <option value="unavailable">غير متوفر</option>
 </select>
-<select id="fDays"><option value="7">أسبوع - 150 أوقية</option>
-<option value="15">15 يوم - 300 أوقية</option><option value="30">شهر - 500 أوقية</option></select>
+<select id="fDays">
+<option value="7">أسبوع - 150 أوقية</option>
+<option value="15">15 يوم - 300 أوقية</option>
+<option value="30">شهر - 500 أوقية</option>
+<option value="0">غير محدد (دائم - لا يختفي تلقائياً)</option>
+</select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input id="fViewStart" type="number" min="1" placeholder="بداية المشاهدات (اختياري)">
-<input id="fViewCap" type="number" min="10" placeholder="سقف المشاهدات (اختياري)">
+<input id="fViewStart" type="number" min="50" max="250" placeholder="بداية المشاهدات (افتراضي 50-200)">
+<input id="fViewCap" type="number" min="900" max="1500" placeholder="سقف المشاهدات (افتراضي 1000-1100)">
 </div>
 <input id="fImgs" type="file" accept="image/*" multiple>
 <div class="thumbs" id="fThumbs"></div>
@@ -174,7 +178,7 @@ const PROMO_SLIDES=[
 ];
 
 const TERMS_TEXT=[
-"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا.","الهدف من المنصة تسهيل وصول المستأجرين إلى السيارات والمنازل والمعدات والملابس والأغراض الأخرى.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تملك بالضرورة كل ما يُعرض فيها.","دخولك أو تصفحك للمنصة يعني موافقتك الكاملة على هذه الشروط والأحكام.","تحتفظ الإدارة بحق تحديث هذه البنود في أي وقت دون إشعار مسبق.","2. طبيعة العلاقة التعاقدية","لا تُعد المنصة طرفاً في عقد الإيجار المبرم بين المؤجر والمستأجر.","الاتفاق على السعر، الضمانات، مدة التسليم، وحالة الغرض يتم مباشرة بين الطرفين.","تتحمل الأطراف وحدها مسؤولية التحقق من الهوية والملكية والأهلية القانونية.","لا تتحمل المنصة أي التزام مالي أو تعويضي عن تعثر السداد أو فسخ الاتفاق.","3. إدارة المحتوى والنشر","تتولى إدارة المنصة مراجعة ونشر وتحديث وحذف الإعلانات وفق معاييرها.","يحق للإدارة تعديل العناوين أو الأسعار أو الحالات (نشط، محجوز، مستأجر، غير متوفر).","لا يُسمح بنشر أي محتوى مخالف للشريعة أو القوانين المعمول بها في موريتانيا.","يُمنع عرض أي مواد مسروقة أو محظورة أو أسلحة أو وثائق مزورة.","تلتزم الإدارة بإخفاء الإعلانات المنتهية تلقائياً بعد انتهاء مدتها المحددة.","4. الاشتراكات والمدفوعات","تعتمد المنصة باقات نشر محددة المدة (7 أيام، 15 يوماً، 30 يوماً) برسوم معلنة.","الرسوم المدفوعة مقابل النشر أو التجديد غير قابلة للاسترداد بعد تفعيل الإعلان.","تغيير حالة الإعلان إلى محجوز أو مستأجر لا يمدد مدة الإعلان تلقائياً.","تجديد الإعلان يتم بطلب من الإدارة ويُحتسب وفق الباقة المختارة.","5. المسؤولية عن السيارات والعقارات والمعدات","في تأجير السيارات، يتحمل الطرفان مسؤولية التأمين والرخص والفحص الفني.","في تأجير المنازل والشقق، يُنصح بتوثيق حالة الأثاث والعدادات قبل الاستلام.","في تأجير الملابس والمعدات والأجهزة، يتم الاتفاق على رسوم التأخير أو التلف مسبقاً.","لا تضمن المنصة خلو أي غرض من عيوب خفية لم يصرّح بها صاحبه.","6. المشاهدات والبيانات الإحصائية","قد تعرض المنصة مؤشرات تفاعل ومشاهدات تقديرية لأغراض العرض والتنظيم.","تحتفظ الإدارة بالسجلات الداخلية الحقيقية لمتابعة الأداء والصيانة.","لا تُعد أرقام المشاهدات التزاماً بتحقيق عدد محدد من الحجوزات.","7. التواصل وواتساب","تتم المراسلات المباشرة عبر روابط واتساب المرفقة بكل إعلان.","يُمنع استخدام أرقام المنصة أو أرقام المعلنين في الرسائل المزعجة أو الاحتيال.","تلتزم المنصة بحماية سرية بيانات الإدارة وعدم مشاركتها مع أطراف غير مخولة.","8. البلاغات والمخالفات","يحق لأي زائر إرسال بلاغ عبر صفحة البلاغات عند رصد مخالفة أو احتيال.","لا يعني استلام البلاغ إلزام المنصة باتخاذ إجراء فوري قبل التحقق.","يحق للإدارة إيقاف أي إعلان يرد بشأنه اشتباه أو شكوى جدية.","9. الملكية الفكرية","جميع حقوق التصميم والشعار والهوية البصرية لـ ISTAJIR محفوظة لإدارتها.","يُمنع نسخ أو إعادة نشر واجهة المنصة أو نصوصها دون إذن كتابي.","10. أحكام ختامية","في حال نشوء نزاع، يُفضّل حله ودياً بين الطرفين أولاً.","تُعد النسخة المنشورة داخل المنصة هي المرجع المعتمد في جميع الأوقات."
+"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا.","الهدف من المنصة تسهيل وصول المستأجرين إلى السيارات والمنازل والمعدات والملابس والأغراض الأخرى.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تملك بالضرورة كل ما يُعرض فيها.","دخولك أو تصفحك للمنصة يعني موافقتك الكاملة على هذه الشروط والأحكام.","تحتفظ الإدارة بحق تحديث هذه البنود في أي وقت دون إشعار مسبق.","2. طبيعة العلاقة التعاقدية","لا تُعد المنصة طرفاً في عقد الإيجار المبرم بين المؤجر والمستأجر.","الاتفاق على السعر، الضمانات، مدة التسليم، وحالة الغرض يتم مباشرة بين الطرفين.","تتحمل الأطراف وحدها مسؤولية التحقق من الهوية والملكية والأهلية القانونية.","لا تتحمل المنصة أي التزام مالي أو تعويضي عن تعثر السداد أو فسخ الاتفاق.","3. إدارة المحتوى والنشر","تتولى إدارة المنصة مراجعة ونشر وتحديث وحذف الإعلانات وفق معاييرها.","يحق للإدارة تعديل العناوين أو الأسعار أو الحالات (نشط، محجوز، مستأجر، غير متوفر).","لا يُسمح بنشر أي محتوى مخالف للشريعة أو القوانين المعمول بها في موريتانيا.","يُمنع عرض أي مواد مسروقة أو محظورة أو أسلحة أو وثائق مزورة.","تلتزم الإدارة بإخفاء الإعلانات المؤقتة المنتهية تلقائياً، بينما تبقى الإعلانات الدائمة حتى حذفها يدوياً.","4. الاشتراكات والمدفوعات","تعتمد المنصة باقات نشر محددة المدة (7 أيام، 15 يوماً، 30 يوماً) وخيار غير محدد.","الرسوم المدفوعة مقابل النشر أو التجديد غير قابلة للاسترداد بعد تفعيل الإعلان.","تغيير حالة الإعلان إلى محجوز أو مستأجر لا يمدد مدة الإعلان تلقائياً.","تجديد الإعلان يتم بطلب من الإدارة ويُحتسب وفق الباقة المختارة.","5. المسؤولية عن السيارات والعقارات والمعدات","في تأجير السيارات، يتحمل الطرفان مسؤولية التأمين والرخص والفحص الفني.","في تأجير المنازل والشقق، يُنصح بتوثيق حالة الأثاث والعدادات قبل الاستلام.","في تأجير الملابس والمعدات والأجهزة، يتم الاتفاق على رسوم التأخير أو التلف مسبقاً.","لا تضمن المنصة خلو أي غرض من عيوب خفية لم يصرّح بها صاحبه.","6. المشاهدات والبيانات الإحصائية","قد تعرض المنصة مؤشرات تفاعل ومشاهدات تقديرية لأغراض العرض والتنظيم.","تحتفظ الإدارة بالسجلات الداخلية الحقيقية لمتابعة الأداء والصيانة.","لا تُعد أرقام المشاهدات التزاماً بتحقيق عدد محدد من الحجوزات.","7. التواصل وواتساب","تتم المراسلات المباشرة عبر روابط واتساب المرفقة بكل إعلان.","يُمنع استخدام أرقام المنصة أو أرقام المعلنين في الرسائل المزعجة أو الاحتيال.","تلتزم المنصة بحماية سرية بيانات الإدارة وعدم مشاركتها مع أطراف غير مخولة.","8. البلاغات والمخالفات","يحق لأي زائر إرسال بلاغ عبر صفحة البلاغات عند رصد مخالفة أو احتيال.","لا يعني استلام البلاغ إلزام المنصة باتخاذ إجراء فوري قبل التحقق.","يحق للإدارة إيقاف أي إعلان يرد بشأنه اشتباه أو شكوى جدية.","9. الملكية الفكرية","جميع حقوق التصميم والشعار والهوية البصرية لـ ISTAJIR محفوظة لإدارتها.","يُمنع نسخ أو إعادة نشر واجهة المنصة أو نصوصها دون إذن كتابي.","10. أحكام ختامية","في حال نشوء نزاع، يُفضّل حله ودياً بين الطرفين أولاً.","تُعد النسخة المنشورة داخل المنصة هي المرجع المعتمد في جميع الأوقات."
 ].join("\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
@@ -182,7 +186,6 @@ const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads");
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
-const CAPS=[40,55,75,100,130,180,260,380,500];
 
 let ads=[],cat="الكل",favOnly=false,editId=null,editImgs=[],currentAdId=null;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
@@ -222,23 +225,33 @@ function restoreReturnState(){
 }
 window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none";history.replaceState(null,"",location.pathname+location.search)};
 
-function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%100000;return h}
-function getViewCap(a){return Number(a.viewCap)>0?Number(a.viewCap):CAPS[hashStr(String(a.id||a.title||"istajir"))%CAPS.length]}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000000;return h}
 function getViewStart(a){
-  if(Number(a.viewStart)>0)return Number(a.viewStart);
-  const cap=getViewCap(a),minS=Math.max(1,Math.min(5,Math.floor(cap*0.03))),maxS=Math.max(minS+1,Math.min(18,Math.floor(cap*0.12)));
-  return minS+(hashStr((a.id||"")+"_start")%(maxS-minS+1));
+  if(Number(a.viewStart)>=50)return Number(a.viewStart);
+  const seed=String(a.id||a.title||"istajir")+"_start";
+  return 50+(hashStr(seed)%151); // 50 إلى 200
+}
+function getViewCap(a){
+  if(Number(a.viewCap)>=500)return Number(a.viewCap);
+  const seed=String(a.id||a.title||"istajir")+"_cap";
+  return 1000+(hashStr(seed)%101); // 1000 إلى 1100
 }
 function expMs(a){return a.expiresAt?.toMillis?a.expiresAt.toMillis():(a.expiresAt?new Date(a.expiresAt).getTime():0)}
 function createdMs(a){return a.createdAt?.toMillis?a.createdAt.toMillis():(a.createdAt?new Date(a.createdAt).getTime():Date.now())}
-function expired(a){const t=expMs(a);return t>0&&t<Date.now()}
+const isPermanent=a=>a.permanent===true||Number(a.durationDays)===0||expMs(a)===0;
+const expired=a=>!isPermanent(a)&&expMs(a)<Date.now();
 
 function getDisplayViews(a){
   const real=Number(a.views||0);
   if(a.simViewsEnabled===false)return real;
-  const cap=getViewCap(a),start=Math.min(cap-1,getViewStart(a)),now=Date.now(),cMs=createdMs(a),eMs=expMs(a)||(cMs+7*DAY);
-  const total=Math.max(60000,eMs-cMs),elapsed=Math.max(0,now-cMs),ratio=Math.min(1,elapsed/total);
-  const microStep=elapsed>=60000?Math.min(3,Math.floor(elapsed/60000)):0;
+  const cap=getViewCap(a);
+  const start=Math.min(cap-50,getViewStart(a));
+  const now=Date.now(),cMs=createdMs(a);
+  const perm=isPermanent(a);
+  const total=perm?30*DAY:Math.max(60000,expMs(a)-cMs);
+  const elapsed=Math.max(0,now-cMs);
+  const ratio=perm?(elapsed%total)/total:Math.min(1,elapsed/total);
+  const microStep=elapsed>=60000?Math.min(12,Math.floor(elapsed/60000)*2):0;
   const sim=Math.min(cap,Math.round(start+(cap-start)*Math.pow(ratio,0.82))+microStep);
   return Math.max(real,sim);
 }
@@ -307,14 +320,23 @@ window.renderAdmin=()=>{
   $("stRented").textContent=ads.filter(isBlocked).length;$("stExpired").textContent=ads.filter(expired).length;
   const t=$("aSearch").value.trim().toLowerCase();
   $("adminList").innerHTML=[...ads].sort((a,b)=>score(b)-score(a)).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
-    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a),cap=getViewCap(a);
-    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | السقف: <b>${cap}</b> | ✆ ${Number(a.waClicks||0)} | ${expired(a)?"منتهي":STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
+    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a),cap=getViewCap(a),start=getViewStart(a);
+    const perm=isPermanent(a);
+    const timeLabel=perm?"دائم":(expired(a)?"منتهي":"باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ✆ ${Number(a.waClicks||0)} | ${timeLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ جعلها مؤقتة (30ي)":"♾️ جعلها دائماً"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
   }).join("");
 };
 
 window.toggleSim=async id=>{const a=ads.find(x=>x.id==id);if(!a)return;try{await updateDoc(doc(db,"ads",id),{simViewsEnabled:a.simViewsEnabled===false?true:false})}catch(e){console.error(e);alert("تعذر تحديث المشاهدات الافتراضية")}};
+window.togglePermanent=async id=>{
+  const a=ads.find(x=>x.id==id);if(!a)return;
+  const makePerm=!isPermanent(a);
+  try{
+    await updateDoc(doc(db,"ads",id),makePerm?{permanent:true,durationDays:0,expiresAt:null}:{permanent:false,durationDays:30,expiresAt:Timestamp.fromMillis(Date.now()+30*DAY)});
+  }catch(e){console.error(e);alert("تعذر تحديث مدة الإعلان")}
+};
 window.setAdStatus=async(id,status)=>{try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}catch(e){console.error(e);alert("تعذر تحديث الحالة")}};
-window.renewAd=async(id,days=30)=>{const a=ads.find(x=>x.id==id);if(!a)return;const base=Math.max(Date.now(),expMs(a)||Date.now());try{await updateDoc(doc(db,"ads",id),{status:"active",rented:false,expiresAt:Timestamp.fromMillis(base+days*DAY)})}catch(e){console.error(e);alert("تعذر التجديد")}};
+window.renewAd=async(id,days=30)=>{const a=ads.find(x=>x.id==id);if(!a)return;const base=Math.max(Date.now(),expMs(a)||Date.now());try{await updateDoc(doc(db,"ads",id),{status:"active",rented:false,permanent:false,durationDays:days,expiresAt:Timestamp.fromMillis(base+days*DAY)})}catch(e){console.error(e);alert("تعذر التجديد")}};
 window.delAd=async id=>{if(!confirm("حذف الإعلان؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch(e){console.error(e);alert("تعذر الحذف")}};
 
 function shrink(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),s=Math.min(1,720/(i.width||720));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.62))};i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};i.src=url})}
@@ -324,12 +346,21 @@ window.delThumb=i=>{editImgs.splice(i,1);showThumbs()};
 
 window.saveAd=async()=>{
   const status=$("fStatus").value,viewStart=+$("fViewStart").value||null,viewCap=+$("fViewCap").value||null;
-  const d={title:$("fTitle").value.trim(),category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value,unit:$("fUnit").value,phone:$("fPhone").value.trim(),desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",viewStart,viewCap};
-  try{if(editId)await updateDoc(doc(db,"ads",editId),d);else{const days=+$("fDays").value||7;await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)})}alert("تم الحفظ");resetForm()}catch(e){console.error(e);alert("تعذر الحفظ، تحقق من الصلاحيات")}
+  const days=+$("fDays").value;
+  const perm=days===0;
+  const d={title:$("fTitle").value.trim(),category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value,unit:$("fUnit").value,phone:$("fPhone").value.trim(),desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",viewStart,viewCap,permanent:perm,durationDays:perm?0:days};
+  try{
+    if(editId){
+      await updateDoc(doc(db,"ads",editId),perm?{...d,expiresAt:null}:{...d,expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});
+    }else{
+      await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:perm?null:Timestamp.fromMillis(Date.now()+days*DAY)});
+    }
+    alert("تم الحفظ");resetForm();
+  }catch(e){console.error(e);alert("تعذر الحفظ، تحقق من الصلاحيات")}
 };
 
-window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=a.unit||"يوم";$("fPhone").value=a.phone||"";$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
-window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان جديد"};
+window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=a.unit||"يوم";$("fPhone").value=a.phone||"";$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||30);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
+window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fDays").value="7";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان جديد"};
 
 window.addEventListener("pageshow",restoreReturnState);
 window.addEventListener("hashchange",restoreReturnState);
