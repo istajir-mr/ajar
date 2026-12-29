@@ -8,7 +8,7 @@
 :root{
   --g900:#0b5d3b;--g700:#128053;--g500:#1ea866;--g100:#e7f6ee;
   --bg:#f4f7f5;--card:#ffffff;--ink:#13221c;--muted:#60736b;--line:#e2ebe6;
-  --amber:#f59e0b;--red:#dc2626;--wa:#22c55e
+  --red:#dc2626;--wa:#22c55e
 }
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}
 body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:96px}
@@ -173,7 +173,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
     <h2 style="margin:0">لوحة الإدارة</h2>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="secBtn" onclick="toggleDemoAds()">الإعلانات الافتراضية (15)</button>
+      <button id="demoToggleBtn" class="secBtn" onclick="toggleDemoAds()">الإعلانات الافتراضية (15)</button>
       <button class="secBtn" onclick="switchTab('home')">المنصة</button>
       <button class="dangerBtn" onclick="logout()">خروج</button>
     </div>
@@ -199,7 +199,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <input id="fPhone" required placeholder="رقم واتساب صاحب الغرض">
-      <input id="fViewCap" type="number" min="10" placeholder="سقف المشاهدات (اختياري، مثلاً 500)">
+      <input id="fViewCap" type="number" min="10" placeholder="سقف المشاهدات (اختياري)">
     </div>
     <textarea id="fDesc" placeholder="وصف مختصر والمواصفات"></textarea>
     <select id="fDays">
@@ -210,7 +210,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <label style="font-size:13px;font-weight:800">صور الغرض (حتى 3 صور)</label>
     <input id="fImages" type="file" accept="image/*" multiple onchange="handleImages(event)">
     <div class="thumbs" id="thumbs"></div>
-    <button class="mainBtn">نشر الإعلان</button>
+    <button class="mainBtn" type="submit">نشر الإعلان</button>
   </form>
 
   <input id="adminSearch" placeholder="ابحث في الإعلانات بالعنوان أو القسم أو الرقم..." oninput="renderAdmin()">
@@ -243,7 +243,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <label style="font-size:13px;font-weight:800">إضافة صور جديدة (الحد الأقصى 3 صور)</label>
     <input type="file" accept="image/*" multiple onchange="addEditImages(event)">
     <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="mainBtn" style="margin:0">حفظ التعديلات</button>
+      <button class="mainBtn" style="margin:0" type="submit">حفظ التعديلات</button>
       <button type="button" class="secBtn" onclick="closeEdit()">إلغاء</button>
     </div>
   </form>
@@ -269,7 +269,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
-  onSnapshot, query, orderBy, serverTimestamp, Timestamp, increment }
+  onSnapshot, query, orderBy, serverTimestamp, Timestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP = "22222829705";
@@ -315,6 +315,7 @@ const DEMO_ADS = [
 
 let ads = [], cat = "الكل", onlyAvail = false, user = null, images = [], editingId = null, editImages = [];
 let savedIds = JSON.parse(localStorage.getItem("istajir_saved") || "[]");
+let localDemoViews = JSON.parse(sessionStorage.getItem("istajir_demo_views") || "{}");
 let showDemoAds = localStorage.getItem("istajir_show_demo") !== "0";
 let activeTab = "home", detailAdId = null, galleryIdx = 0;
 
@@ -349,7 +350,10 @@ function getSimulatedViews(ad){
   const eased = Math.pow(ratio, 0.85);
   return Math.min(cap, Math.round(floor + (cap - floor) * eased));
 }
-function getRealViews(ad){ return Number(ad.realViews ?? ad.views ?? 0); }
+function getRealViews(ad){
+  if(ad.isDemo) return Number(ad.realViews || 0) + Number(localDemoViews[ad.id] || 0);
+  return Number(ad.realViews ?? ad.views ?? 0);
+}
 function getDisplayViews(ad){
   const real = getRealViews(ad);
   if(ad.simViewsEnabled === false) return real;
@@ -369,6 +373,9 @@ function toast(msg){
   const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.add("hidden"), 2500);
 }
+function updateDemoBtnLabel(){
+  $("demoToggleBtn").textContent = showDemoAds ? "إخفاء الافتراضية (15)" : "إظهار الافتراضية (15)";
+}
 
 function drawCats(){
   $("cats").innerHTML = CATEGORIES.map(([name,ico]) =>
@@ -376,6 +383,7 @@ function drawCats(){
   ).join("");
 }
 drawCats();
+updateDemoBtnLabel();
 $("fCategory").innerHTML = CATEGORIES.slice(1).map(([c])=>`<option>${c}</option>`).join("");
 
 window.setCat = c => { cat = c; drawCats(); renderHome(); };
@@ -384,6 +392,7 @@ window.toggleOnlyAvailable = () => { onlyAvail = !onlyAvail; toast(onlyAvail ? "
 window.toggleDemoAds = () => {
   showDemoAds = !showDemoAds;
   localStorage.setItem("istajir_show_demo", showDemoAds ? "1" : "0");
+  updateDemoBtnLabel();
   toast(showDemoAds ? "تم إظهار 15 إعلاناً افتراضياً" : "تم إخفاء الإعلانات الافتراضية");
   renderHome();
 };
@@ -404,16 +413,16 @@ function cardHtml(ad){
       <span class="viewsPill">👁 ${views.toLocaleString()} مشاهدة</span>
       <span style="color:${statusColor}">${statusText}</span>
     </div>
-    <div class="imgWrap" onclick="openDetail('${ad.id}')">
+    <div class="imgWrap" onclick="openDetail('${esc(ad.id)}')">
       <img src="${esc(imgs[0])}" alt="${esc(ad.title)}" onerror="this.src='${FALLBACK_IMG}'">
       ${imgs.length>1?`<span class="imgCount">1/${imgs.length}</span>`:""}
     </div>
     <div class="cardBody">
-      <h4 class="cardTitle" onclick="openDetail('${ad.id}')">${esc(ad.title)}</h4>
+      <h4 class="cardTitle" onclick="openDetail('${esc(ad.id)}')">${esc(ad.title)}</h4>
       <div class="meta">📍 ${esc(ad.district||"")} · ${esc(ad.category||"")}</div>
       <div class="priceRow">
         <span class="price">${esc(ad.price)} أوقية <small style="font-size:12px;color:var(--muted)">/ ${esc(ad.priceUnit||"يوم")}</small></span>
-        <button class="secBtn" style="padding:4px 9px" onclick="toggleSave('${ad.id}')">${isSaved?"🔖":"🤍"}</button>
+        <button class="secBtn" style="padding:4px 9px" onclick="toggleSave('${esc(ad.id)}')">${isSaved?"🔖":"🤍"}</button>
       </div>
       ${isBlocked ? `<button class="waBtn off" disabled>${statusText}</button>` : `<a class="waBtn" target="_blank" rel="noopener noreferrer" href="${waUrl}">تواصل واتساب</a>`}
     </div>
@@ -423,6 +432,9 @@ function cardHtml(ad){
 onSnapshot(query(collection(db,"ads"), orderBy("createdAt","desc")), snap => {
   ads = snap.docs.map(d => ({id:d.id, ...d.data()}));
   renderHome(); renderAdmin();
+}, err => {
+  console.error(err);
+  $("grid").innerHTML = `<p class="meta">تعذر تحميل الإعلانات من قاعدة البيانات.</p>`;
 });
 
 function renderHome(){
@@ -460,10 +472,12 @@ window.openDetail = id => {
   const key = "istajir_viewed_" + id;
   if(!sessionStorage.getItem(key)){
     sessionStorage.setItem(key, "1");
-    ad.realViews = getRealViews(ad) + 1;
-    renderHome();
-    if(!ad.isDemo){
-      updateDoc(doc(db,"ads",id), { realViews: increment(1) }).catch(console.warn);
+    if(ad.isDemo){
+      localDemoViews[id] = Number(localDemoViews[id] || 0) + 1;
+      sessionStorage.setItem("istajir_demo_views", JSON.stringify(localDemoViews));
+      renderHome();
+    } else if(user){
+      updateDoc(doc(db,"ads",id), { realViews: getRealViews(ad) + 1 }).catch(()=>{});
     }
   }
 };
@@ -515,20 +529,27 @@ onAuthStateChanged(auth, u => {
   user = u;
   if(u && !$("loginView").classList.contains("hidden")){ $("loginView").classList.add("hidden"); $("adminView").classList.remove("hidden"); }
 });
-window.login = async () => { try{ await signInWithEmailAndPassword(auth,$("email").value,$("password").value); }catch{ $("loginMsg").textContent="البريد أو كلمة السر غير صحيحة"; } };
+window.login = async () => {
+  $("loginMsg").textContent = "";
+  try{ await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value); }
+  catch{ $("loginMsg").textContent="البريد أو كلمة السر غير صحيحة"; }
+};
 window.logout = async () => { await signOut(auth); switchTab("home"); };
 
 function compress(file){
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      URL.revokeObjectURL(url);
       const scale = Math.min(1, 720 / (img.width || 720));
       const c = document.createElement("canvas");
       c.width = Math.max(1, img.width * scale); c.height = Math.max(1, img.height * scale);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       resolve(c.toDataURL("image/jpeg", 0.62));
     };
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("img")); };
+    img.src = url;
   });
 }
 function drawThumbs(elId, arr, delFn){
@@ -543,18 +564,20 @@ window.delNewImg = i => { images.splice(i,1); drawThumbs("thumbs", images, "delN
 
 window.publish = async e => {
   e.preventDefault();
-  const days = Number($("fDays").value);
-  const capVal = Number($("fViewCap").value);
-  const data = {
-    title:$("fTitle").value.trim(), category:$("fCategory").value, district:$("fDistrict").value.trim(),
-    price:Number($("fPrice").value), priceUnit:$("fUnit").value, phone:cleanPhone($("fPhone").value).replace(/^222/,""),
-    description:$("fDesc").value.trim(), images, status:"active", durationDays:days, paidAmount:PLANS[days],
-    realViews:0, viewCap:capVal > 0 ? capVal : null, simViewsEnabled:true,
-    createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)
-  };
-  const ref = await addDoc(collection(db,"ads"), data);
-  await addDoc(collection(db,"payments"), {adId:ref.id,title:data.title,phone:data.phone,amount:PLANS[days],days,createdAt:serverTimestamp()});
-  e.target.reset(); images=[]; $("thumbs").innerHTML=""; toast("تم نشر الإعلان");
+  try{
+    const days = Number($("fDays").value);
+    const capVal = Number($("fViewCap").value);
+    const data = {
+      title:$("fTitle").value.trim(), category:$("fCategory").value, district:$("fDistrict").value.trim(),
+      price:Number($("fPrice").value), priceUnit:$("fUnit").value, phone:cleanPhone($("fPhone").value).replace(/^222/,""),
+      description:$("fDesc").value.trim(), images, status:"active", durationDays:days, paidAmount:PLANS[days],
+      realViews:0, viewCap:capVal > 0 ? capVal : null, simViewsEnabled:true,
+      createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)
+    };
+    const ref = await addDoc(collection(db,"ads"), data);
+    await addDoc(collection(db,"payments"), {adId:ref.id,title:data.title,phone:data.phone,amount:PLANS[days],days,createdAt:serverTimestamp()});
+    e.target.reset(); images=[]; $("thumbs").innerHTML=""; toast("تم نشر الإعلان");
+  } catch(err){ console.error(err); toast("فشل النشر، تحقق من الصلاحيات"); }
 };
 
 window.openEdit = id => {
@@ -565,4 +588,85 @@ window.openEdit = id => {
   $("eUnit").value = ad.priceUnit||"يوم"; $("ePhone").value = ad.phone||""; $("eDesc").value = ad.description||"";
   $("eViewCap").value = ad.viewCap || "";
   drawThumbs("eThumbs", editImages, "delEditImg");
-  $("editModal").
+  $("editModal").classList.remove("hidden");
+};
+window.delEditImg = i => { editImages.splice(i,1); drawThumbs("eThumbs", editImages, "delEditImg"); };
+window.addEditImages = async e => {
+  const slots = Math.max(0, 3 - editImages.length);
+  for(const f of [...e.target.files].slice(0,slots)) editImages.push(await compress(f));
+  e.target.value=""; drawThumbs("eThumbs", editImages, "delEditImg");
+};
+window.closeEdit = () => { editingId=null; editImages=[]; $("editModal").classList.add("hidden"); };
+window.saveEdit = async e => {
+  e.preventDefault(); if(!editingId) return;
+  try{
+    const capVal = Number($("eViewCap").value);
+    await updateDoc(doc(db,"ads",editingId), {
+      title:$("eTitle").value.trim(), category:$("eCategory").value, district:$("eDistrict").value.trim(),
+      price:Number($("ePrice").value), priceUnit:$("eUnit").value, phone:cleanPhone($("ePhone").value).replace(/^222/,""),
+      description:$("eDesc").value.trim(), images:editImages, viewCap:capVal > 0 ? capVal : null
+    });
+    closeEdit(); toast("تم حفظ التعديلات");
+  } catch(err){ console.error(err); toast("فشل حفظ التعديلات"); }
+};
+
+window.setStatus = (id,status) => updateDoc(doc(db,"ads",id),{status}).then(()=>toast("تم تحديث الحالة")).catch(()=>toast("فشل تحديث الحالة"));
+window.removeAd = id => confirm("حذف الإعلان نهائياً؟") && deleteDoc(doc(db,"ads",id)).then(()=>toast("تم الحذف")).catch(()=>toast("فشل الحذف"));
+window.renew = async (id,days) => {
+  const ad = ads.find(a=>a.id===id); if(!ad) return;
+  try{
+    const from = Math.max(Date.now(), toMs(ad.expiresAt) || Date.now());
+    await updateDoc(doc(db,"ads",id),{status:"active",durationDays:days,paidAmount:PLANS[days],expiresAt:Timestamp.fromMillis(from+days*DAY)});
+    await addDoc(collection(db,"payments"),{adId:id,title:ad.title||"",phone:ad.phone||"",amount:PLANS[days],days,createdAt:serverTimestamp()});
+    toast("تم تجديد الإعلان");
+  } catch(err){ console.error(err); toast("فشل التجديد"); }
+};
+window.toggleSimViews = async id => {
+  const ad = ads.find(a=>a.id===id); if(!ad) return;
+  try{
+    const next = ad.simViewsEnabled === false ? true : false;
+    await updateDoc(doc(db,"ads",id),{simViewsEnabled:next});
+    toast(next ? "تم تشغيل المشاهدات الافتراضية" : "تم إيقاف المشاهدات الافتراضية");
+  } catch(err){ console.error(err); toast("فشل تحديث المشاهدات"); }
+};
+
+window.renderAdmin = () => {
+  $("stActive").textContent = ads.filter(a=>a.status==="active"&&!expired(a)).length;
+  $("stRented").textContent = ads.filter(a=>a.status==="rented").length;
+  $("stExpired").textContent = ads.filter(expired).length;
+  $("stAll").textContent = ads.length;
+  const q = ($("adminSearch").value||"").trim().toLowerCase();
+  const list = ads.filter(ad=>!q||(ad.title+" "+ad.phone+" "+ad.category).toLowerCase().includes(q));
+  $("adminAds").innerHTML = list.map(ad=>{
+    const img = ad.images?.[0] || FALLBACK_IMG;
+    const real = getRealViews(ad);
+    const shown = getDisplayViews(ad);
+    const cap = getAdViewCap(ad);
+    return `<div class="adminAd">
+      <img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'">
+      <div style="flex:1">
+        <b>${esc(ad.title)}</b>
+        <div class="meta">${esc(ad.category)} · ${esc(ad.district)} · ${esc(ad.phone)}</div>
+        <div class="meta">👁 حقيقي: <b>${real}</b> · ظاهر: <b>${shown}</b> · السقف: <b>${cap}</b></div>
+        <div class="meta">${expired(ad)?"منتهي":"باقي "+daysLeft(ad)+" يوم"} · ${ad.status==="rented"?"محجوز":ad.status==="unavailable"?"غير متوفر":ad.status==="stopped"?"موقوف":"نشط"}</div>
+        <div class="actions">
+          <button class="secBtn" onclick="openEdit('${esc(ad.id)}')">تعديل</button>
+          <button class="secBtn" onclick="toggleSimViews('${esc(ad.id)}')">${ad.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button>
+          <button class="secBtn" onclick="setStatus('${esc(ad.id)}','active')">نشط</button>
+          <button class="secBtn" onclick="setStatus('${esc(ad.id)}','rented')">محجوز</button>
+          <button class="secBtn" onclick="setStatus('${esc(ad.id)}','unavailable')">غير متوفر</button>
+          <button class="secBtn" onclick="setStatus('${esc(ad.id)}','stopped')">إيقاف</button>
+          <button class="secBtn" onclick="renew('${esc(ad.id)}',7)">+7 أيام</button>
+          <button class="secBtn" onclick="renew('${esc(ad.id)}',15)">+15 يوم</button>
+          <button class="secBtn" onclick="renew('${esc(ad.id)}',30)">+30 يوم</button>
+          <button class="dangerBtn" onclick="removeAd('${esc(ad.id)}')">حذف</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+};
+
+setInterval(()=>{ if(activeTab==="home") renderHome(); }, 60000);
+</script>
+</body>
+</html>
