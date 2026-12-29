@@ -37,13 +37,18 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .card{background:#fff;border:1px solid #e2ebe6;border-radius:20px;overflow:hidden;cursor:pointer}
 .card img{width:100%;height:135px;object-fit:cover;background:#e9efec}
 .imgw{position:relative}.views{position:absolute;top:8px;left:8px;background:#000b;color:#fff;padding:3px 9px;border-radius:20px;font-size:12px}
+.newBadge{position:absolute;bottom:8px;right:8px;background:#128053;color:#fff;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900}
 .heart{position:absolute;top:6px;right:8px;background:#000b;border:0;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer}
 .heart.on{color:#ff4d6d}
-.b{padding:11px}.price{color:#0b5d3b;font-weight:900}.meta{color:#60736b;font-size:12px}
+.b{padding:11px}
+.priceRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.pricePill{background:#e7f6ee;color:#0b5d3b;font-weight:900;font-size:12.5px;padding:4px 9px;border-radius:9px}
+.termPill{background:#f1f5f9;color:#334155;font-weight:800;font-size:11px;padding:4px 8px;border-radius:9px}
+.meta{color:#60736b;font-size:12px}
 .trendBadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;margin-top:4px}
 .trendBadge.high{background:#fef3c7;color:#b45309}
 .trendBadge.normal{background:#eef2f0;color:#475569}
-.wa{float:left;background:#22c55e;color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.wa{float:left;background:#22c55e;color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;margin-top:6px}
 .wa.off{background:#cbd5e1;color:#475569;cursor:not-allowed}
 
 .jobBanner{background:linear-gradient(135deg,#0b5d3b,#128053);color:#fff;border-radius:18px;padding:15px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
@@ -112,7 +117,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<h3 id="listTitle">الأكثر طلبا 🔥</h3>
+<h3 id="listTitle">الأحدث أولاً ✨</h3>
 <div class="grid" id="grid"><p class="meta">جاري تحميل الإعلانات...</p></div>
 </main>
 
@@ -124,8 +129,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     </div>
     <button class="jobWaBtn" onclick="openJobsWhatsapp()">✆ واتساب التوظيف</button>
   </div>
-  <input class="search" id="jobQ" placeholder="ابحث في الوظائف... معلم ساعات، شوفير، بقالة" oninput="renderJobs()">
-  <div id="jobsList"></div>
+  <input class="search" id="jobQ" placeholder="ابحث في الوظائف..." oninput="renderJobs()">
+  <div id="jobsList"><p class="meta">لا توجد وظائف منشورة حالياً.</p></div>
 </section>
 
 <section class="wrap hidden" id="termsView"><div class="panel">
@@ -158,8 +163,13 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div class="panel"><h3 id="formTitle">نشر إعلان تأجير جديد</h3>
 <input id="fTitle" placeholder="عنوان الإعلان">
 <select id="fCat"></select><input id="fDistrict" placeholder="المقاطعة / الحي">
-<input id="fPrice" type="number" min="0" placeholder="السعر بالأوقية">
-<select id="fUnit"><option>يوم</option><option>أسبوع</option><option>شهر</option></select>
+<input id="fPrice" type="number" min="0" placeholder="مبلغ الإيجار بالأوقية">
+<select id="fUnit">
+<option value="إيجار يومي">إيجار يومي</option>
+<option value="إيجار أسبوعي">إيجار أسبوعي</option>
+<option value="إيجار شهري">إيجار شهري</option>
+<option value="إيجار دائم">إيجار دائم</option>
+</select>
 <input id="fPhone" placeholder="رقم واتساب صاحب الغرض">
 <textarea id="fDesc" placeholder="وصف مختصر"></textarea>
 <select id="fStatus">
@@ -168,15 +178,15 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <option value="rented">مستأجر</option>
 <option value="unavailable">غير متوفر</option>
 </select>
-<select id="fDays">
-<option value="7">أسبوع - 150 أوقية</option>
-<option value="15">15 يوم - 300 أوقية</option>
-<option value="30">شهر - 500 أوقية</option>
-<option value="0">غير محدد (دائم - لا يختفي تلقائياً)</option>
+<select id="fDays" title="مدة الاشتراك (محفوظة للإدارة فقط)">
+<option value="7">اشتراك 7 أيام (للإدارة)</option>
+<option value="15">اشتراك 15 يوماً (للإدارة)</option>
+<option value="30">اشتراك 30 يوماً (للإدارة)</option>
+<option value="0">اشتراك غير محدد (للإدارة)</option>
 </select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input id="fViewStart" type="number" min="0" max="100" placeholder="بداية بعد الدقيقة (افتراضي 0)">
-<input id="fViewCap" type="number" min="20" max="500" placeholder="سقف محدود (افتراضي 120-240)">
+<input id="fViewStart" type="number" min="1" max="100" placeholder="بداية بعد الدقيقة 2 (افتراضي 1)">
+<input id="fViewCap" type="number" min="50" max="1400" placeholder="سقف محدود (افتراضي 50-1400)">
 </div>
 <input id="fImgs" type="file" accept="image/*" multiple>
 <div class="thumbs" id="fThumbs"></div>
@@ -184,13 +194,17 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <button class="btn btn2" onclick="resetForm()">إعلان جديد</button></div>
 
 <div class="panel"><h3 id="jobFormTitle">نشر إعلان وظيفة (قسم مستقل)</h3>
-<input id="jTitle" placeholder="مثال: معلم ساعات / شوفير سيارة / عامل بقالة">
+<input id="jTitle" placeholder="عنوان الوظيفة">
 <input id="jDistrict" placeholder="المقاطعة / الحي">
-<input id="jSalary" placeholder="الراتب أو المطلوب (مثال: 10000 أوقية)">
-<input id="jHours" placeholder="أوقات العمل (مثال: من 7 إلى 7)">
+<input id="jSalary" placeholder="الراتب أو المطلوب">
+<input id="jHours" placeholder="أوقات العمل">
 <input id="jPhone" placeholder="رقم واتساب صاحب الوظيفة">
 <textarea id="jDesc" placeholder="تفاصيل إضافية"></textarea>
 <select id="jStatus"><option value="reserved">محجوز</option><option value="active">متاح</option></select>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<input id="jViewStart" type="number" min="1" max="100" placeholder="بداية بعد الدقيقة 2 (افتراضي 1)">
+<input id="jViewCap" type="number" min="50" max="1400" placeholder="سقف محدود (افتراضي 50-1400)">
+</div>
 <button class="btn" id="saveJobBtn" onclick="saveJob()">حفظ الوظيفة</button>
 <button class="btn btn2" onclick="resetJobForm()">وظيفة جديدة</button>
 <div id="adminJobsList"></div>
@@ -231,15 +245,8 @@ from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
 const DAY=86400000,MINUTE=60000,STEP_MS=15000;
+const PEAK_KEY="istajir_peak_views";
 const FALLBACK_IMG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e6f0ea"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="24" font-weight="bold">ISTAJIR • صورة غير مرفقة</text></svg>`);
-
-const DEFAULT_JOBS=[
-  {id:"job-1",title:"معلم ساعات",district:"تفرغ زينة",salary:"5000 أوقية",hours:"دوام مرن",phone:ADMIN_WHATSAPP,desc:"صيانة وضبط الساعات اليدوية والمنزلية",status:"reserved",views:95},
-  {id:"job-2",title:"يبحث عن أي نوع من الأعمال",district:"عرفات",salary:"5000 أوقية",hours:"متفرغ",phone:ADMIN_WHATSAPP,desc:"جاهز للعمل اليومي أو المؤقت في مختلف المجالات",status:"reserved",views:140},
-  {id:"job-3",title:"شوفير سيارة",district:"لكصر",salary:"10000 أوقية",hours:"من 8 إلى 6",phone:ADMIN_WHATSAPP,desc:"سائق ذو خبرة داخل نواكشوط وخارجها",status:"reserved",views:185},
-  {id:"job-4",title:"أبحث عن عمل في بقالة",district:"السبخة",salary:"10000 أوقية",hours:"من 7 إلى 7",phone:ADMIN_WHATSAPP,desc:"تنظيم البضاعة وخدمة الزبائن والمحاسبة البسيطة",status:"active",views:120},
-  {id:"job-5",title:"عامل خدمات عامة",district:"الميناء",salary:"5000 أوقية",hours:"دوام جزئي",phone:ADMIN_WHATSAPP,desc:"مساعدة في النقل والترتيب والتسليم",status:"reserved",views:80}
-];
 
 const slides=[
   {tag:"سيارات وديار",t:"عندك سيارة ولا دار؟",s:"أجرها وخليها تخلص عليك",i:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop"},
@@ -258,12 +265,14 @@ const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","�
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],dbJobs=[],cat="الكل",editId=null,editJobId=null,editImgs=[],currentAdId=null,si=0,deferredInstallPrompt=null;
+let ads=[],dbJobs=[],cat="الكل",editId=null,editJobId=null,editImgs=[],currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
+let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const getStatus=a=>a.status||(a.rented?"rented":"active");
 const isBlocked=a=>getStatus(a)!=="active";
+const normalizeTerm=u=>u==="يوم"?"إيجار يومي":u==="أسبوع"?"إيجار أسبوعي":u==="شهر"?"إيجار شهري":(u||"إيجار يومي");
 $("termsBox").textContent=TERMS_TEXT;
 
 $("bannerImg").onerror=()=>{const next=slides[(si)%slides.length];if(next&&$("bannerImg").src!==next.i)$("bannerImg").src=next.i};
@@ -283,10 +292,10 @@ if("serviceWorker"in navigator){navigator.serviceWorker.register("./service-work
 function saveReturnState(adId=null,type="ad"){
   const state={tab:type==="job"?"jobs":"home",cat,district:$("district").value,q:$("q").value,adId:type==="ad"?adId:null,jobId:type==="job"?adId:null,scrollY:Math.round(window.scrollY||0)};
   localStorage.setItem("istajir_return",JSON.stringify(state));
-  if(adId)history.replaceState(null,"","#"+type+"="+encodeURIComponent(adId));
 }
 function restoreReturnState(){
-  const m=location.hash.match(/^#(ad|job)=(.+)$/);
+  if(restoredOnce)return;
+  restoredOnce=true;
   let state=null;try{state=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{}
   if(state){
     cat=state.cat||"الكل";
@@ -296,34 +305,66 @@ function restoreReturnState(){
     if(state.tab==="jobs")show("jobs");
     if(state.scrollY)requestAnimationFrame(()=>window.scrollTo(0,state.scrollY));
   }
-  const targetId=m?decodeURIComponent(m[2]):state?.adId;
-  if((!m||m[1]==="ad")&&targetId&&ads.some(a=>a.id===targetId)&&currentAdId!==targetId)openAd(targetId);
 }
 window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none";history.replaceState(null,"",location.pathname+location.search)};
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000000;return h}
-function getViewStart(a){return Math.max(0,Number(a.viewStart||0))}
-function getViewCap(a){if(Number(a.viewCap)>0)return Number(a.viewCap);return 120+(hashStr(String(a.id||a.title||"istajir")+"_cap")%121)} // 120 إلى 240
+function getViewCap(a){
+  if(Number(a.viewCap)>0)return Math.min(1400,Number(a.viewCap));
+  const h=hashStr(String(a.id||a.title||"istajir")+"_cap"),bucket=h%10;
+  if(bucket===0)return 900+(h%501);
+  if(bucket<=2)return 210+(h%290);
+  return 50+(h%151);
+}
 function expMs(a){return a.expiresAt?.toMillis?a.expiresAt.toMillis():(a.expiresAt?new Date(a.expiresAt).getTime():0)}
 function createdMs(a){return a.createdAt?.toMillis?a.createdAt.toMillis():(a.createdAt?new Date(a.createdAt).getTime():Date.now())}
 const isPermanent=a=>a.permanent===true||Number(a.durationDays)===0||expMs(a)===0;
 const expired=a=>!isPermanent(a)&&expMs(a)<Date.now();
+const isNewAd=a=>(Date.now()-createdMs(a))<24*DAY;
 
-function getDisplayViews(a){
-  const real=Number(a.views||0);
-  if(a.simViewsEnabled===false)return real;
-  const elapsed=Math.max(0,Date.now()-createdMs(a));
-  // أول دقيقة: 0 مشاهدة (أو الرقم الحقيقي فقط)
-  if(elapsed<MINUTE)return real;
-  const steps15s=Math.floor((elapsed-MINUTE)/STEP_MS);
-  const stepRate=1+(hashStr(String(a.id||"")+"_rate")%2); // +1 أو +2 كل 15 ثانية
-  const start=getViewStart(a);
-  const cap=Math.max(start,getViewCap(a));
-  const sim=Math.min(cap,start+steps15s*stepRate);
-  return Math.max(real,sim);
+function savePeak(key,val){
+  if(val>Number(peakViewsMap[key]||0)){
+    peakViewsMap[key]=val;
+    try{localStorage.setItem(PEAK_KEY,JSON.stringify(peakViewsMap))}catch{}
+  }
 }
-function getTrendInfo(a){const v=getDisplayViews(a),cap=getViewCap(a);return (cap>0&&v/cap>=0.65)||v>=150?{label:"🔥 تفاعل عالي",cls:"high"}:{label:"📊 تفاعل عادي",cls:"normal"}}
-const score=a=>getDisplayViews(a)+(a.waClicks||0)*3;
+
+function getDisplayViews(a,prefix="ad"){
+  const key=prefix+"_"+String(a.id||a.title||"istajir");
+  const real=Number(a.views||0);
+  const savedPeak=Number(peakViewsMap[key]||0);
+
+  if(a.simViewsEnabled===false){
+    const base=Math.max(real,savedPeak);
+    savePeak(key,base);
+    return base;
+  }
+
+  const elapsed=Math.max(0,Date.now()-createdMs(a));
+  if(elapsed<MINUTE){
+    const base=Math.max(real,savedPeak);
+    savePeak(key,base);
+    return base;
+  }
+
+  const stepsFromMin2=Math.floor((elapsed-MINUTE)/STEP_MS);
+  const cap=Math.max(50,getViewCap(a));
+  const start=Math.min(cap,Math.max(1,Number(a.viewStart||1)));
+  const stepRate=1+(hashStr(key+"_rate")%2);
+
+  let sim=start+stepsFromMin2*stepRate;
+  if(sim>200){
+    const extraSteps=Math.floor((sim-200)/4);
+    sim=200+extraSteps;
+  }
+  sim=Math.min(cap,sim);
+
+  const finalViews=Math.max(real,savedPeak,sim);
+  savePeak(key,finalViews);
+  return finalViews;
+}
+function getTrendInfo(a,prefix="ad"){const v=getDisplayViews(a,prefix),cap=getViewCap(a);return (v>=500||(cap>0&&v/cap>=0.75))?{label:"🔥 تفاعل عالي",cls:"high"}:{label:"📊 تفاعل عادي",cls:"normal"}}
+const byNewest=(a,b)=>createdMs(b)-createdMs(a);
 
 function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat?'on':''}" onclick="setCat('${esc(c[0])}')"><div>${c[1]}</div>${esc(c[0])}</div>`).join("")}
 drawCats();$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
@@ -332,33 +373,31 @@ window.setCat=x=>{cat=x;drawCats();render()};
 onSnapshot(query(col,orderBy("createdAt","desc")),s=>{ads=s.docs.map(d=>({id:d.id,...d.data()}));render();renderAdmin();restoreReturnState()},err=>{console.error(err);$("grid").innerHTML="<p class='meta'>تعذر تحميل الإعلانات</p>"});
 onSnapshot(query(jobsCol,orderBy("createdAt","desc")),s=>{dbJobs=s.docs.map(d=>({id:d.id,...d.data()}));renderJobs();renderAdminJobs()},()=>{renderJobs()});
 
-const getAllJobs=()=>dbJobs.length?dbJobs:DEFAULT_JOBS;
-
 window.render=()=>{
   let t=$("q").value.trim();for(let k in SYN)if(t.includes(k))t=SYN[k];
   let d=$("district").value;
-  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort((a,b)=>score(b)-score(a));
-  $("listTitle").textContent="الأكثر طلبا 🔥";
+  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort(byNewest);
+  $("listTitle").textContent="الأحدث أولاً ✨";
   $("grid").innerHTML=list.map(a=>{
-    const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a),trend=getTrendInfo(a);
-    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span><button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br><span class="trendBadge ${trend.cls}">${trend.label}</span><br><span class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</span><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
+    const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad"),term=normalizeTerm(a.unit);
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br><span class="trendBadge ${trend.cls}">${trend.label}</span><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
   }).join("")||"<p class='meta'>لا توجد إعلانات بعد</p>";
 };
 
 window.renderJobs=()=>{
   const q=($("jobQ")?.value||"").trim().toLowerCase();
-  const list=getAllJobs().filter(j=>!q||(j.title+" "+(j.district||"")+" "+(j.desc||"")).toLowerCase().includes(q));
+  const list=[...dbJobs].sort(byNewest).filter(j=>!q||(j.title+" "+(j.district||"")+" "+(j.desc||"")).toLowerCase().includes(q));
+  if(!list.length){$("jobsList").innerHTML="<p class='meta'>لا توجد وظائف منشورة حالياً.</p>";return}
   $("jobsList").innerHTML=list.map(j=>{
     const st=j.status==="active"?"متاح":"محجوز";
-    const views=getDisplayViews(j);
-    const trend=getTrendInfo(j);
+    const views=getDisplayViews(j,"job");
+    const trend=getTrendInfo(j,"job");
     return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • 👁 ${views.toLocaleString()} <span class="trendBadge ${trend.cls}">${trend.label}</span></div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="واتساب صاحب الإعلان" onclick="waJob('${esc(j.id)}')">✆</button></div>`;
   }).join("");
 };
-renderJobs();
 
 window.waJob=id=>{
-  const j=getAllJobs().find(x=>x.id===id);if(!j)return;
+  const j=dbJobs.find(x=>x.id===id);if(!j)return;
   saveReturnState(id,"job");
   let phone=(j.phone||ADMIN_WHATSAPP).replace(/\D/g,"").replace(/^(00222|222)/,"");
   phone=phone?"222"+phone:ADMIN_WHATSAPP;
@@ -384,15 +423,14 @@ window.waAd=id=>{
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{waClicks:increment(1)}).catch(()=>{});
   let phone=(a.phone||ADMIN_WHATSAPP).replace(/\D/g,"").replace(/^(00222|222)/,"");
   phone=phone?"222"+phone:ADMIN_WHATSAPP;
-  open(`https://wa.me/${phone}?text=${encodeURIComponent(`السلام، شفت إعلانك في ISTAJIR: ${a.title} بـ ${a.price} أوقية/${a.unit||"يوم"}. مزال متوفر؟`)}`)};
+  open(`https://wa.me/${phone}?text=${encodeURIComponent(`السلام، شفت إعلانك في ISTAJIR: ${a.title} بـ ${a.price} أوقية (${normalizeTerm(a.unit)}). مزال متوفر؟`)}`)};
 
 window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   currentAdId=id;
-  history.replaceState(null,"","#ad="+encodeURIComponent(id));
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{views:increment(1)}).catch(()=>{});
-  const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a),trend=getTrendInfo(a);
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><p class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</p><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()} | ${trend.label}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
+  const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad"),term=normalizeTerm(a.unit);
+  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()} | ${trend.label}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
   $("detailM").style.display="block";
 };
 
@@ -413,12 +451,15 @@ window.logout=async()=>{await signOut(auth);show("home")};
 
 window.saveJob=async()=>{
   if(!auth.currentUser)return alert("متاح للإدارة فقط");
-  const d={title:$("jTitle").value.trim(),district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value};
-  if(!d.title)return alert("أدخل عنوان الوظيفة");
+  const title=$("jTitle").value.trim();
+  if(!title)return alert("أدخل عنوان الوظيفة");
+  const viewStart=Math.max(1,Number($("jViewStart").value)||1);
+  const viewCap=Number($("jViewCap").value)?Math.min(1400,Math.max(50,Number($("jViewCap").value))):null;
+  const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value,viewStart,viewCap};
   const btn=$("saveJobBtn");btn.disabled=true;
   try{
     if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);
-    else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,viewStart:0,viewCap:180,createdAt:serverTimestamp()});
+    else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,createdAt:serverTimestamp()});
     alert(editJobId?"تم تحديث الوظيفة":"تم نشر الوظيفة");
     resetJobForm();
   }catch(e){console.error(e);alert("تعذر حفظ الوظيفة، تحقق من صلاحيات Firestore")}
@@ -426,16 +467,20 @@ window.saveJob=async()=>{
 };
 window.editJob=id=>{
   const j=dbJobs.find(x=>x.id===id);if(!j)return;
-  editJobId=id;$("jTitle").value=j.title||"";$("jDistrict").value=j.district||"";$("jSalary").value=j.salary||"";$("jHours").value=j.hours||"";$("jPhone").value=j.phone||"";$("jDesc").value=j.desc||"";$("jStatus").value=j.status||"reserved";
+  editJobId=id;$("jTitle").value=j.title||"";$("jDistrict").value=j.district||"";$("jSalary").value=j.salary||"";$("jHours").value=j.hours||"";$("jPhone").value=j.phone||"";$("jDesc").value=j.desc||"";$("jStatus").value=j.status||"reserved";$("jViewStart").value=j.viewStart||"";$("jViewCap").value=j.viewCap||"";
   $("jobFormTitle").textContent="تعديل وظيفة: "+(j.title||"");scrollTo(0,document.body.scrollHeight);
 };
-window.resetJobForm=()=>{editJobId=null;["jTitle","jDistrict","jSalary","jHours","jPhone","jDesc"].forEach(i=>$(i).value="");$("jStatus").value="reserved";$("jobFormTitle").textContent="نشر إعلان وظيفة (قسم مستقل)"};
+window.resetJobForm=()=>{editJobId=null;["jTitle","jDistrict","jSalary","jHours","jPhone","jDesc","jViewStart","jViewCap"].forEach(i=>$(i).value="");$("jStatus").value="reserved";$("jobFormTitle").textContent="نشر إعلان وظيفة (قسم مستقل)"};
 window.toggleJobStatus=async(id,st)=>{try{await updateDoc(doc(db,"jobs",id),{status:st})}catch(e){console.error(e);alert("تعذر تحديث حالة الوظيفة")}};
+window.toggleJobSim=async id=>{const j=dbJobs.find(x=>x.id===id);if(!j)return;try{await updateDoc(doc(db,"jobs",id),{simViewsEnabled:j.simViewsEnabled===false?true:false})}catch(e){console.error(e);alert("تعذر تحديث المشاهدات")}};
 window.delJob=async id=>{if(!confirm("حذف الوظيفة؟"))return;try{await deleteDoc(doc(db,"jobs",id))}catch(e){console.error(e);alert("تعذر حذف الوظيفة")}};
 function renderAdminJobs(){
   if(!auth.currentUser){$("adminJobsList").innerHTML="";return}
   if(!dbJobs.length){$("adminJobsList").innerHTML="<p class='meta'>لا توجد وظائف محفوظة في Firestore بعد.</p>";return}
-  $("adminJobsList").innerHTML=dbJobs.map(j=>`<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"}</span><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`).join("");
+  $("adminJobsList").innerHTML=[...dbJobs].sort(byNewest).map(j=>{
+    const shown=getDisplayViews(j,"job"),cap=getViewCap(j),trend=getTrendInfo(j,"job");
+    return `<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"} • 👁 ظاهر: <b>${shown}</b> / ${cap} • ${trend.label}</span><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button onclick="toggleJobSim('${esc(j.id)}')">${j.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`;
+  }).join("");
 }
 
 window.renderAdmin=()=>{
@@ -443,15 +488,15 @@ window.renderAdmin=()=>{
   $("stAll").textContent=ads.length;$("stActive").textContent=ads.filter(a=>!expired(a)&&!isBlocked(a)).length;
   $("stRented").textContent=ads.filter(isBlocked).length;$("stExpired").textContent=ads.filter(expired).length;
   const t=$("aSearch").value.trim().toLowerCase();
-  $("adminList").innerHTML=[...ads].sort((a,b)=>score(b)-score(a)).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
-    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a),cap=getViewCap(a),start=getViewStart(a),trend=getTrendInfo(a);
-    const perm=isPermanent(a),timeLabel=perm?"دائم":(expired(a)?"منتهي":"باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
-    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ${trend.label} | ✆ ${Number(a.waClicks||0)} | ${timeLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ جعلها مؤقتة (30ي)":"♾️ جعلها دائماً"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
+  $("adminList").innerHTML=[...ads].sort(byNewest).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
+    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a,"ad"),cap=getViewCap(a),start=Math.max(1,Number(a.viewStart||1)),trend=getTrendInfo(a,"ad");
+    const perm=isPermanent(a),subLabel=perm?"اشتراك دائم":(expired(a)?"اشتراك منتهي":"اشتراك: باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(normalizeTerm(a.unit))} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ${trend.label} | ✆ ${Number(a.waClicks||0)} | ${subLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ اشتراك 30ي":"♾️ اشتراك دائم"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
   }).join("");
 };
 
 window.toggleSim=async id=>{const a=ads.find(x=>x.id==id);if(!a)return;try{await updateDoc(doc(db,"ads",id),{simViewsEnabled:a.simViewsEnabled===false?true:false})}catch(e){console.error(e);alert("تعذر تحديث المشاهدات الافتراضية")}};
-window.togglePermanent=async id=>{const a=ads.find(x=>x.id==id);if(!a)return;const makePerm=!isPermanent(a);try{await updateDoc(doc(db,"ads",id),makePerm?{permanent:true,durationDays:0,expiresAt:null}:{permanent:false,durationDays:30,expiresAt:Timestamp.fromMillis(Date.now()+30*DAY)})}catch(e){console.error(e);alert("تعذر تحديث مدة الإعلان")}};
+window.togglePermanent=async id=>{const a=ads.find(x=>x.id==id);if(!a)return;const makePerm=!isPermanent(a);try{await updateDoc(doc(db,"ads",id),makePerm?{permanent:true,durationDays:0,expiresAt:null}:{permanent:false,durationDays:30,expiresAt:Timestamp.fromMillis(Date.now()+30*DAY)})}catch(e){console.error(e);alert("تعذر تحديث مدة الاشتراك")}};
 window.setAdStatus=async(id,status)=>{try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}catch(e){console.error(e);alert("تعذر تحديث الحالة")}};
 window.renewAd=async(id,days=30)=>{const a=ads.find(x=>x.id==id);if(!a)return;const base=Math.max(Date.now(),expMs(a)||Date.now());try{await updateDoc(doc(db,"ads",id),{status:"active",rented:false,permanent:false,durationDays:days,expiresAt:Timestamp.fromMillis(base+days*DAY)})}catch(e){console.error(e);alert("تعذر التجديد")}};
 window.delAd=async id=>{if(!confirm("حذف الإعلان؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch(e){console.error(e);alert("تعذر الحذف")}};
@@ -465,7 +510,8 @@ window.saveAd=async()=>{
   if(!auth.currentUser)return alert("يجب تسجيل الدخول كإدارة أولاً");
   const title=$("fTitle").value.trim();
   if(!title)return alert("أدخل عنوان الإعلان");
-  const status=$("fStatus").value,viewStart=Number($("fViewStart").value)||0,viewCap=Number($("fViewCap").value)||null;
+  const status=$("fStatus").value,viewStart=Math.max(1,Number($("fViewStart").value)||1);
+  const viewCap=Number($("fViewCap").value)?Math.min(1400,Math.max(50,Number($("fViewCap").value))):null;
   const days=+$("fDays").value,perm=days===0;
   const d={title,category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,unit:$("fUnit").value,phone:$("fPhone").value.trim(),desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",viewStart,viewCap,permanent:perm,durationDays:perm?0:days};
   const btn=$("saveAdBtn");btn.disabled=true;
@@ -478,7 +524,7 @@ window.saveAd=async()=>{
   finally{btn.disabled=false}
 };
 
-window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=a.unit||"يوم";$("fPhone").value=a.phone||"";$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||30);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
+window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=normalizeTerm(a.unit);$("fPhone").value=a.phone||"";$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||30);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
 window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fDays").value="7";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان تأجير جديد"};
 
 window.addEventListener("pageshow",restoreReturnState);
@@ -488,5 +534,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 setInterval(()=>{
   if(!$("homeView").classList.contains("hidden"))render();
   if(!$("jobsView").classList.contains("hidden"))renderJobs();
+  if(!auth.currentUser)return;
+  if(!$("adminView").classList.contains("hidden")){renderAdmin();renderAdminJobs()}
 },STEP_MS);
 </script></body></html>
