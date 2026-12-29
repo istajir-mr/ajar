@@ -10,7 +10,7 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:44px;height:44px;flex:0 0 44px}
 .logo{font-size:22px;font-weight:900;color:#0b5d3b;line-height:1.05}.logo small{display:block;font-size:12px;color:#128053;font-weight:800}
-.iconBtn{width:40px;height:40px;border-radius:50%;border:1px solid #e2ebe6;background:#fff;font-size:17px;cursor:pointer}
+.termsTopBtn{border:1px solid #e2ebe6;background:#f9fbfa;color:#0b5d3b;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer}
 .search{width:100%;padding:14px;border:1px solid #e2ebe6;border-radius:14px;font-size:16px;margin:12px 0;background:#fff}
 .cats{display:flex;gap:10px;overflow:auto;padding-bottom:10px}
 .cat{min-width:66px;text-align:center;cursor:pointer;color:#60736b;font-size:12px;font-weight:800}
@@ -56,6 +56,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .thumbItem img{width:100%;height:100%;object-fit:cover;border-radius:10px;cursor:pointer}
 .thumbDel{position:absolute;top:2px;left:2px;width:22px;height:22px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;cursor:pointer}
 .termsBox{max-height:340px;overflow:auto;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.9;white-space:pre-line;color:#273831}
+.stealthReportLink{margin-top:12px;text-align:center}
+.stealthReportLink button{border:0;background:none;color:#98a8a0;font-size:11px;cursor:pointer;text-decoration:underline;padding:2px 6px}
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header>
@@ -68,7 +70,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     </svg>
     <div class="logo">ISTAJIR<small>استأجر</small></div>
   </div>
-  <button class="iconBtn" onclick="openReport()" title="بلاغ">⚑</button>
+  <button class="termsTopBtn" onclick="openTerms()">شروط</button>
 </header>
 
 <main class="wrap" id="homeView">
@@ -83,13 +85,22 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <span class="bannerPill" id="bannerTag">تحديث كل 10 دقائق</span>
   </div>
   <b id="bannerTitle">عندك شي تأجرو؟</b>
-  <small id="bannerSub">ملابس أو سيارة أو منزل — تواصل مباشر</small>
+  <small id="bannerSub">ملابس أو سيارة أو منزل — تواصل مباشر مع الإدارة</small>
   <span>ابدأ الآن ←</span>
 </div>
 
 <h3 id="listTitle">الأكثر طلبا 🔥</h3>
 <div class="grid" id="grid"><p class="meta">جاري تحميل الإعلانات...</p></div>
 </main>
+
+<section class="wrap hidden" id="termsView"><div class="panel">
+<h2>شروط وأحكام منصة ISTAJIR</h2>
+<div class="termsBox" id="termsBox"></div>
+<div class="stealthReportLink">
+  <button type="button" onclick="openReport()">إبلاغ</button>
+</div>
+<button class="btn btn2" onclick="show('home')">رجوع</button>
+</div></section>
 
 <section class="wrap hidden" id="reportView"><div class="panel">
 <h2>إرسال بلاغ</h2>
@@ -99,9 +110,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <input id="r3" placeholder="اسمك">
 <button class="btn" onclick="sendReport()">إرسال البلاغ</button>
 <p id="rMsg" class="meta" style="color:#0b5d3b;font-weight:800"></p>
-<h3 style="margin-top:18px">شروط وأحكام منصة ISTAJIR</h3>
-<div class="termsBox" id="termsBox"></div>
-<button class="btn btn2" onclick="show('home')">رجوع</button>
+<button class="btn btn2" onclick="show('terms')">رجوع إلى الشروط</button>
 </div></section>
 
 <section class="wrap hidden" id="adminView">
@@ -137,14 +146,14 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div id="adminList"></div>
 </section>
 
-<div class="modal" id="detailM" onclick="if(event.target===this)this.style.display='none'"><div class="box" id="detail"></div></div>
+<div class="modal" id="detailM" onclick="if(event.target===this)closeDetailM()"><div class="box" id="detail"></div></div>
 <div class="float" onclick="rentMine()">عندي شي نأجرو<small>سيارة • دار • أي حاجة</small></div>
 <nav>
 <button onclick="show('home')">🏠<span>الرئيسية</span></button>
 <button onclick="show('home');$('q').focus()">🔍<span>تصفح</span></button>
 <button onclick="rentMine()">➕<span>أضف</span></button>
 <button onclick="showFav()">🔖<span>المحفوظات</span></button>
-<button onclick="openReport()">⚑<span>بلاغ</span></button>
+<button onclick="openTerms()">📄<span>شروط</span></button>
 </nav>
 
 <script type="module">
@@ -175,7 +184,7 @@ const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منا�
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 const CAPS=[40,55,75,100,130,180,260,380,500];
 
-let ads=[],cat="الكل",favOnly=false,editId=null,editImgs=[];
+let ads=[],cat="الكل",favOnly=false,editId=null,editImgs=[],currentAdId=null;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -191,6 +200,27 @@ function renderPromoBanner(){
   $("bannerSub").textContent=s.sub;
 }
 renderPromoBanner();
+
+function saveReturnState(adId=null){
+  const state={tab:favOnly?"saved":"home",cat,district:$("district").value,q:$("q").value,adId:adId||null,scrollY:Math.round(window.scrollY||0)};
+  localStorage.setItem("istajir_return",JSON.stringify(state));
+  if(adId)history.replaceState(null,"","#ad="+encodeURIComponent(adId));
+}
+function restoreReturnState(){
+  const hashMatch=location.hash.match(/^#ad=(.+)$/);
+  let state=null;
+  try{state=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{}
+  const targetAdId=hashMatch?decodeURIComponent(hashMatch[1]):state?.adId;
+  if(state){
+    cat=state.cat||"الكل";favOnly=state.tab==="saved";
+    if(state.district)$("district").value=state.district;
+    if(typeof state.q==="string")$("q").value=state.q;
+    drawCats();render();
+    if(state.scrollY)requestAnimationFrame(()=>window.scrollTo(0,state.scrollY));
+  }
+  if(targetAdId&&ads.some(a=>a.id===targetAdId)&&currentAdId!==targetAdId){openAd(targetAdId)}
+}
+window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none";history.replaceState(null,"",location.pathname+location.search)};
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%100000;return h}
 function getViewCap(a){return Number(a.viewCap)>0?Number(a.viewCap):CAPS[hashStr(String(a.id||a.title||"istajir"))%CAPS.length]}
@@ -218,7 +248,7 @@ function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat
 drawCats();$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
 window.setCat=x=>{cat=x;favOnly=false;drawCats();render()};
 
-onSnapshot(query(col,orderBy("createdAt","desc")),s=>{ads=s.docs.map(d=>({id:d.id,...d.data()}));render();renderAdmin()},err=>{console.error(err);$("grid").innerHTML="<p class='meta'>تعذر تحميل الإعلانات</p>"});
+onSnapshot(query(col,orderBy("createdAt","desc")),s=>{ads=s.docs.map(d=>({id:d.id,...d.data()}));render();renderAdmin();restoreReturnState()},err=>{console.error(err);$("grid").innerHTML="<p class='meta'>تعذر تحميل الإعلانات</p>"});
 
 window.render=()=>{
   let t=$("q").value.trim();for(let k in SYN)if(t.includes(k))t=SYN[k];
@@ -233,12 +263,14 @@ window.render=()=>{
 
 window.toggleFav=id=>{favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem("favs",JSON.stringify(favs));render()};
 window.showFav=()=>{favOnly=true;show("home");render()};
-window.show=v=>{["home","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));scrollTo(0,0)};
+window.show=v=>{["home","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));scrollTo(0,0)};
+window.openTerms=()=>show("terms");
 window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin()}else{show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   if(isBlocked(a))return alert("هذا الغرض "+STATUS_LABELS[getStatus(a)]+" حالياً");
+  saveReturnState(id);
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{waClicks:increment(1)}).catch(()=>{});
   let phone=(a.phone||ADMIN_WHATSAPP).replace(/\D/g,"").replace(/^(00222|222)/,"");
   phone=phone?"222"+phone:ADMIN_WHATSAPP;
@@ -246,9 +278,11 @@ window.waAd=id=>{
 
 window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
+  currentAdId=id;
+  history.replaceState(null,"","#ad="+encodeURIComponent(id));
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{views:increment(1)}).catch(()=>{});
   const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a);
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><p class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</p><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="$('detailM').style.display='none'">إغلاق</button>`;
+  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><p class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</p><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
   $("detailM").style.display="block";
 };
 
@@ -296,6 +330,10 @@ window.saveAd=async()=>{
 
 window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=a.unit||"يوم";$("fPhone").value=a.phone||"";$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
 window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان جديد"};
+
+window.addEventListener("pageshow",restoreReturnState);
+window.addEventListener("hashchange",restoreReturnState);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")restoreReturnState()});
 
 setInterval(()=>{
   renderPromoBanner();
