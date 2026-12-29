@@ -77,7 +77,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .row img{width:100%;height:150px;object-fit:cover;border-radius:12px}
 
 #demoImgsPanel{padding:12px}
-#demoImgsList{max-height:260px;overflow:auto}
+#demoImgsList{max-height:280px;overflow:auto}
 .demoRow{display:flex;align-items:center;gap:10px;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:7px 9px;margin:6px 0}
 .demoRow img{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:0 0 48px;background:#e8f2ec}
 .demoRowInfo{flex:1;min-width:0}
@@ -107,7 +107,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .waNote{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;margin:8px 0}
 .copyBtn{width:100%;padding:11px;border:1px solid #0b5d3b;border-radius:13px;background:#fff;color:#0b5d3b;font-weight:900;cursor:pointer;margin-top:6px}
 
-/* شاشة التعريف العامة لكل الموريتانيين */
 .splash{position:fixed;inset:0;z-index:20;overflow-y:auto;background:#141716;color:#fff;transition:opacity .35s ease}
 .splash.hide{opacity:0;pointer-events:none}
 .splashHero{position:relative;min-height:78vh;display:flex;align-items:center;justify-content:center;padding:28px 20px;text-align:center;background:linear-gradient(to bottom,rgba(14,17,16,.78),rgba(14,17,16,.68) 52%,rgba(20,23,22,.98)),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1100&auto=format&fit=crop") center/cover no-repeat}
@@ -306,8 +305,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 
 <div class="panel" id="demoImgsPanel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <h3 style="margin:0">صور المعروضات (30)</h3>
-    <span class="meta" id="demoRemainingBadge">30 متبقٍ</span>
+    <h3 style="margin:0">صور المعروضات (48)</h3>
+    <span class="meta" id="demoRemainingBadge">48 متبقٍ</span>
   </div>
   <p class="meta">اختر صورة واحدة لكل معروض واضغط «حفظ»؛ سيُحفظ مباشرة ويظهر في السوق.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -378,7 +377,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserSessionPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp,Timestamp}
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -387,11 +386,12 @@ const DAY=86400000,MINUTE=60000,STEP_MS=15000,ROTATE_MS=30000;
 const PEAK_KEY="istajir_peak_views";
 const DEMO_IMGS_CACHE_KEY="istajir_demo_imgs_cache";
 const DRAFT_KEY="istajir_submit_draft_v1";
+const ADMIN_SESSION_KEY="istajir_admin_active_v1";
 const FALLBACK_IMG="IMG_2487.png";
 
 const WA_ICON_SVG=`<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.91c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.86 11.86 0 0 0 5.77 1.47h.01c6.57 0 11.91-5.34 11.91-11.91 0-3.18-1.24-6.17-3.49-8.43zm-8.45 18.33h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.29c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 7c0 5.45-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>`;
 
-const DEMO_ADS=[
+const BASE_DEMO_ADS=[
   {id:"d1",title:"قلادة ذهبية فاخرة",category:"ملابس",district:"تفرغ زينة",price:1000,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"قلادة ذهبية أنيقة للمناسبات",defaultImg:"https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=700&auto=format&fit=crop"},
   {id:"d2",title:"ملحفة عصرية للإيجار",category:"ملابس",district:"لكصر",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"ملحفة راقية بحالة ممتازة",defaultImg:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=700&auto=format&fit=crop"},
   {id:"d3",title:"سيارة كورولا هايبرد",category:"سيارات",district:"تفرغ زينة",price:1800,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"اقتصادية ومريحة للتنقل اليومي",defaultImg:"https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=700&auto=format&fit=crop"},
@@ -422,11 +422,21 @@ const DEMO_ADS=[
   {id:"d28",title:"حقيبة سفر متينة",category:"أخرى",district:"الميناء",price:250,unit:"إيجار أسبوعي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"سعة كبيرة للرحلات",defaultImg:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=700&auto=format&fit=crop"},
   {id:"d29",title:"دراجة هوائية رياضية",category:"دراجات",district:"تفرغ زينة",price:300,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مناسبة للتمارين",defaultImg:"https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=700&auto=format&fit=crop"},
   {id:"d30",title:"خدمة تنظيف منزلية",category:"خدمات",district:"عرفات",price:850,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"فريق منظم وسريع",defaultImg:"https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=700&auto=format&fit=crop"}
-].map((x,i)=>({...x,views:25+i*12,createdAt:Date.now()-i*3600000}));
+];
+
+const EXTRA_DEMO_ADS=[
+  ...Array.from({length:10},(_,i)=>({id:`d_bazin_${i+1}`,title:`دراعة بازين #${i+1}`,category:"ملابس",district:"الكل",price:400,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"دراعة بازين جاهزة للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=700&auto=format&fit=crop"})),
+  {id:"d_pants_1",title:"سروال دراعة",category:"ملابس",district:"الكل",price:300,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"سروال دراعة مريح للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=700&auto=format&fit=crop"},
+  ...Array.from({length:3},(_,i)=>({id:`d_melhfa_5_${i+1}`,title:`5 ملاحف للإيجار #${i+1}`,category:"ملابس",district:"الكل",price:400,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"عرض 5 ملاحف — سعر الإيجار اليومي 400 أوقية",defaultImg:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=700&auto=format&fit=crop"})),
+  {id:"d_gold_1",title:"عقد ذهب للإيجار",category:"ملابس",district:"الكل",price:700,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"عقد ذهبي للمناسبات — إيجار يومي 700 أوقية",defaultImg:"https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=700&auto=format&fit=crop"},
+  ...Array.from({length:3},(_,i)=>({id:`d_bazin_new_${i+1}`,title:`دراعة بازين جديدة #${i+1}`,category:"ملابس",district:"الكل",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"دراعة بازين جديدة للإيجار اليومي",defaultImg:"https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=700&auto=format&fit=crop"}))
+];
+
+const DEMO_ADS=[...BASE_DEMO_ADS,...EXTRA_DEMO_ADS].map((x,i)=>({...x,views:25+i*12,createdAt:Date.now()-i*3600000}));
 
 const slides=[
   {tag:"سيارات وديار",t:"ابدأ بالتأجير وحقق دخلاً",s:"سيارتك أو دارك تشتغل عنك",i:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop"},
-  {tag:"ملابس ومناسبات",t:"أجّر أزياءك بكل سهولة",s:"ملاحف وفساتين وبدلات جاهزة",i:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=900&auto=format&fit=crop"},
+  {tag:"ملابس ومناسبات",t:"أجّر أزياءك بكل سهولة",s:"ملاحف ودرّاعات وبدلات جاهزة",i:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=900&auto=format&fit=crop"},
   {tag:"عقارات",t:"منازل وشقق للتأجير",s:"إيجار يومي أو شهري موثوق",i:"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=900&auto=format&fit=crop"}
 ];
 
@@ -438,11 +448,13 @@ const TERMS_TEXT=[
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
 const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs"),subCol=collection(db,"submissions"),demoDoc=doc(db,"settings","demoAds");
+setPersistence(auth,browserSessionPersistence).catch(()=>{});
+
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],dbJobs=[],submissions=[],cat="الكل",editId=null,editJobId=null,editImgs=[],demoImgsMap={},draftDemoImgs={},demoFilter="pending",demoRotateOffset=0,liveAdsOpen=false,subPlanDays=7,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
+let ads=[],dbJobs=[],submissions=[],cat="الكل",editId=null,editJobId=null,editImgs=[],demoImgsMap={},draftDemoImgs={},demoFilter="pending",demoRotateOffset=0,liveAdsOpen=false,subPlanDays=7,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
 try{demoImgsMap=JSON.parse(localStorage.getItem(DEMO_IMGS_CACHE_KEY)||"{}")}catch{}
@@ -462,6 +474,7 @@ window.closeSplash=()=>{
   if(!splashEl)return;
   splashEl.classList.add("hide");
   setTimeout(()=>{splashEl.style.display="none";splashEl.classList.remove("hide")},350);
+  show("home");
 };
 window.contactSplashWhatsapp=()=>{
   openWhatsappDirect("السلام عليكم إدارة ISTAJIR، أرغب في التواصل معكم.");
@@ -576,10 +589,12 @@ window.submitAdRequest=()=>{
 };
 
 onSnapshot(query(subCol,orderBy("createdAt","desc")),s=>{
+  if(!isAdminAuthed){submissions=[];return}
   submissions=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="approved");
   renderSubmissions();
 },()=>{});
 function renderSubmissions(){
+  if(!isAdminAuthed)return;
   if($("subCount"))$("subCount").textContent=submissions.length;
   const el=$("submissionsList");if(!el)return;
   if(!submissions.length){el.innerHTML="<p class='meta'>لا توجد طلبات معلقة حالياً.</p>";return}
@@ -589,7 +604,7 @@ function renderSubmissions(){
   }).join("");
 }
 window.approveSubmission=async id=>{
-  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  if(!isAdminAuthed||!auth.currentUser)return alert("متاح للإدارة فقط");
   const r=submissions.find(x=>x.id===id);if(!r)return;
   const days=Number(r.durationDays)||7;
   try{
@@ -599,12 +614,12 @@ window.approveSubmission=async id=>{
     alert("تم اعتماد ونشر الإعلان");
   }catch{alert("تعذر الاعتماد")}
 };
-window.rejectSubmission=async id=>{if(!auth.currentUser||!confirm("رفض وحذف الطلب؟"))return;try{await deleteDoc(doc(db,"submissions",id))}catch{}};
+window.rejectSubmission=async id=>{if(!isAdminAuthed||!auth.currentUser||!confirm("رفض وحذف الطلب؟"))return;try{await deleteDoc(doc(db,"submissions",id))}catch{}};
 
 window.setDemoFilter=f=>{demoFilter=f;renderDemoImgsAdmin()};
-window.onDemoPickFile=async(id,input)=>{const f=input.files&&input.files[0];if(!f)return;draftDemoImgs[id]=await shrink(f);input.value="";renderDemoImgsAdmin()};
+window.onDemoPickFile=async(id,input)=>{if(!isAdminAuthed)return;const f=input.files&&input.files[0];if(!f)return;draftDemoImgs[id]=await shrink(f);input.value="";renderDemoImgsAdmin()};
 window.saveDemoImg=async id=>{
-  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  if(!isAdminAuthed||!auth.currentUser)return alert("متاح للإدارة فقط");
   const img=draftDemoImgs[id]||demoImgsMap[id];if(!img)return alert("اختر صورة واحدة أولاً");
   demoImgsMap[id]=img;delete draftDemoImgs[id];
   try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
@@ -612,17 +627,18 @@ window.saveDemoImg=async id=>{
   catch{alert("تعذر حفظ الصورة")}
 };
 window.clearDemoImg=async id=>{
-  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  if(!isAdminAuthed||!auth.currentUser)return alert("متاح للإدارة فقط");
   delete demoImgsMap[id];delete draftDemoImgs[id];
   try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
   try{await setDoc(demoDoc,{imgs:{[id]:""},updatedAt:serverTimestamp()},{merge:true});buildAdsList(ads.filter(a=>!a.isDemo));render();renderDemoImgsAdmin()}catch{}
 };
 function renderDemoImgsAdmin(){
+  if(!isAdminAuthed)return;
   const el=$("demoImgsList");if(!el)return;
   const total=DEMO_ADS.length,doneCount=DEMO_ADS.filter(d=>Boolean(demoImgsMap[d.id])).length,remCount=total-doneCount;
   $("demoRemainingBadge").textContent=`${total} / ${remCount} متبقٍ`;
   const list=DEMO_ADS.filter(d=>demoFilter==="done"?Boolean(demoImgsMap[d.id]):!Boolean(demoImgsMap[d.id]));
-  if(!list.length){el.innerHTML=`<p class='meta'>${demoFilter==="done"?"لا توجد معروضات مكتملة بعد.":"تم إرفاق صورة لجميع الـ 30 معروضاً."}</p>`;return}
+  if(!list.length){el.innerHTML=`<p class='meta'>${demoFilter==="done"?"لا توجد معروضات مكتملة بعد.":"تم إرفاق صورة لجميع المعروضات."}</p>`;return}
   el.innerHTML=list.map(d=>{
     const preview=draftDemoImgs[d.id]||demoImgsMap[d.id]||d.defaultImg;
     return `<div class="demoRow"><img src="${esc(preview)}" onerror="this.src='${FALLBACK_IMG}'"><div class="demoRowInfo"><b>${esc(d.title)}</b><div class="meta">${esc(d.price)} أوقية • ${esc(d.unit)}</div></div><div class="demoRowActions"><label style="border:1px solid #d5dfd9;background:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">صورة واحدة<input type="file" accept="image/*" style="display:none" onchange="onDemoPickFile('${esc(d.id)}',this)"></label><button type="button" style="border:0;background:#128053;color:#fff;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer" onclick="saveDemoImg('${esc(d.id)}')">حفظ</button>${demoImgsMap[d.id]?`<button type="button" class="danger" onclick="clearDemoImg('${esc(d.id)}')">إزالة</button>`:""}</div></div>`;
@@ -633,7 +649,7 @@ onSnapshot(demoDoc,snap=>{
   const remote=(snap.data()||{}).imgs||{},merged={...demoImgsMap};
   Object.keys(remote).forEach(k=>{if(remote[k])merged[k]=remote[k];else delete merged[k]});
   demoImgsMap=merged;try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
-  buildAdsList(ads.filter(a=>!a.isDemo));render();if(auth.currentUser)renderDemoImgsAdmin();
+  buildAdsList(ads.filter(a=>!a.isDemo));render();if(isAdminAuthed)renderDemoImgsAdmin();
 },()=>{});
 
 $("bannerImg").onerror=()=>{const next=slides[(si)%slides.length];if(next&&$("bannerImg").src!==next.i)$("bannerImg").src=next.i};
@@ -735,9 +751,16 @@ window.waJob=id=>{
   ].join("\n"));
 };
 window.toggleFav=id=>{favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem("favs",JSON.stringify(favs));render()};
-window.show=v=>{["home","jobs","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));$("navHome").classList.toggle("on",v==="home");$("navJobs").classList.toggle("on",v==="jobs");if(v==="jobs")renderJobs();if(v==="admin"){renderDemoImgsAdmin();renderSubmissions()}scrollTo(0,0)};
+window.show=v=>{
+  if(v==="admin"&&!isAdminAuthed)v="home";
+  ["home","jobs","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));
+  $("navHome").classList.toggle("on",v==="home");$("navJobs").classList.toggle("on",v==="jobs");
+  if(v==="jobs")renderJobs();
+  if(v==="admin"&&isAdminAuthed){renderDemoImgsAdmin();renderSubmissions()}
+  scrollTo(0,0);
+};
 window.openTerms=()=>show("terms");
-window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions()}else{show("report")}};
+window.openReport=()=>{if(isAdminAuthed&&auth.currentUser){show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions()}else{show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
@@ -763,39 +786,65 @@ window.openAd=id=>{
 window.sendReport=async()=>{
   $("rMsg").textContent="";
   const e=$("r1").value.trim(),p=$("r2").value;
-  if(e.includes("@")&&p.length>=6){try{await signInWithEmailAndPassword(auth,e,p);$("r1").value=$("r2").value=$("r3").value="";return}catch{}}
+  if(e.includes("@")&&p.length>=6){
+    try{
+      await setPersistence(auth,browserSessionPersistence);
+      await signInWithEmailAndPassword(auth,e,p);
+      sessionStorage.setItem(ADMIN_SESSION_KEY,"1");
+      $("r1").value=$("r2").value=$("r3").value="";
+      return;
+    }catch{}
+  }
   $("rMsg").textContent="تم استلام بلاغك، شكراً لك.";$("r1").value=$("r2").value=$("r3").value="";
 };
 
-onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions()}});
-window.logout=async()=>{await signOut(auth);show("home")};
+onAuthStateChanged(auth,u=>{
+  const active=Boolean(u)&&sessionStorage.getItem(ADMIN_SESSION_KEY)==="1";
+  isAdminAuthed=active;
+  if(active){
+    show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions();
+  }else{
+    submissions=[];draftDemoImgs={};editId=null;editJobId=null;editImgs=[];
+    if(!$("adminView").classList.contains("hidden"))show("home");
+  }
+});
+
+window.logout=async()=>{
+  isAdminAuthed=false;
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  submissions=[];draftDemoImgs={};editId=null;editJobId=null;editImgs=[];
+  $("r1").value="";$("r2").value="";$("r3").value="";
+  try{await signOut(auth)}catch{}
+  show("home");
+};
 
 window.toggleLiveAdsPanel=()=>{
+  if(!isAdminAuthed)return;
   liveAdsOpen=!liveAdsOpen;$("liveAdsBox").classList.toggle("hidden",!liveAdsOpen);
   $("toggleLiveAdsBtn").textContent=liveAdsOpen?"إخفاء الإعلانات الحقيقية":"إظهار الإعلانات الحقيقية";
   if(liveAdsOpen)renderAdmin();
 };
 
 window.saveJob=async()=>{
-  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  if(!isAdminAuthed||!auth.currentUser)return alert("متاح للإدارة فقط");
   const title=$("jTitle").value.trim();if(!title)return alert("أدخل عنوان الوظيفة");
   const capVal=Number($("jViewCap").value);
   const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value,viewStart:Math.max(1,Number($("jViewStart").value)||1),viewCap:capVal>0?Math.min(50000,Math.max(1,capVal)):null};
   const btn=$("saveJobBtn");btn.disabled=true;
   try{if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetJobForm()}catch{alert("تعذر الحفظ")}finally{btn.disabled=false}
 };
-window.editJob=id=>{const j=dbJobs.find(x=>x.id===id);if(!j)return;editJobId=id;$("jTitle").value=j.title||"";$("jDistrict").value=j.district||"";$("jSalary").value=j.salary||"";$("jHours").value=j.hours||"";$("jPhone").value=j.phone||"";$("jDesc").value=j.desc||"";$("jStatus").value=j.status||"reserved";$("jViewStart").value=j.viewStart||"";$("jViewCap").value=j.viewCap||"";$("jobFormTitle").textContent="تعديل وظيفة: "+(j.title||"");scrollTo(0,document.body.scrollHeight)};
+window.editJob=id=>{if(!isAdminAuthed)return;const j=dbJobs.find(x=>x.id===id);if(!j)return;editJobId=id;$("jTitle").value=j.title||"";$("jDistrict").value=j.district||"";$("jSalary").value=j.salary||"";$("jHours").value=j.hours||"";$("jPhone").value=j.phone||"";$("jDesc").value=j.desc||"";$("jStatus").value=j.status||"reserved";$("jViewStart").value=j.viewStart||"";$("jViewCap").value=j.viewCap||"";$("jobFormTitle").textContent="تعديل وظيفة: "+(j.title||"");scrollTo(0,document.body.scrollHeight)};
 window.resetJobForm=()=>{editJobId=null;["jTitle","jDistrict","jSalary","jHours","jPhone","jDesc","jViewStart","jViewCap"].forEach(i=>$(i).value="");$("jStatus").value="reserved";$("jobFormTitle").textContent="نشر إعلان وظيفة (قسم مستقل)"};
-window.toggleJobStatus=async(id,st)=>{try{await updateDoc(doc(db,"jobs",id),{status:st})}catch{}};
-window.toggleJobSim=async id=>{const j=dbJobs.find(x=>x.id===id);if(!j)return;try{await updateDoc(doc(db,"jobs",id),{simViewsEnabled:j.simViewsEnabled===false?true:false})}catch{}};
-window.delJob=async id=>{if(!confirm("حذف الوظيفة؟"))return;try{await deleteDoc(doc(db,"jobs",id))}catch{}};
+window.toggleJobStatus=async(id,st)=>{if(!isAdminAuthed)return;try{await updateDoc(doc(db,"jobs",id),{status:st})}catch{}};
+window.toggleJobSim=async id=>{if(!isAdminAuthed)return;const j=dbJobs.find(x=>x.id===id);if(!j)return;try{await updateDoc(doc(db,"jobs",id),{simViewsEnabled:j.simViewsEnabled===false?true:false})}catch{}};
+window.delJob=async id=>{if(!isAdminAuthed||!confirm("حذف الوظيفة؟"))return;try{await deleteDoc(doc(db,"jobs",id))}catch{}};
 function renderAdminJobs(){
-  if(!auth.currentUser){$("adminJobsList").innerHTML="";return}
+  if(!isAdminAuthed){$("adminJobsList").innerHTML="";return}
   $("adminJobsList").innerHTML=[...dbJobs].sort(byNewest).map(j=>`<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"} • سقف: ${esc(j.viewCap||"تلقائي")}</span><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button onclick="toggleJobSim('${esc(j.id)}')">${j.simViewsEnabled===false?"▶ تشغيل":"⏸ إيقاف"}</button><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`).join("");
 }
 
 window.renderAdmin=()=>{
-  if(!auth.currentUser)return;
+  if(!isAdminAuthed)return;
   renderDemoImgsAdmin();renderSubmissions();
   const liveAds=ads.filter(a=>!a.isDemo);
   $("stAll").textContent=liveAds.length;$("stActive").textContent=liveAds.filter(a=>!expired(a)&&!isBlocked(a)).length;
@@ -807,24 +856,24 @@ window.renderAdmin=()=>{
     return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} • ${STATUS_LABELS[st]} • سقف المشاهدات: ${esc(a.viewCap||"تلقائي")}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
   }).join("");
 };
-window.setAdStatus=async(id,status)=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}catch{}};
-window.delAd=async id=>{if(!confirm("حذف الإعلان؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch{}};
+window.setAdStatus=async(id,status)=>{if(!isAdminAuthed)return;const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}catch{}};
+window.delAd=async id=>{if(!isAdminAuthed||!confirm("حذف الإعلان؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch{}};
 
 function shrink(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),s=Math.min(1,720/(i.width||720));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.62))};i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};i.src=url})}
-$("fImgs").onchange=async e=>{for(const f of e.target.files){if(editImgs.length>=3)break;editImgs.push(await shrink(f))}e.target.value="";showThumbs()};
+$("fImgs").onchange=async e=>{if(!isAdminAuthed)return;for(const f of e.target.files){if(editImgs.length>=3)break;editImgs.push(await shrink(f))}e.target.value="";showThumbs()};
 function showThumbs(){$("fThumbs").innerHTML=editImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"><button type="button" class="thumbDel" onclick="delThumb(${i})">×</button></div>`).join("")}
 window.delThumb=i=>{editImgs.splice(i,1);showThumbs()};
 window.saveAd=async()=>{
-  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  if(!isAdminAuthed||!auth.currentUser)return alert("متاح للإدارة فقط");
   const title=$("fTitle").value.trim();if(!title)return alert("أدخل عنوان الإعلان");
   const status=$("fStatus").value,days=+$("fDays").value,perm=days===0,capVal=Number($("fViewCap").value);
   const d={title,category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,unit:$("fUnit").value,phone:ADMIN_WHATSAPP,desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",viewStart:Math.max(1,Number($("fViewStart").value)||1),viewCap:capVal>0?Math.min(50000,Math.max(1,capVal)):null,permanent:perm,durationDays:perm?0:days};
   const btn=$("saveAdBtn");btn.disabled=true;
   try{if(editId)await updateDoc(doc(db,"ads",editId),perm?{...d,expiresAt:null}:{...d,expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});else await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:perm?null:Timestamp.fromMillis(Date.now()+days*DAY)});alert("تم الحفظ");resetForm()}catch{alert("تعذر الحفظ")}finally{btn.disabled=false}
 };
-window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=normalizeTerm(a.unit);$("fPhone").value=ADMIN_WHATSAPP;$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||7);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
+window.editAd=id=>{if(!isAdminAuthed)return;const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=normalizeTerm(a.unit);$("fPhone").value=ADMIN_WHATSAPP;$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||7);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
 window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fDays").value="7";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان تأجير جديد"};
 
-setInterval(()=>{if(!$("homeView").classList.contains("hidden"))render();if(!$("jobsView").classList.contains("hidden"))renderJobs();if(auth.currentUser&&!$("adminView").classList.contains("hidden")){renderAdmin();renderAdminJobs()}},STEP_MS);
+setInterval(()=>{if(!$("homeView").classList.contains("hidden"))render();if(!$("jobsView").classList.contains("hidden"))renderJobs();if(isAdminAuthed&&!$("adminView").classList.contains("hidden")){renderAdmin();renderAdminJobs()}},STEP_MS);
 setInterval(()=>{demoRotateOffset=(demoRotateOffset+1)%Math.max(1,DEMO_ADS.length);if(!$("homeView").classList.contains("hidden"))render()},ROTATE_MS);
 </script></body></html>
