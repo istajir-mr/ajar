@@ -46,12 +46,20 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .wa{float:left;background:#22c55e;color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
 .wa.off{background:#cbd5e1;color:#475569;cursor:not-allowed}
 
-/* خانة مصغرة وأنيقة لا تفتح واتساب مباشرة */
+.jobBanner{background:linear-gradient(135deg,#0b5d3b,#128053);color:#fff;border-radius:18px;padding:15px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.jobBanner b{display:block;font-size:16px}.jobBanner small{opacity:.92;font-size:12.5px}
+.jobWaBtn{background:#22c55e;color:#fff;border:0;border-radius:12px;padding:9px 14px;font-weight:900;cursor:pointer}
+.jobCard{background:#fff;border:1px solid #e2ebe6;border-radius:18px;padding:14px;margin:10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.jobCard h4{margin:0 0 4px;font-size:16px}.jobSalary{color:#0b5d3b;font-weight:900;font-size:14px}
+.jobTag{display:inline-block;background:#fef3c7;color:#b45309;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-inline-start:6px}
+.jobMeta{color:#60736b;font-size:12.5px;margin-top:4px}
+
 .float{position:fixed;left:18px;right:18px;bottom:74px;max-width:440px;margin:auto;background:linear-gradient(135deg,#0b5d3b,#1ea866);color:#fff;border-radius:14px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;z-index:6;box-shadow:0 6px 18px rgba(11,93,59,.22);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .float small{font-weight:600;font-size:11px;opacity:.92}
 
 nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #e2ebe6;display:flex;justify-content:space-around;padding:8px;z-index:6}
 nav button{border:0;background:none;color:#60736b;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+nav button.on{color:#0b5d3b}
 .panel{background:#fff;border:1px solid #e2ebe6;border-radius:18px;padding:16px;margin:12px 0}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5dfd9;border-radius:12px;font-size:15px}
 .btn{width:100%;padding:13px;border:0;border-radius:13px;background:#128053;color:#fff;font-weight:900;cursor:pointer;margin-top:6px}
@@ -89,7 +97,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <input class="search" id="q" placeholder="ابحث عن غايتك... سيارة، دار، ملحفة" oninput="render()">
 <div class="cats" id="cats"></div>
 
-<div class="banner" id="promoBanner" onclick="openRentBox()">
+<div class="banner" id="promoBanner" onclick="rentMine()">
   <img id="bannerImg" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop" alt="">
   <div class="bannerContent">
     <div class="bannerTop">
@@ -107,6 +115,18 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <h3 id="listTitle">الأكثر طلبا 🔥</h3>
 <div class="grid" id="grid"><p class="meta">جاري تحميل الإعلانات...</p></div>
 </main>
+
+<section class="wrap hidden" id="jobsView">
+  <div class="jobBanner">
+    <div>
+      <b>هل تبحث عن عمل أم تريد العمل؟</b>
+      <small>قسم توظيف مستقل بإدارة ISTAJIR — تواصل مباشر مع أصحاب الطلبات</small>
+    </div>
+    <button class="jobWaBtn" onclick="openJobsWhatsapp()">✆ واتساب التوظيف</button>
+  </div>
+  <input class="search" id="jobQ" placeholder="ابحث في الوظائف... معلم ساعات، شوفير، بقالة" oninput="renderJobs()">
+  <div id="jobsList"></div>
+</section>
 
 <section class="wrap hidden" id="termsView"><div class="panel">
 <h2>شروط وأحكام منصة ISTAJIR</h2>
@@ -134,7 +154,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div class="stats">
 <div>نشط<b id="stActive">0</b></div><div>محجوز/مستأجر<b id="stRented">0</b></div>
 <div>منتهي<b id="stExpired">0</b></div><div>الكل<b id="stAll">0</b></div></div>
-<div class="panel"><h3 id="formTitle">نشر إعلان جديد</h3>
+
+<div class="panel"><h3 id="formTitle">نشر إعلان تأجير جديد</h3>
 <input id="fTitle" placeholder="عنوان الإعلان">
 <select id="fCat"></select><input id="fDistrict" placeholder="المقاطعة / الحي">
 <input id="fPrice" type="number" min="0" placeholder="السعر بالأوقية">
@@ -159,26 +180,26 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </div>
 <input id="fImgs" type="file" accept="image/*" multiple>
 <div class="thumbs" id="fThumbs"></div>
-<button class="btn" onclick="saveAd()">حفظ الإعلان</button>
+<button class="btn" onclick="saveAd()">حفظ إعلان التأجير</button>
 <button class="btn btn2" onclick="resetForm()">إعلان جديد</button></div>
-<input id="aSearch" placeholder="ابحث في الإعلانات" oninput="renderAdmin()">
+
+<div class="panel"><h3>نشر إعلان وظيفة (قسم مستقل)</h3>
+<input id="jTitle" placeholder="مثال: معلم ساعات / شوفير سيارة / عامل بقالة">
+<input id="jDistrict" placeholder="المقاطعة / الحي">
+<input id="jSalary" placeholder="الراتب أو المطلوب (مثال: 10000 أوقية)">
+<input id="jHours" placeholder="أوقات العمل (مثال: من 7 إلى 7)">
+<input id="jPhone" placeholder="رقم واتساب صاحب الوظيفة">
+<textarea id="jDesc" placeholder="تفاصيل إضافية"></textarea>
+<select id="jStatus"><option value="reserved">محجوز</option><option value="active">متاح</option></select>
+<button class="btn" onclick="saveJob()">نشر الوظيفة</button>
+<div id="adminJobsList"></div>
+</div>
+
+<input id="aSearch" placeholder="ابحث في إعلانات التأجير" oninput="renderAdmin()">
 <div id="adminList"></div>
 </section>
 
 <div class="modal" id="detailM" onclick="if(event.target===this)closeDetailM()"><div class="box" id="detail"></div></div>
-
-<!-- نافذة الخانة الخضراء (لا تفتح واتساب مباشرة) -->
-<div class="modal" id="rentM" onclick="if(event.target===this)this.style.display='none'">
-  <div class="box" style="text-align:center">
-    <img src="IMG_2487.png" alt="ISTAJIR" style="width:60px;height:60px;border-radius:15px;margin:auto;display:block">
-    <h3 style="margin:10px 0 6px">عندي شي نأجرو</h3>
-    <p class="meta">سيارة، دار، ملابس، أو معدات — يمكنك مراجعة الشروط أو طلب النشر عبر واتساب الإدارة.</p>
-    <button class="btn" onclick="rentMine()">تواصل مع الإدارة عبر واتساب</button>
-    <button class="btn btn2" onclick="openTerms();$('rentM').style.display='none'">عرض الشروط والأحكام</button>
-    <button class="btn btn2" onclick="$('rentM').style.display='none'">إغلاق</button>
-  </div>
-</div>
-
 <div class="modal" id="installM" onclick="if(event.target===this)this.style.display='none'">
   <div class="box" style="text-align:center">
     <img src="IMG_2487.png" alt="ISTAJIR" style="width:72px;height:72px;border-radius:18px;margin:auto;display:block">
@@ -188,16 +209,16 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<div class="float" onclick="openRentBox()">
+<div class="float" onclick="rentMine()">
   <span>عندي شي نأجرو</span>
   <small>سيارة • دار • أي حاجة</small>
 </div>
 
 <nav>
-<button onclick="show('home')">🏠<span>الرئيسية</span></button>
+<button id="navHome" class="on" onclick="show('home')">🛍️<span>تسوق</span></button>
 <button onclick="show('home');$('q').focus()">🔍<span>تصفح</span></button>
 <button id="installBtn" onclick="installApp()">📲<span>تثبيت</span></button>
-<button onclick="showFav()">🔖<span>المحفوظات</span></button>
+<button id="navJobs" onclick="show('jobs')">💼<span>وظائف</span></button>
 <button onclick="openTerms()">📄<span>شروط</span></button>
 </nav>
 
@@ -208,9 +229,16 @@ import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,query,o
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
-const DAY=86400000;
-const HOUR=3600000;
+const DAY=86400000,HOUR=3600000;
 const FALLBACK_IMG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e6f0ea"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="24" font-weight="bold">ISTAJIR • صورة غير مرفقة</text></svg>`);
+
+const DEFAULT_JOBS=[
+  {id:"job-1",title:"معلم ساعات",district:"تفرغ زينة",salary:"5000 أوقية",hours:"دوام مرن",phone:ADMIN_WHATSAPP,desc:"صيانة وضبط الساعات اليدوية والمنزلية",status:"reserved",views:410},
+  {id:"job-2",title:"يبحث عن أي نوع من الأعمال",district:"عرفات",salary:"5000 أوقية",hours:"متفرغ",phone:ADMIN_WHATSAPP,desc:"جاهز للعمل اليومي أو المؤقت في مختلف المجالات",status:"reserved",views:690},
+  {id:"job-3",title:"شوفير سيارة",district:"لكصر",salary:"10000 أوقية",hours:"من 8 إلى 6",phone:ADMIN_WHATSAPP,desc:"سائق ذو خبرة داخل نواكشوط وخارجها",status:"reserved",views:820},
+  {id:"job-4",title:"أبحث عن عمل في بقالة",district:"السبخة",salary:"10000 أوقية",hours:"من 7 إلى 7",phone:ADMIN_WHATSAPP,desc:"تنظيم البضاعة وخدمة الزبائن والمحاسبة البسيطة",status:"active",views:530},
+  {id:"job-5",title:"عامل خدمات عامة",district:"الميناء",salary:"5000 أوقية",hours:"دوام جزئي",phone:ADMIN_WHATSAPP,desc:"مساعدة في النقل والترتيب والتسليم",status:"reserved",views:295}
+];
 
 const slides=[
   {tag:"سيارات وديار",t:"عندك سيارة ولا دار؟",s:"أجرها وخليها تخلص عليك",i:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop"},
@@ -220,16 +248,16 @@ const slides=[
 ];
 
 const TERMS_TEXT=[
-"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا.","الهدف من المنصة تسهيل وصول المستأجرين إلى السيارات والمنازل والمعدات والملابس والأغراض الأخرى.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تملك بالضرورة كل ما يُعرض فيها.","دخولك أو تصفحك للمنصة يعني موافقتك الكاملة على هذه الشروط والأحكام.","تحتفظ الإدارة بحق تحديث هذه البنود في أي وقت دون إشعار مسبق.","2. طبيعة العلاقة التعاقدية","لا تُعد المنصة طرفاً في عقد الإيجار المبرم بين المؤجر والمستأجر.","الاتفاق على السعر، الضمانات، مدة التسليم، وحالة الغرض يتم مباشرة بين الطرفين.","تتحمل الأطراف وحدها مسؤولية التحقق من الهوية والملكية والأهلية القانونية.","لا تتحمل المنصة أي التزام مالي أو تعويضي عن تعثر السداد أو فسخ الاتفاق.","3. إدارة المحتوى والنشر","تتولى إدارة المنصة مراجعة ونشر وتحديث وحذف الإعلانات وفق معاييرها.","يحق للإدارة تعديل العناوين أو الأسعار أو الحالات (نشط، محجوز، مستأجر، غير متوفر).","لا يُسمح بنشر أي محتوى مخالف للشريعة أو القوانين المعمول بها في موريتانيا.","يُمنع عرض أي مواد مسروقة أو محظورة أو أسلحة أو وثائق مزورة.","تلتزم الإدارة بإخفاء الإعلانات المؤقتة المنتهية تلقائياً، بينما تبقى الإعلانات الدائمة حتى حذفها يدوياً.","4. الاشتراكات والمدفوعات","تعتمد المنصة باقات نشر محددة المدة (7 أيام، 15 يوماً، 30 يوماً) وخيار غير محدد.","الرسوم المدفوعة مقابل النشر أو التجديد غير قابلة للاسترداد بعد تفعيل الإعلان.","تغيير حالة الإعلان إلى محجوز أو مستأجر لا يمدد مدة الإعلان تلقائياً.","تجديد الإعلان يتم بطلب من الإدارة ويُحتسب وفق الباقة المختارة.","5. المسؤولية عن السيارات والعقارات والمعدات","في تأجير السيارات، يتحمل الطرفان مسؤولية التأمين والرخص والفحص الفني.","في تأجير المنازل والشقق، يُنصح بتوثيق حالة الأثاث والعدادات قبل الاستلام.","في تأجير الملابس والمعدات والأجهزة، يتم الاتفاق على رسوم التأخير أو التلف مسبقاً.","لا تضمن المنصة خلو أي غرض من عيوب خفية لم يصرّح بها صاحبه.","6. المشاهدات والبيانات الإحصائية","قد تعرض المنصة مؤشرات تفاعل ومشاهدات تقديرية لأغراض العرض والتنظيم.","تحتفظ الإدارة بالسجلات الداخلية الحقيقية لمتابعة الأداء والصيانة.","لا تُعد أرقام المشاهدات التزاماً بتحقيق عدد محدد من الحجوزات.","7. التواصل وواتساب","تتم المراسلات المباشرة عبر روابط واتساب المرفقة بكل إعلان.","يُمنع استخدام أرقام المنصة أو أرقام المعلنين في الرسائل المزعجة أو الاحتيال.","تلتزم المنصة بحماية سرية بيانات الإدارة وعدم مشاركتها مع أطراف غير مخولة.","8. البلاغات والمخالفات","يحق لأي زائر إرسال بلاغ عبر صفحة البلاغات عند رصد مخالفة أو احتيال.","لا يعني استلام البلاغ إلزام المنصة باتخاذ إجراء فوري قبل التحقق.","يحق للإدارة إيقاف أي إعلان يرد بشأنه اشتباه أو شكوى جدية.","9. الملكية الفكرية","جميع حقوق التصميم والشعار والهوية البصرية لـ ISTAJIR محفوظة لإدارتها.","يُمنع نسخ أو إعادة نشر واجهة المنصة أو نصوصها دون إذن كتابي.","10. أحكام ختامية","في حال نشوء نزاع، يُفضّل حله ودياً بين الطرفين أولاً.","تُعد النسخة المنشورة داخل المنصة هي المرجع المعتمد في جميع الأوقات."
+"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا مع قسم مستقل للوظائف.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تتحمل مسؤولية التعاقد المباشر.","2. قسم الوظائف","تُدار إعلانات الوظائف حصراً من طرف إدارة ISTAJIR ولا تختلط بإعلانات سوق التأجير.","التواصل في الوظائف يتم مباشرة عبر واتساب صاحب الإعلان.","3. الاشتراكات والحالات","تشمل حالات الإعلان: نشط، محجوز، مستأجر، غير متوفر، مع دعم الإعلانات الدائمة."
 ].join("\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
-const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads");
+const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs");
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],cat="الكل",favOnly=false,editId=null,editImgs=[],currentAdId=null,si=0,deferredInstallPrompt=null;
+let ads=[],dbJobs=[],cat="الكل",editId=null,editImgs=[],currentAdId=null,si=0,deferredInstallPrompt=null;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -238,18 +266,8 @@ const isBlocked=a=>getStatus(a)!=="active";
 $("termsBox").textContent=TERMS_TEXT;
 
 $("bannerImg").onerror=()=>{const next=slides[(si)%slides.length];if(next&&$("bannerImg").src!==next.i)$("bannerImg").src=next.i};
-function setSlide(){
-  const x=slides[si];
-  $("bannerTag").textContent=x.tag;
-  $("bannerTitle").textContent=x.t;
-  $("bannerSub").textContent=x.s;
-  $("bannerImg").src=x.i;
-  si=(si+1)%slides.length;
-}
-setSlide();
-setInterval(setSlide,4000);
-
-window.openRentBox=()=>{$("rentM").style.display="block"};
+function setSlide(){const x=slides[si];$("bannerTag").textContent=x.tag;$("bannerTitle").textContent=x.t;$("bannerSub").textContent=x.s;$("bannerImg").src=x.i;si=(si+1)%slides.length}
+setSlide();setInterval(setSlide,4000);
 
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
 window.installApp=async()=>{
@@ -261,36 +279,30 @@ window.installApp=async()=>{
 };
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./service-worker.js").catch(()=>{})}
 
-function saveReturnState(adId=null){
-  const state={tab:favOnly?"saved":"home",cat,district:$("district").value,q:$("q").value,adId:adId||null,scrollY:Math.round(window.scrollY||0)};
+function saveReturnState(adId=null,type="ad"){
+  const state={tab:type==="job"?"jobs":"home",cat,district:$("district").value,q:$("q").value,adId:type==="ad"?adId:null,jobId:type==="job"?adId:null,scrollY:Math.round(window.scrollY||0)};
   localStorage.setItem("istajir_return",JSON.stringify(state));
-  if(adId)history.replaceState(null,"","#ad="+encodeURIComponent(adId));
+  if(adId)history.replaceState(null,"","#"+type+"="+encodeURIComponent(adId));
 }
 function restoreReturnState(){
-  const hashMatch=location.hash.match(/^#ad=(.+)$/);
-  let state=null;
-  try{state=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{}
-  const targetAdId=hashMatch?decodeURIComponent(hashMatch[1]):state?.adId;
+  const m=location.hash.match(/^#(ad|job)=(.+)$/);
+  let state=null;try{state=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{}
   if(state){
-    cat=state.cat||"الكل";favOnly=state.tab==="saved";
+    cat=state.cat||"الكل";
     if(state.district)$("district").value=state.district;
     if(typeof state.q==="string")$("q").value=state.q;
     drawCats();render();
+    if(state.tab==="jobs")show("jobs");
     if(state.scrollY)requestAnimationFrame(()=>window.scrollTo(0,state.scrollY));
   }
-  if(targetAdId&&ads.some(a=>a.id===targetAdId)&&currentAdId!==targetAdId){openAd(targetAdId)}
+  const targetId=m?decodeURIComponent(m[2]):state?.adId;
+  if((!m||m[1]==="ad")&&targetId&&ads.some(a=>a.id===targetId)&&currentAdId!==targetId)openAd(targetId);
 }
 window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none";history.replaceState(null,"",location.pathname+location.search)};
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000000;return h}
-function getViewStart(a){
-  if(Number(a.viewStart)>=50)return Number(a.viewStart);
-  return 50+(hashStr(String(a.id||a.title||"istajir")+"_start")%141); // 50 إلى 190
-}
-function getViewCap(a){
-  if(Number(a.viewCap)>=500)return Number(a.viewCap);
-  return 1000+(hashStr(String(a.id||a.title||"istajir")+"_cap")%101); // 1000 إلى 1100
-}
+function getViewStart(a){if(Number(a.viewStart)>=50)return Number(a.viewStart);return 50+(hashStr(String(a.id||a.title||"istajir")+"_start")%141)}
+function getViewCap(a){if(Number(a.viewCap)>=500)return Number(a.viewCap);return 1000+(hashStr(String(a.id||a.title||"istajir")+"_cap")%101)}
 function expMs(a){return a.expiresAt?.toMillis?a.expiresAt.toMillis():(a.expiresAt?new Date(a.expiresAt).getTime():0)}
 function createdMs(a){return a.createdAt?.toMillis?a.createdAt.toMillis():(a.createdAt?new Date(a.createdAt).getTime():Date.now())}
 const isPermanent=a=>a.permanent===true||Number(a.durationDays)===0||expMs(a)===0;
@@ -299,50 +311,71 @@ const expired=a=>!isPermanent(a)&&expMs(a)<Date.now();
 function getDisplayViews(a){
   const real=Number(a.views||0);
   if(a.simViewsEnabled===false)return real;
-  const cap=getViewCap(a),start=Math.min(190,getViewStart(a)),now=Date.now(),cMs=createdMs(a);
-  const elapsed=Math.max(0,now-cMs);
+  const cap=getViewCap(a),start=Math.min(190,getViewStart(a)),now=Date.now(),cMs=createdMs(a),elapsed=Math.max(0,now-cMs);
   const perm=isPermanent(a),total=perm?30*DAY:Math.max(HOUR,expMs(a)-cMs);
-  // بعد ساعة من النشر يصل الإعلان تلقائياً إلى 200+ مشاهدة ثم يتصاعد نحو السقف
   const hourFloor=elapsed>=HOUR?(200+(hashStr(String(a.id||"")+"_hr")%90)):start;
-  const baseStart=Math.max(start,hourFloor);
-  const ratio=perm?(elapsed%total)/total:Math.min(1,elapsed/total);
-  const sim=Math.min(cap,Math.round(baseStart+(cap-baseStart)*Math.pow(ratio,0.75)));
-  return Math.max(real,sim);
+  const baseStart=Math.max(start,hourFloor),ratio=perm?(elapsed%total)/total:Math.min(1,elapsed/total);
+  return Math.max(real,Math.min(cap,Math.round(baseStart+(cap-baseStart)*Math.pow(ratio,0.75))));
 }
-function getTrendInfo(a){
-  const v=getDisplayViews(a),cap=getViewCap(a),ratio=cap>0?v/cap:0;
-  if(ratio>=0.55||v>=620)return{label:"🔥 تفاعل عالي",cls:"high"};
-  return{label:"📊 تفاعل عادي",cls:"normal"};
-}
+function getTrendInfo(a){const v=getDisplayViews(a),cap=getViewCap(a);return (cap>0&&v/cap>=0.55)||v>=620?{label:"🔥 تفاعل عالي",cls:"high"}:{label:"📊 تفاعل عادي",cls:"normal"}}
 const score=a=>getDisplayViews(a)+(a.waClicks||0)*3;
 
 function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat?'on':''}" onclick="setCat('${esc(c[0])}')"><div>${c[1]}</div>${esc(c[0])}</div>`).join("")}
 drawCats();$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
-window.setCat=x=>{cat=x;favOnly=false;drawCats();render()};
+window.setCat=x=>{cat=x;drawCats();render()};
 
 onSnapshot(query(col,orderBy("createdAt","desc")),s=>{ads=s.docs.map(d=>({id:d.id,...d.data()}));render();renderAdmin();restoreReturnState()},err=>{console.error(err);$("grid").innerHTML="<p class='meta'>تعذر تحميل الإعلانات</p>"});
+onSnapshot(query(jobsCol,orderBy("createdAt","desc")),s=>{dbJobs=s.docs.map(d=>({id:d.id,...d.data()}));renderJobs();renderAdminJobs()},()=>{renderJobs()});
+
+const getAllJobs=()=>dbJobs.length?dbJobs:DEFAULT_JOBS;
 
 window.render=()=>{
   let t=$("q").value.trim();for(let k in SYN)if(t.includes(k))t=SYN[k];
   let d=$("district").value;
-  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!favOnly||favs.includes(a.id))&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort((a,b)=>score(b)-score(a));
-  $("listTitle").textContent=favOnly?"المحفوظات 🔖":"الأكثر طلبا 🔥";
+  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort((a,b)=>score(b)-score(a));
+  $("listTitle").textContent="الأكثر طلبا 🔥";
   $("grid").innerHTML=list.map(a=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a),trend=getTrendInfo(a);
     return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span><button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br><span class="trendBadge ${trend.cls}">${trend.label}</span><br><span class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</span><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
   }).join("")||"<p class='meta'>لا توجد إعلانات بعد</p>";
 };
 
+window.renderJobs=()=>{
+  const q=($("jobQ")?.value||"").trim().toLowerCase();
+  const list=getAllJobs().filter(j=>!q||(j.title+" "+(j.district||"")+" "+(j.desc||"")).toLowerCase().includes(q));
+  $("jobsList").innerHTML=list.map(j=>{
+    const st=j.status==="active"?"متاح":"محجوز";
+    const views=Number(j.views||250)+(hashStr(String(j.id||""))%120);
+    const trend=views>=500?{label:"🔥 تفاعل عالي",cls:"high"}:{label:"📊 تفاعل عادي",cls:"normal"};
+    return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • 👁 ${views.toLocaleString()} <span class="trendBadge ${trend.cls}">${trend.label}</span></div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="واتساب صاحب الإعلان" onclick="waJob('${esc(j.id)}')">✆</button></div>`;
+  }).join("");
+};
+renderJobs();
+
+window.waJob=id=>{
+  const j=getAllJobs().find(x=>x.id===id);if(!j)return;
+  saveReturnState(id,"job");
+  let phone=(j.phone||ADMIN_WHATSAPP).replace(/\D/g,"").replace(/^(00222|222)/,"");
+  phone=phone?"222"+phone:ADMIN_WHATSAPP;
+  open(`https://wa.me/${phone}?text=${encodeURIComponent(`السلام، شفت إعلان الوظيفة في ISTAJIR: ${j.title} (${j.salary||""}).`)}`);
+};
+window.openJobsWhatsapp=()=>open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent("السلام عليكم، بخصوص قسم الوظائف في منصة ISTAJIR.")}`);
+
 window.toggleFav=id=>{favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem("favs",JSON.stringify(favs));render()};
-window.showFav=()=>{favOnly=true;show("home");render()};
-window.show=v=>{["home","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));scrollTo(0,0)};
+window.show=v=>{
+  ["home","jobs","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));
+  $("navHome").classList.toggle("on",v==="home");
+  $("navJobs").classList.toggle("on",v==="jobs");
+  if(v==="jobs")renderJobs();
+  scrollTo(0,0);
+};
 window.openTerms=()=>show("terms");
 window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin()}else{show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   if(isBlocked(a))return alert("هذا الغرض "+STATUS_LABELS[getStatus(a)]+" حالياً");
-  saveReturnState(id);
+  saveReturnState(id,"ad");
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{waClicks:increment(1)}).catch(()=>{});
   let phone=(a.phone||ADMIN_WHATSAPP).replace(/\D/g,"").replace(/^(00222|222)/,"");
   phone=phone?"222"+phone:ADMIN_WHATSAPP;
@@ -358,6 +391,7 @@ window.openAd=id=>{
   $("detailM").style.display="block";
 };
 
+/* يفتح واتساب مباشرة بدون أي رسالة أو نافذة إغلاق */
 window.rentMine=()=>open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent("السلام عليكم، عندي شي نبغي نأجرو وأريد نشر إعلان في منصة ISTAJIR.")}`);
 
 window.sendReport=async()=>{
@@ -370,8 +404,21 @@ window.sendReport=async()=>{
   $("r1").value=$("r2").value=$("r3").value="";
 };
 
-onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin()}});
+onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs()}});
 window.logout=async()=>{await signOut(auth);show("home")};
+
+window.saveJob=async()=>{
+  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  const d={title:$("jTitle").value.trim(),district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value,views:300+(hashStr($("jTitle").value)%500),createdAt:serverTimestamp()};
+  if(!d.title)return alert("أدخل عنوان الوظيفة");
+  try{await addDoc(jobsCol,d);["jTitle","jDistrict","jSalary","jHours","jPhone","jDesc"].forEach(i=>$(i).value="");alert("تم نشر الوظيفة")}catch(e){console.error(e);alert("تعذر نشر الوظيفة")}
+};
+window.toggleJobStatus=async(id,st)=>{try{await updateDoc(doc(db,"jobs",id),{status:st})}catch(e){console.error(e)}};
+window.delJob=async id=>{if(!confirm("حذف الوظيفة؟"))return;try{await deleteDoc(doc(db,"jobs",id))}catch(e){console.error(e)}};
+function renderAdminJobs(){
+  if(!auth.currentUser||!dbJobs.length){$("adminJobsList").innerHTML="";return}
+  $("adminJobsList").innerHTML=dbJobs.map(j=>`<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"}</span><div class="actRow"><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`).join("");
+}
 
 window.renderAdmin=()=>{
   if(!auth.currentUser)return;
@@ -380,8 +427,7 @@ window.renderAdmin=()=>{
   const t=$("aSearch").value.trim().toLowerCase();
   $("adminList").innerHTML=[...ads].sort((a,b)=>score(b)-score(a)).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
     const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a),cap=getViewCap(a),start=getViewStart(a),trend=getTrendInfo(a);
-    const perm=isPermanent(a);
-    const timeLabel=perm?"دائم":(expired(a)?"منتهي":"باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
+    const perm=isPermanent(a),timeLabel=perm?"دائم":(expired(a)?"منتهي":"باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
     return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ${trend.label} | ✆ ${Number(a.waClicks||0)} | ${timeLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ جعلها مؤقتة (30ي)":"♾️ جعلها دائماً"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
   }).join("");
 };
@@ -409,7 +455,7 @@ window.saveAd=async()=>{
 };
 
 window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=a.unit||"يوم";$("fPhone").value=a.phone||"";$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||30);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
-window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fDays").value="7";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان جديد"};
+window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fDays").value="7";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان تأجير جديد"};
 
 window.addEventListener("pageshow",restoreReturnState);
 window.addEventListener("hashchange",restoreReturnState);
