@@ -363,7 +363,18 @@ function getDisplayViews(a,prefix="ad"){
   savePeak(key,finalViews);
   return finalViews;
 }
-function getTrendInfo(a,prefix="ad"){const v=getDisplayViews(a,prefix),cap=getViewCap(a);return (v>=500||(cap>0&&v/cap>=0.75))?{label:"🔥 تفاعل عالي",cls:"high"}:{label:"📊 تفاعل عادي",cls:"normal"}}
+
+function getTrendInfo(a,prefix="ad"){
+  const v=getDisplayViews(a,prefix);
+  const cap=getViewCap(a);
+  const h=hashStr(prefix+"_"+String(a.id||a.title||"istajir")+"_badge");
+  const slot=h%5;
+  if(v>=550||(slot===0&&(v>=180||(cap>0&&v/cap>=0.72)))){
+    return {label:"🔥 تفاعل عالي",cls:"high"};
+  }
+  if(slot===1||slot===2)return null;
+  return {label:"📊 تفاعل عادي",cls:"normal"};
+}
 const byNewest=(a,b)=>createdMs(b)-createdMs(a);
 
 function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat?'on':''}" onclick="setCat('${esc(c[0])}')"><div>${c[1]}</div>${esc(c[0])}</div>`).join("")}
@@ -380,7 +391,8 @@ window.render=()=>{
   $("listTitle").textContent="الأحدث أولاً ✨";
   $("grid").innerHTML=list.map(a=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad"),term=normalizeTerm(a.unit);
-    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br><span class="trendBadge ${trend.cls}">${trend.label}</span><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
+    const trendHtml=trend?`<span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span>${trendHtml?"<br>"+trendHtml:""}<div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
   }).join("")||"<p class='meta'>لا توجد إعلانات بعد</p>";
 };
 
@@ -392,7 +404,8 @@ window.renderJobs=()=>{
     const st=j.status==="active"?"متاح":"محجوز";
     const views=getDisplayViews(j,"job");
     const trend=getTrendInfo(j,"job");
-    return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • 👁 ${views.toLocaleString()} <span class="trendBadge ${trend.cls}">${trend.label}</span></div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="واتساب صاحب الإعلان" onclick="waJob('${esc(j.id)}')">✆</button></div>`;
+    const trendHtml=trend?` <span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
+    return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • 👁 ${views.toLocaleString()}${trendHtml}</div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="واتساب صاحب الإعلان" onclick="waJob('${esc(j.id)}')">✆</button></div>`;
   }).join("");
 };
 
@@ -430,7 +443,8 @@ window.openAd=id=>{
   currentAdId=id;
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{views:increment(1)}).catch(()=>{});
   const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad"),term=normalizeTerm(a.unit);
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()} | ${trend.label}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
+  const trendText=trend?` | ${trend.label}`:"";
+  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}${trendText}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
   $("detailM").style.display="block";
 };
 
@@ -478,8 +492,8 @@ function renderAdminJobs(){
   if(!auth.currentUser){$("adminJobsList").innerHTML="";return}
   if(!dbJobs.length){$("adminJobsList").innerHTML="<p class='meta'>لا توجد وظائف محفوظة في Firestore بعد.</p>";return}
   $("adminJobsList").innerHTML=[...dbJobs].sort(byNewest).map(j=>{
-    const shown=getDisplayViews(j,"job"),cap=getViewCap(j),trend=getTrendInfo(j,"job");
-    return `<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"} • 👁 ظاهر: <b>${shown}</b> / ${cap} • ${trend.label}</span><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button onclick="toggleJobSim('${esc(j.id)}')">${j.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`;
+    const shown=getDisplayViews(j,"job"),cap=getViewCap(j),trend=getTrendInfo(j,"job"),trendLabel=trend?trend.label:"بدون شارة";
+    return `<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"} • 👁 ظاهر: <b>${shown}</b> / ${cap} • ${trendLabel}</span><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button onclick="toggleJobSim('${esc(j.id)}')">${j.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`;
   }).join("");
 }
 
@@ -489,9 +503,9 @@ window.renderAdmin=()=>{
   $("stRented").textContent=ads.filter(isBlocked).length;$("stExpired").textContent=ads.filter(expired).length;
   const t=$("aSearch").value.trim().toLowerCase();
   $("adminList").innerHTML=[...ads].sort(byNewest).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
-    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a,"ad"),cap=getViewCap(a),start=Math.max(1,Number(a.viewStart||1)),trend=getTrendInfo(a,"ad");
+    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a,"ad"),cap=getViewCap(a),start=Math.max(1,Number(a.viewStart||1)),trend=getTrendInfo(a,"ad"),trendLabel=trend?trend.label:"بدون شارة";
     const perm=isPermanent(a),subLabel=perm?"اشتراك دائم":(expired(a)?"اشتراك منتهي":"اشتراك: باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
-    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(normalizeTerm(a.unit))} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ${trend.label} | ✆ ${Number(a.waClicks||0)} | ${subLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ اشتراك 30ي":"♾️ اشتراك دائم"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(normalizeTerm(a.unit))} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ${trendLabel} | ✆ ${Number(a.waClicks||0)} | ${subLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ اشتراك 30ي":"♾️ اشتراك دائم"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
   }).join("");
 };
 
