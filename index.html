@@ -4,149 +4,565 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ISTAJIR | استأجر</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui,Tahoma,sans-serif}
-body{margin:0;background:#eef7f7;color:#07304a;padding-bottom:96px}
-header{background:#07304a;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:26px;font-weight:900}.logo span{color:#19c2b8}
-.search{padding:14px}.search input{width:100%;padding:14px;border:0;border-radius:16px;font-size:16px}
-.chips{display:flex;gap:8px;overflow:auto;padding:0 14px 10px}
-.chip{background:#fff;border:1px solid #cfe8e8;padding:8px 16px;border-radius:30px;white-space:nowrap;cursor:pointer}
-.chip.on{background:#0aa79b;color:#fff}
-.big{display:block;width:calc(100% - 28px);margin:8px 14px;background:#0aa79b;color:#fff;border:0;border-radius:20px;padding:20px;font-size:24px;font-weight:900;cursor:pointer}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
-.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 3px 14px #0001;cursor:pointer}
-.card img{width:100%;height:130px;object-fit:cover;background:#d9eeee}
-.card .b{padding:10px}.price{color:#0aa79b;font-weight:900}
-.views{position:absolute;top:8px;left:8px;background:#000a;color:#fff;padding:3px 9px;border-radius:20px;font-size:12px}
-.imgw{position:relative}
-.wa{float:left;background:#25d366;color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
-nav{position:fixed;bottom:0;right:0;left:0;height:82px;background:#07304a;color:#fff;display:flex;justify-content:space-around;align-items:center;font-size:15px}
-nav div{text-align:center;cursor:pointer}
-.modal{display:none;position:fixed;inset:0;background:#000a;z-index:9;overflow:auto;padding:18px}
-.box{background:#fff;border-radius:20px;padding:18px;max-width:560px;margin:auto}
-.box input,.box textarea,.box select{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:12px;font-size:16px}
-.btn{width:100%;padding:14px;border:0;border-radius:14px;background:#0aa79b;color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:8px}
-.btn2{background:#07304a}.danger{background:#d33}
-.box img.main{width:100%;border-radius:16px;max-height:320px;object-fit:cover}
-.thumbs{display:flex;gap:8px;margin-top:8px}.thumbs img{width:70px;height:55px;object-fit:cover;border-radius:10px;cursor:pointer}
-.row{background:#fff;border-radius:14px;padding:12px;margin:10px 0}
+:root{
+  --g900:#0b5d3b;--g700:#128053;--g500:#1ea866;--g100:#e7f6ee;
+  --bg:#f4f7f5;--card:#ffffff;--ink:#13221c;--muted:#60736b;--line:#e2ebe6;
+  --amber:#f59e0b;--red:#dc2626;--wa:#22c55e
+}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:96px}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+
+.appHeader{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px}
+.headerRow{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px}
+.brandLogo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--g700),var(--g500));color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px}
+.brand b{display:block;font-size:20px;color:var(--g900);line-height:1}
+.brand small{font-size:11px;color:var(--muted);font-weight:700}
+.bellBtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;position:relative;cursor:pointer;font-size:17px}
+.bellDot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+
+.locBar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:12px 0}
+.userMini{display:flex;align-items:center;gap:8px}
+.userAvatar{width:34px;height:34px;border-radius:50%;background:var(--g100);color:var(--g900);display:grid;place-items:center;font-weight:900;font-size:13px}
+.locSelect{border:0;background:transparent;font-weight:800;color:var(--g900);cursor:pointer;padding:2px 4px}
+
+.searchRow{display:flex;gap:8px;margin:10px 0}
+.filterBtn{width:46px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+.searchBox{flex:1;display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 12px}
+.searchBox input{border:0;background:transparent;width:100%;padding:11px 8px;outline:none}
+
+.catStrip{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:none}
+.catChip{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:66px;border:0;background:transparent;cursor:pointer;padding:0}
+.catIcon{width:50px;height:50px;border-radius:16px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:21px}
+.catChip.active .catIcon{background:linear-gradient(135deg,var(--g700),var(--g500));color:#fff;border-color:transparent}
+.catChip span{font-size:12px;font-weight:800;color:var(--muted)}
+.catChip.active span{color:var(--g900)}
+
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#0b5d3b,#148657 60%,#1fa968);color:#fff;border-radius:22px;padding:18px;margin:8px 0 16px;box-shadow:0 10px 24px rgba(11,93,59,.18)}
+.banner h2{margin:0 0 4px;font-size:21px}
+.banner p{margin:0 0 10px;font-size:13px;opacity:.95}
+.bannerBtn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--g900);text-decoration:none;font-weight:900;padding:9px 15px;border-radius:999px;font-size:13px}
+.bannerTag{background:rgba(255,255,255,.18);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+
+.secHead{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.secHead h3{margin:0;font-size:17px;color:var(--g900)}
+.secHead button{border:0;background:transparent;color:var(--g700);font-weight:800;cursor:pointer}
+
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,82%);gap:12px;overflow-x:auto;padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 14px rgba(15,23,42,.04);display:flex;flex-direction:column}
+.viewsTopBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:#f7faf8;border-bottom:1px solid var(--line);font-size:12px;font-weight:800;color:var(--g900)}
+.viewsPill{display:inline-flex;align-items:center;gap:5px;background:var(--g100);color:var(--g900);padding:3px 9px;border-radius:999px}
+.imgWrap{position:relative;height:178px;background:#e9efec;cursor:pointer}
+.imgWrap img{width:100%;height:100%;object-fit:cover;display:block}
+.imgCount{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.62);color:#fff;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.cardBody{padding:13px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cardTitle{margin:0;font-size:16px;font-weight:900;cursor:pointer}
+.meta{font-size:12.5px;color:var(--muted)}
+.priceRow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:auto}
+.price{font-size:18px;font-weight:900;color:var(--g900)}
+.waBtn{display:block;width:100%;text-align:center;background:var(--wa);color:#fff;text-decoration:none;padding:11px;border-radius:13px;font-weight:900;border:0;margin-top:4px}
+.waBtn.off{background:#cbd5e1;color:#475569}
+
+.floatCta{position:fixed;left:14px;right:14px;bottom:76px;max-width:652px;margin:0 auto;z-index:18;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,var(--g900),var(--g500));color:#fff;text-decoration:none;padding:12px 16px;border-radius:18px;box-shadow:0 12px 24px rgba(11,93,59,.28);font-weight:900}
+.floatCta small{display:block;font-size:11px;opacity:.9;font-weight:700}
+.plusCircle{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:22px}
+
+.bottomNav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px 6px calc(7px + env(safe-area-inset-bottom));z-index:22}
+.bottomNav button{border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 8px;border-radius:12px}
+.bottomNav button.active{color:var(--g900);background:var(--g100)}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5dfd9;border-radius:12px;background:#fff}
+.mainBtn{width:100%;border:0;border-radius:13px;padding:13px;background:var(--g700);color:#fff;font-weight:900;cursor:pointer;margin-top:6px}
+.secBtn{border:1px solid #d5dfd9;background:#fff;color:var(--ink);border-radius:11px;padding:8px 12px;font-weight:800;cursor:pointer}
+.dangerBtn{border:1px solid #fecaca;background:#fef2f2;color:var(--red);border-radius:11px;padding:8px 12px;font-weight:800;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.stats b{display:block;font-size:20px;color:var(--g900)}
+.adminAd{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.adminAd img{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:0 0 96px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.thumbBox{position:relative;width:82px;height:82px}
+.thumbBox img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.thumbDel{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:900;cursor:pointer}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:14px;z-index:40}
+.modalCard{background:#fff;max-width:560px;width:100%;max-height:90vh;overflow:auto;border-radius:22px;padding:18px}
+.galleryStage{position:relative;height:250px;border-radius:16px;overflow:hidden;background:#eef3f0;margin-bottom:10px}
+.galleryStage img{width:100%;height:100%;object-fit:cover}
+.galleryNav{position:absolute;inset:auto 10px 10px;display:flex;justify-content:space-between;gap:8px}
+.galleryNav button{border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;padding:6px 12px;font-weight:800;cursor:pointer}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--g900);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:60}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}.adminAd{flex-direction:column}.adminAd img{width:100%;height:170px}}
 </style>
 </head>
 <body>
-<header><div class="logo">ISTA<span>JIR</span></div><div>استأجر في موريتانيا</div></header>
-<div class="search"><input id="q" placeholder="ابحث عن سيارة، دار، آلة..." oninput="render()"></div>
-<div class="chips" id="cities"></div>
-<div class="chips" id="cats"></div>
-<button class="big" onclick="rentMine()">عندي شي نأجّرو</button>
-<div class="grid" id="grid"></div>
 
-<nav>
-<div onclick="scrollTo(0,0)">⌂<br>الرئيسية</div>
-<div onclick="document.getElementById('q').focus()">⌕<br>بحث</div>
-<div onclick="alert('قريبا')">♡<br>المفضلة</div>
-<div onclick="openM('reportM')">⚑<br>بلاغ</div>
+<header class="appHeader">
+  <div class="headerRow">
+    <div class="brand">
+      <div class="brandLogo">إ</div>
+      <div><b>ISTAJIR</b><small>استأجر • موريتانيا</small></div>
+    </div>
+    <button class="bellBtn" onclick="openAdminNav()" title="الإدارة">🔔<span class="bellDot"></span></button>
+  </div>
+</header>
+
+<main class="wrap" id="homeView">
+  <div class="locBar">
+    <div class="userMini">
+      <div class="userAvatar">أ</div>
+      <div><small style="color:var(--muted)">مرحباً</small><div style="font-weight:900;font-size:13px">أحمد</div></div>
+    </div>
+    <div>
+      <small style="color:var(--muted)">الموقع</small>
+      <select id="districtFilter" class="locSelect" onchange="renderHome()">
+        <option value="الكل">نواكشوط، موريتانيا</option>
+        <option>تفرغ زينة</option><option>لكصر</option><option>السبخة</option>
+        <option>عرفات</option><option>الميناء</option><option>نواذيبو</option><option>كيفه</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="searchRow">
+    <button class="filterBtn" onclick="toggleOnlyAvailable()" title="المتاح فقط">⚙️</button>
+    <div class="searchBox">
+      <span>🔍</span>
+      <input id="search" placeholder="ابحث عن غايتك... سيارة، دار، ملحفة">
+    </div>
+  </div>
+
+  <div class="catStrip" id="cats"></div>
+
+  <section class="banner">
+    <div>
+      <span class="bannerTag">📍 في موريتانيا</span>
+      <h2>عندك سيارة ولا دار؟</h2>
+      <p>أجرها وخليها تخلص عليك — تواصل مباشر</p>
+      <a id="bannerPublishBtn" class="bannerBtn" target="_blank" rel="noopener noreferrer">ابدأ الآن ←</a>
+    </div>
+  </section>
+
+  <div class="secHead"><h3>سيارات مميزة</h3><button onclick="focusCategory('سيارات')">عرض الكل ‹</button></div>
+  <div class="rail" id="carsRail"></div>
+
+  <div class="secHead"><h3>ديار للكراء</h3><button onclick="focusCategory('منازل وشقق')">عرض الكل ‹</button></div>
+  <div class="rail" id="homesRail"></div>
+
+  <div class="secHead"><h3 id="allTitle">كل الإعلانات</h3><span id="activeCount" class="meta">0 إعلان نشط</span></div>
+  <div class="grid" id="grid"><p class="meta">جاري تحميل الإعلانات...</p></div>
+</main>
+
+<section class="wrap hidden" id="loginView">
+  <div class="panel">
+    <h2>دخول الإدارة</h2>
+    <input id="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة السر">
+    <button class="mainBtn" onclick="login()">دخول</button>
+    <p id="loginMsg" style="color:var(--red);font-weight:800"></p>
+  </div>
+</section>
+
+<section class="wrap hidden" id="adminView">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h2 style="margin:0">لوحة الإدارة</h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="secBtn" onclick="toggleDemoAds()">الإعلانات الافتراضية (15)</button>
+      <button class="secBtn" onclick="switchTab('home')">المنصة</button>
+      <button class="dangerBtn" onclick="logout()">خروج</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div>نشط<b id="stActive">0</b></div>
+    <div>محجوز<b id="stRented">0</b></div>
+    <div>منتهي<b id="stExpired">0</b></div>
+    <div>الكل<b id="stAll">0</b></div>
+  </div>
+
+  <form class="panel" onsubmit="publish(event)">
+    <h3 style="margin-top:0">نشر إعلان جديد</h3>
+    <input id="fTitle" required placeholder="عنوان الإعلان، مثلاً: تويوتا لاندكروزر 2023">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <select id="fCategory"></select>
+      <input id="fDistrict" required placeholder="المقاطعة / الحي">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="fPrice" required type="number" min="0" placeholder="السعر بالأوقية">
+      <select id="fUnit"><option>يوم</option><option>أسبوع</option><option>شهر</option></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="fPhone" required placeholder="رقم واتساب صاحب الغرض">
+      <input id="fViewCap" type="number" min="10" placeholder="سقف المشاهدات (اختياري، مثلاً 500)">
+    </div>
+    <textarea id="fDesc" placeholder="وصف مختصر والمواصفات"></textarea>
+    <select id="fDays">
+      <option value="7">أسبوع - 150 أوقية</option>
+      <option value="15">15 يوم - 300 أوقية</option>
+      <option value="30">شهر - 500 أوقية</option>
+    </select>
+    <label style="font-size:13px;font-weight:800">صور الغرض (حتى 3 صور)</label>
+    <input id="fImages" type="file" accept="image/*" multiple onchange="handleImages(event)">
+    <div class="thumbs" id="thumbs"></div>
+    <button class="mainBtn">نشر الإعلان</button>
+  </form>
+
+  <input id="adminSearch" placeholder="ابحث في الإعلانات بالعنوان أو القسم أو الرقم..." oninput="renderAdmin()">
+  <div id="adminAds"></div>
+</section>
+
+<div id="detailModal" class="modal hidden" onclick="if(event.target===this)closeDetail()">
+  <div class="modalCard" id="detailCard"></div>
+</div>
+
+<div id="editModal" class="modal hidden" onclick="if(event.target===this)closeEdit()">
+  <form class="modalCard" onsubmit="saveEdit(event)">
+    <h3 style="margin-top:0">تعديل الإعلان</h3>
+    <input id="eTitle" required placeholder="عنوان الإعلان">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <select id="eCategory"></select>
+      <input id="eDistrict" required placeholder="المقاطعة / الحي">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="ePrice" required type="number" min="0" placeholder="السعر بالأوقية">
+      <select id="eUnit"><option>يوم</option><option>أسبوع</option><option>شهر</option></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="ePhone" required placeholder="رقم الواتساب">
+      <input id="eViewCap" type="number" min="10" placeholder="سقف المشاهدات">
+    </div>
+    <textarea id="eDesc" placeholder="الوصف"></textarea>
+    <label style="font-size:13px;font-weight:800">الصور الحالية (احذف أي صورة بالخطأ)</label>
+    <div class="thumbs" id="eThumbs"></div>
+    <label style="font-size:13px;font-weight:800">إضافة صور جديدة (الحد الأقصى 3 صور)</label>
+    <input type="file" accept="image/*" multiple onchange="addEditImages(event)">
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="mainBtn" style="margin:0">حفظ التعديلات</button>
+      <button type="button" class="secBtn" onclick="closeEdit()">إلغاء</button>
+    </div>
+  </form>
+</div>
+
+<a id="publishBtn" class="floatCta" target="_blank" rel="noopener noreferrer">
+  <div>عندي شي نأجرو<small>سيارة • دار • أي حاجة</small></div>
+  <div class="plusCircle">+</div>
+</a>
+
+<nav class="bottomNav">
+  <button id="navHome" class="active" onclick="switchTab('home')">🏠<span>الرئيسية</span></button>
+  <button id="navBrowse" onclick="switchTab('browse')">🔍<span>تصفح</span></button>
+  <a id="navPublish" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:var(--g900);display:flex;flex-direction:column;align-items:center;font-size:11.5px;font-weight:900">➕<span>أضف</span></a>
+  <button id="navSaved" onclick="switchTab('saved')">🔖<span>المحفوظات</span></button>
+  <button id="navAdmin" onclick="openAdminNav()">👤<span>الإدارة</span></button>
 </nav>
 
-<div class="modal" id="detailM"><div class="box" id="detail"></div></div>
+<div id="toast" class="toast hidden"></div>
 
-<div class="modal" id="reportM"><div class="box">
-<h3>بلاغ</h3>
-<input id="r1" placeholder="المشكل">
-<input id="r2" type="password" placeholder="نوع المشكل">
-<input id="r3" placeholder="مرجع المتابعة">
-<button class="btn" onclick="sendReport()">إرسال البلاغ</button>
-<button class="btn btn2" onclick="closeM('reportM')">إغلاق</button>
-</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+  onSnapshot, query, orderBy, serverTimestamp, Timestamp, increment }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-<div class="modal" id="adminM"><div class="box">
-<h3>الإدارة</h3><div id="stats"></div>
-<input id="aSearch" placeholder="ابحث في الإعلانات" oninput="renderAdmin()">
-<h4 id="formTitle">إضافة إعلان</h4>
-<input id="fTitle" placeholder="العنوان">
-<input id="fPrice" type="number" placeholder="السعر بالأوقية / يوم">
-<select id="fCity"></select><select id="fCat"></select>
-<textarea id="fDesc" placeholder="الوصف"></textarea>
-<input id="fImgs" type="file" accept="image/*" multiple>
-<div class="thumbs" id="fThumbs"></div>
-<button class="btn" onclick="saveAd()">حفظ الإعلان</button>
-<button class="btn btn2" onclick="resetForm()">إعلان جديد</button>
-<div id="adminList"></div>
-<button class="btn danger" onclick="logout()">خروج</button>
-<button class="btn btn2" onclick="closeM('adminM')">إغلاق</button>
-</div></div>
+const ADMIN_WHATSAPP = "22222829705";
+const PUBLISH_MSG = "السلام عليكم، عندي شي نبغي نأجرو وأريد نشر إعلان في منصة ISTAJIR.";
+const firebaseConfig = {
+  apiKey: "AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",
+  authDomain: "khidmati-393ac.firebaseapp.com",
+  projectId: "khidmati-393ac",
+  storageBucket: "khidmati-393ac.firebasestorage.app",
+  messagingSenderId: "855443179987",
+  appId: "1:855443179987:web:74ebdcb2be38b880520726"
+};
 
-<script>
-const firebaseConfig={apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"};
-const ADMIN_WHATSAPP="22222829705";
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore(),auth=firebase.auth(),col=db.collection("listings");
-const CITIES=["الكل","نواكشوط","نواذيبو","روصو","كيهيدي","أطار"];
-const CATS=["الكل","سيارات","ديار وشقق","آلات","مناسبات","أخرى"];
-let ads=[],city="الكل",cat="الكل",editId=null,editImgs=[];
-function chips(id,arr,fn){document.getElementById(id).innerHTML=arr.map(x=>`<div class="chip" onclick="${fn}('${x}')">${x}</div>`).join("")}
-chips("cities",CITIES,"setCity");chips("cats",CATS,"setCat");
-fCity.innerHTML=CITIES.slice(1).map(x=>`<option>${x}</option>`).join("");
-fCat.innerHTML=CATS.slice(1).map(x=>`<option>${x}</option>`).join("");
-function setCity(x){city=x;render()} function setCat(x){cat=x;render()}
-col.orderBy("createdAt","desc").onSnapshot(s=>{ads=s.docs.map(d=>({id:d.id,...d.data()}));render();renderAdmin()});
-function fmt(n){n=n||0;return n>=1000?(n/1000).toFixed(1)+"k":n}
-function render(){
- let t=q.value.trim();
- let list=ads.filter(a=>(city=="الكل"||a.city==city)&&(cat=="الكل"||a.cat==cat)&&(!t||(a.title+" "+a.desc).includes(t)));
- grid.innerHTML=list.map(a=>`<div class="card" onclick="openAd('${a.id}')">
- <div class="imgw"><img src="${(a.imgs||[])[0]||''}"><span class="views">👁 ${fmt(a.views)}</span></div>
- <div class="b"><b>${a.title||""}</b><br><small>${a.city||""}</small><br>
- <span class="price">${a.price||0} أوقية / يوم</span>
- <button class="wa" onclick="event.stopPropagation();waAd('${a.id}')">✆</button></div></div>`).join("")||"<p>لا توجد إعلانات بعد</p>";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const CATEGORIES = [
+  ["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],
+  ["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]
+];
+const PLANS = {7:150, 15:300, 30:500};
+const DAY = 86400000;
+const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e6f0ea"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="24" font-weight="bold">ISTAJIR • صورة غير مرفقة</text></svg>`);
+
+const DEMO_ADS = [
+  { id:"demo_01", isDemo:true, title:"تويوتا لاندكروزر V6 2025", category:"سيارات", district:"تفرغ زينة", price:8500, priceUnit:"يوم", phone:"22829705", description:"دفع رباعي نظيف، مناسب للسفر والمشاوير.", status:"active", realViews:12, viewCap:500, simViewsEnabled:true, durationDays:30, createdAt:Date.now()-10*DAY, expiresAt:Date.now()+20*DAY, images:[] },
+  { id:"demo_02", isDemo:true, title:"شقة مفروشة 3 غرف", category:"منازل وشقق", district:"لكصر", price:25000, priceUnit:"شهر", phone:"22829705", description:"قريبة من الخدمات، مكيفة بالكامل.", status:"rented", realViews:19, viewCap:460, simViewsEnabled:true, durationDays:30, createdAt:Date.now()-14*DAY, expiresAt:Date.now()+16*DAY, images:[] },
+  { id:"demo_03", isDemo:true, title:"هيونداي أكسنت اقتصادية", category:"سيارات", district:"عرفات", price:3200, priceUnit:"يوم", phone:"22829705", description:"اقتصادية في الوقود، تسليم يومي أو أسبوعي.", status:"active", realViews:6, viewCap:185, simViewsEnabled:true, durationDays:15, createdAt:Date.now()-5*DAY, expiresAt:Date.now()+10*DAY, images:[] },
+  { id:"demo_04", isDemo:true, title:"خيمة ومعدات مناسبات كاملة", category:"معدات مناسبات", district:"السبخة", price:6000, priceUnit:"يوم", phone:"22829705", description:"طاولات وكراسي وإنارة للحفلات والسهرات.", status:"unavailable", realViews:4, viewCap:95, simViewsEnabled:false, durationDays:7, createdAt:Date.now()-3*DAY, expiresAt:Date.now()+4*DAY, images:[] },
+  { id:"demo_05", isDemo:true, title:"مولد كهرباء 8 كيلوواط", category:"معدات", district:"الميناء", price:4500, priceUnit:"يوم", phone:"22829705", description:"يعمل بهدوء، مناسب للورش والمناسبات.", status:"active", realViews:8, viewCap:140, simViewsEnabled:true, durationDays:15, createdAt:Date.now()-6*DAY, expiresAt:Date.now()+9*DAY, images:[] },
+  { id:"demo_06", isDemo:true, title:"فيلا بإطلالة بحرية", category:"منازل وشقق", district:"تفرغ زينة", price:45000, priceUnit:"شهر", phone:"22829705", description:"فناء واسع وموقف لعدة سيارات.", status:"rented", realViews:25, viewCap:500, simViewsEnabled:true, durationDays:30, createdAt:Date.now()-20*DAY, expiresAt:Date.now()+10*DAY, images:[] },
+  { id:"demo_07", isDemo:true, title:"طقم ملحفة ودراعات للمناسبات", category:"ملابس", district:"عرفات", price:1800, priceUnit:"يوم", phone:"22829705", description:"مقاسات متعددة بحالة ممتازة.", status:"active", realViews:3, viewCap:72, simViewsEnabled:true, durationDays:7, createdAt:Date.now()-2*DAY, expiresAt:Date.now()+5*DAY, images:[] },
+  { id:"demo_08", isDemo:true, title:"صالة جلوس عصرية (فراش ومخدات)", category:"أثاث", district:"دار النعيم", price:3500, priceUnit:"أسبوع", phone:"22829705", description:"مناسبة للجلسات العائلية والضيوف.", status:"active", realViews:5, viewCap:120, simViewsEnabled:true, durationDays:15, createdAt:Date.now()-4*DAY, expiresAt:Date.now()+11*DAY, images:[] },
+  { id:"demo_09", isDemo:true, title:"كاميرا تصوير احترافية + عدسة", category:"أجهزة", district:"لكصر", price:2500, priceUnit:"يوم", phone:"22829705", description:"لتغطية الفعاليات والصور التجارية.", status:"unavailable", realViews:2, viewCap:64, simViewsEnabled:false, durationDays:7, createdAt:Date.now()-2*DAY, expiresAt:Date.now()+5*DAY, images:[] },
+  { id:"demo_10", isDemo:true, title:"تويوتا هايلكس للنقل الخفيف", category:"سيارات", district:"نواذيبو", price:6500, priceUnit:"يوم", phone:"22829705", description:"صندوق خلفي قوي للبضائع والمعدات.", status:"active", realViews:11, viewCap:240, simViewsEnabled:true, durationDays:30, createdAt:Date.now()-11*DAY, expiresAt:Date.now()+19*DAY, images:[] },
+  { id:"demo_11", isDemo:true, title:"استوديو قريب من السوق", category:"منازل وشقق", district:"تيارت", price:9000, priceUnit:"شهر", phone:"22829705", description:"مناسب لشخص واحد أو زيارة قصيرة.", status:"rented", realViews:9, viewCap:195, simViewsEnabled:true, durationDays:30, createdAt:Date.now()-12*DAY, expiresAt:Date.now()+18*DAY, images:[] },
+  { id:"demo_12", isDemo:true, title:"سقالات ومعدات بناء", category:"معدات", district:"توجنين", price:5000, priceUnit:"أسبوع", phone:"22829705", description:"جاهزة للتسليم الفوري في نواكشوط.", status:"active", realViews:4, viewCap:110, simViewsEnabled:true, durationDays:15, createdAt:Date.now()-3*DAY, expiresAt:Date.now()+12*DAY, images:[] },
+  { id:"demo_13", isDemo:true, title:"دراجة توصيل سريعة", category:"دراجات", district:"عرفات", price:1200, priceUnit:"يوم", phone:"22829705", description:"صيانة حديثة وخوذة مرفقة.", status:"active", realViews:7, viewCap:88, simViewsEnabled:true, durationDays:7, createdAt:Date.now()-4*DAY, expiresAt:Date.now()+3*DAY, images:[] },
+  { id:"demo_14", isDemo:true, title:"جهاز عرض (بروجكتور) + شاشة", category:"أجهزة", district:"الرياض", price:2200, priceUnit:"يوم", phone:"22829705", description:"مناسب للعروض والمباريات الجماعية.", status:"rented", realViews:6, viewCap:155, simViewsEnabled:true, durationDays:15, createdAt:Date.now()-7*DAY, expiresAt:Date.now()+8*DAY, images:[] },
+  { id:"demo_15", isDemo:true, title:"سيارة عائلة سيدان للإيجار", category:"سيارات", district:"كيفه", price:4200, priceUnit:"يوم", phone:"22829705", description:"مريحة للطرق الطويلة وتكييف ممتاز.", status:"unavailable", realViews:1, viewCap:52, simViewsEnabled:false, durationDays:7, createdAt:Date.now()-1*DAY, expiresAt:Date.now()+6*DAY, images:[] }
+];
+
+let ads = [], cat = "الكل", onlyAvail = false, user = null, images = [], editingId = null, editImages = [];
+let savedIds = JSON.parse(localStorage.getItem("istajir_saved") || "[]");
+let showDemoAds = localStorage.getItem("istajir_show_demo") !== "0";
+let activeTab = "home", detailAdId = null, galleryIdx = 0;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanPhone = p => {
+  const d = String(p || "").replace(/\D/g, "").replace(/^(00222|222)/, "");
+  return d ? "222" + d : ADMIN_WHATSAPP;
+};
+const toMs = v => v?.toMillis ? v.toMillis() : (Number(v) || 0);
+const expired = ad => { const exp = toMs(ad.expiresAt); return exp > 0 && exp < Date.now(); };
+const daysLeft = ad => { const exp = toMs(ad.expiresAt); return exp ? Math.max(0, Math.ceil((exp - Date.now()) / DAY)) : 0; };
+
+function getAdViewCap(ad){
+  if(Number(ad.viewCap) > 0) return Number(ad.viewCap);
+  const caps = [40, 50, 75, 100, 140, 220, 350, 500];
+  const s = String(ad.id || ad.title || "istajir");
+  let h = 0;
+  for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000;
+  return caps[h % caps.length];
 }
-function waAd(id){let a=ads.find(x=>x.id==id);col.doc(id).update({waClicks:firebase.firestore.FieldValue.increment(1)}).catch(()=>{});
- let msg=`السلام، شفت إعلانك في ISTAJIR: ${a.title} بـ ${a.price} أوقية/يوم. مزال متوفر؟`;
- open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`)}
-function openAd(id){let a=ads.find(x=>x.id==id);col.doc(id).update({views:firebase.firestore.FieldValue.increment(1)}).catch(()=>{});
- detail.innerHTML=`<img class="main" id="mainImg" src="${(a.imgs||[])[0]||''}">
- <div class="thumbs">${(a.imgs||[]).map(s=>`<img src="${s}" onclick="mainImg.src=this.src">`).join("")}</div>
- <h3>${a.title}</h3><p class="price">${a.price} أوقية / يوم</p><p>${a.city} | ${a.cat}</p><p>${a.desc||""}</p>
- <button class="btn" onclick="waAd('${a.id}')">تواصل واتساب</button>
- <button class="btn btn2" onclick="closeM('detailM')">إغلاق</button>`;openM("detailM")}
-function rentMine(){open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent("السلام، عندي شي نبغي نأجرو في ISTAJIR")}`)}
-function openM(id){document.getElementById(id).style.display="block"}
-function closeM(id){document.getElementById(id).style.display="none"}
-async function sendReport(){
- try{await auth.signInWithEmailAndPassword(r1.value.trim(),r2.value);
-  closeM("reportM");openM("adminM");renderAdmin();
- }catch(e){alert("تم استلام بلاغك، شكرا لك");closeM("reportM")}
- r1.value=r2.value=r3.value="";
+function getSimulatedViews(ad){
+  if(ad.simViewsEnabled === false) return 0;
+  const cap = getAdViewCap(ad);
+  const createdMs = toMs(ad.createdAt) || Date.now();
+  const days = Number(ad.durationDays || 7);
+  const expiresMs = toMs(ad.expiresAt) || (createdMs + days * DAY);
+  const totalDuration = Math.max(60000, expiresMs - createdMs);
+  const elapsed = Math.max(0, Date.now() - createdMs);
+  const ratio = Math.min(1, elapsed / totalDuration);
+  const floor = Math.min(3, Math.floor(cap * 0.05));
+  const eased = Math.pow(ratio, 0.85);
+  return Math.min(cap, Math.round(floor + (cap - floor) * eased));
 }
-function logout(){auth.signOut();closeM("adminM")}
-function renderAdmin(){
- if(!auth.currentUser)return;
- let tv=ads.reduce((s,a)=>s+(a.views||0),0),tw=ads.reduce((s,a)=>s+(a.waClicks||0),0);
- stats.innerHTML=`<div class="row">👁 مجموع المشاهدات: <b>${tv}</b><br>✆ مجموع ضغطات الواتساب: <b>${tw}</b></div>`;
- let t=(aSearch.value||"").trim();
- adminList.innerHTML=[...ads].sort((a,b)=>(b.views||0)-(a.views||0))
- .filter(a=>!t||a.title.includes(t))
- .map(a=>`<div class="row"><b>${a.title}</b><br>👁 ${a.views||0} | ✆ ${a.waClicks||0}<br>
- <button onclick="editAd('${a.id}')">تعديل</button>
- <button onclick="delAd('${a.id}')">حذف</button></div>`).join("");
+function getRealViews(ad){ return Number(ad.realViews ?? ad.views ?? 0); }
+function getDisplayViews(ad){
+  const real = getRealViews(ad);
+  if(ad.simViewsEnabled === false) return real;
+  const cap = getAdViewCap(ad);
+  const sim = getSimulatedViews(ad);
+  return Math.max(real, Math.min(cap, sim) + Math.min(real, 20));
 }
-function shrink(file){return new Promise(res=>{let img=new Image();img.onload=()=>{let c=document.createElement("canvas"),s=Math.min(1,900/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};img.src=URL.createObjectURL(file)})}
-fImgs.onchange=async()=>{for(let f of fImgs.files)editImgs.push(await shrink(f));showThumbs()};
-function showThumbs(){fThumbs.innerHTML=editImgs.map((s,i)=>`<img src="${s}" title="اضغط للحذف" onclick="editImgs.splice(${i},1);showThumbs()">`).join("")}
-async function saveAd(){
- let data={title:fTitle.value,price:+fPrice.value,city:fCity.value,cat:fCat.value,desc:fDesc.value,imgs:editImgs};
- if(editId)await col.doc(editId).update(data);
- else await col.add({...data,views:0,waClicks:0,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
- alert("تم الحفظ");resetForm();
+function getAllPublicAds(){ return showDemoAds ? [...ads, ...DEMO_ADS] : [...ads]; }
+
+const waHref = "https://wa.me/" + ADMIN_WHATSAPP + "?text=" + encodeURIComponent(PUBLISH_MSG);
+$("publishBtn").href = waHref;
+$("bannerPublishBtn").href = waHref;
+$("navPublish").href = waHref;
+
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.add("hidden"), 2500);
 }
-function editAd(id){let a=ads.find(x=>x.id==id);editId=id;editImgs=[...(a.imgs||[])];
- fTitle.value=a.title;fPrice.value=a.price;fCity.value=a.city;fCat.value=a.cat;fDesc.value=a.desc||"";
- formTitle.textContent="تعديل: "+a.title;showThumbs();scrollTo(0,0)}
-function delAd(id){if(confirm("حذف الإعلان؟"))col.doc(id).delete()}
-function resetForm(){editId=null;editImgs=[];fTitle.value=fPrice.value=fDesc.value="";fThumbs.innerHTML="";formTitle.textContent="إضافة إعلان"}
-</script>
-</body>
-</html>
+
+function drawCats(){
+  $("cats").innerHTML = CATEGORIES.map(([name,ico]) =>
+    `<button class="catChip ${name===cat?'active':''}" onclick="setCat('${name}')"><div class="catIcon">${ico}</div><span>${name}</span></button>`
+  ).join("");
+}
+drawCats();
+$("fCategory").innerHTML = CATEGORIES.slice(1).map(([c])=>`<option>${c}</option>`).join("");
+
+window.setCat = c => { cat = c; drawCats(); renderHome(); };
+window.focusCategory = c => { cat = c; drawCats(); renderHome(); $("allTitle").scrollIntoView({behavior:"smooth"}); };
+window.toggleOnlyAvailable = () => { onlyAvail = !onlyAvail; toast(onlyAvail ? "عرض المتاح فقط" : "عرض الكل"); renderHome(); };
+window.toggleDemoAds = () => {
+  showDemoAds = !showDemoAds;
+  localStorage.setItem("istajir_show_demo", showDemoAds ? "1" : "0");
+  toast(showDemoAds ? "تم إظهار 15 إعلاناً افتراضياً" : "تم إخفاء الإعلانات الافتراضية");
+  renderHome();
+};
+$("search").oninput = renderHome;
+
+function cardHtml(ad){
+  const isRented = ad.status === "rented";
+  const isUnavailable = ad.status === "unavailable";
+  const isBlocked = isRented || isUnavailable;
+  const statusText = isRented ? "محجوز / مستأجر" : (isUnavailable ? "غير متوفر" : "متاح");
+  const statusColor = isBlocked ? "var(--red)" : "var(--g700)";
+  const imgs = Array.isArray(ad.images) && ad.images.length ? ad.images : [FALLBACK_IMG];
+  const isSaved = savedIds.includes(ad.id);
+  const views = getDisplayViews(ad);
+  const waUrl = `https://wa.me/${cleanPhone(ad.phone)}?text=${encodeURIComponent("السلام عليكم، شفت إعلانك في ISTAJIR: " + (ad.title || ""))}`;
+  return `<article class="card">
+    <div class="viewsTopBar">
+      <span class="viewsPill">👁 ${views.toLocaleString()} مشاهدة</span>
+      <span style="color:${statusColor}">${statusText}</span>
+    </div>
+    <div class="imgWrap" onclick="openDetail('${ad.id}')">
+      <img src="${esc(imgs[0])}" alt="${esc(ad.title)}" onerror="this.src='${FALLBACK_IMG}'">
+      ${imgs.length>1?`<span class="imgCount">1/${imgs.length}</span>`:""}
+    </div>
+    <div class="cardBody">
+      <h4 class="cardTitle" onclick="openDetail('${ad.id}')">${esc(ad.title)}</h4>
+      <div class="meta">📍 ${esc(ad.district||"")} · ${esc(ad.category||"")}</div>
+      <div class="priceRow">
+        <span class="price">${esc(ad.price)} أوقية <small style="font-size:12px;color:var(--muted)">/ ${esc(ad.priceUnit||"يوم")}</small></span>
+        <button class="secBtn" style="padding:4px 9px" onclick="toggleSave('${ad.id}')">${isSaved?"🔖":"🤍"}</button>
+      </div>
+      ${isBlocked ? `<button class="waBtn off" disabled>${statusText}</button>` : `<a class="waBtn" target="_blank" rel="noopener noreferrer" href="${waUrl}">تواصل واتساب</a>`}
+    </div>
+  </article>`;
+}
+
+onSnapshot(query(collection(db,"ads"), orderBy("createdAt","desc")), snap => {
+  ads = snap.docs.map(d => ({id:d.id, ...d.data()}));
+  renderHome(); renderAdmin();
+});
+
+function renderHome(){
+  const q = $("search").value.trim().toLowerCase();
+  const dist = $("districtFilter").value;
+  const base = getAllPublicAds().filter(ad => ad.status !== "stopped" && !expired(ad));
+  const cars = base.filter(ad => ad.category === "سيارات").slice(0, 6);
+  const homes = base.filter(ad => ad.category === "منازل وشقق").slice(0, 6);
+  $("carsRail").innerHTML = cars.map(cardHtml).join("") || `<p class="meta">لا توجد سيارات مميزة حالياً</p>`;
+  $("homesRail").innerHTML = homes.map(cardHtml).join("") || `<p class="meta">لا توجد ديار للكراء حالياً</p>`;
+
+  let list = base.filter(ad =>
+    (cat === "الكل" || ad.category === cat) &&
+    (dist === "الكل" || (ad.district || "").includes(dist)) &&
+    (!onlyAvail || (ad.status !== "rented" && ad.status !== "unavailable")) &&
+    (!q || (ad.title + " " + ad.category + " " + ad.district + " " + (ad.description||"")).toLowerCase().includes(q))
+  );
+  if(activeTab === "saved") list = list.filter(ad => savedIds.includes(ad.id));
+  $("allTitle").textContent = activeTab === "saved" ? "المحفوظات" : (cat === "الكل" ? "كل الإعلانات" : cat);
+  $("activeCount").textContent = list.length + " إعلان نشط";
+  $("grid").innerHTML = list.map(cardHtml).join("") || `<p class="meta">لا توجد إعلانات مطابقة حالياً</p>`;
+}
+
+window.toggleSave = id => {
+  savedIds = savedIds.includes(id) ? savedIds.filter(x=>x!==id) : [...savedIds, id];
+  localStorage.setItem("istajir_saved", JSON.stringify(savedIds));
+  toast(savedIds.includes(id) ? "تمت الإضافة للمحفوظات" : "تمت الإزالة من المحفوظات");
+  renderHome();
+};
+
+window.openDetail = id => {
+  const ad = getAllPublicAds().find(a=>a.id===id); if(!ad) return;
+  detailAdId = id; galleryIdx = 0; drawDetail(); $("detailModal").classList.remove("hidden");
+
+  const key = "istajir_viewed_" + id;
+  if(!sessionStorage.getItem(key)){
+    sessionStorage.setItem(key, "1");
+    ad.realViews = getRealViews(ad) + 1;
+    renderHome();
+    if(!ad.isDemo){
+      updateDoc(doc(db,"ads",id), { realViews: increment(1) }).catch(console.warn);
+    }
+  }
+};
+function drawDetail(){
+  const ad = getAllPublicAds().find(a=>a.id===detailAdId); if(!ad) return;
+  const imgs = Array.isArray(ad.images) && ad.images.length ? ad.images : [FALLBACK_IMG];
+  const isBlocked = ad.status === "rented" || ad.status === "unavailable";
+  const statusText = ad.status === "rented" ? "محجوز / مستأجر" : (ad.status === "unavailable" ? "غير متوفر" : "متاح");
+  const waUrl = `https://wa.me/${cleanPhone(ad.phone)}?text=${encodeURIComponent("السلام عليكم، شفت إعلانك في ISTAJIR: " + (ad.title || ""))}`;
+  $("detailCard").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">${esc(ad.title)}</h3>
+      <button class="secBtn" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="galleryStage">
+      <img src="${esc(imgs[galleryIdx]||imgs[0])}" onerror="this.src='${FALLBACK_IMG}'">
+      ${imgs.length>1?`<div class="galleryNav"><button onclick="moveGal(-1)">›</button><span style="color:#fff;font-weight:800;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:999px">${galleryIdx+1}/${imgs.length}</span><button onclick="moveGal(1)">‹</button></div>`:""}
+    </div>
+    <p class="meta">👁 ${getDisplayViews(ad).toLocaleString()} مشاهدة · 📍 ${esc(ad.district||"")} · ${esc(ad.category||"")} · ${statusText}</p>
+    <p class="price">${esc(ad.price)} أوقية / ${esc(ad.priceUnit||"يوم")}</p>
+    <p style="line-height:1.7">${esc(ad.description||"لا يوجد وصف إضافي.")}</p>
+    ${isBlocked?`<button class="waBtn off" disabled>${statusText}</button>`:`<a class="waBtn" target="_blank" rel="noopener noreferrer" href="${waUrl}">تواصل واتساب</a>`}
+  `;
+}
+window.moveGal = d => {
+  const ad = getAllPublicAds().find(a=>a.id===detailAdId); if(!ad?.images?.length) return;
+  galleryIdx = (galleryIdx + d + ad.images.length) % ad.images.length; drawDetail();
+};
+window.closeDetail = () => { detailAdId = null; $("detailModal").classList.add("hidden"); };
+
+window.switchTab = tab => {
+  activeTab = tab;
+  $("homeView").classList.toggle("hidden", tab === "admin");
+  $("loginView").classList.add("hidden");
+  $("adminView").classList.toggle("hidden", tab !== "admin");
+  ["navHome","navBrowse","navSaved","navAdmin"].forEach(id=>$(id).classList.remove("active"));
+  if(tab==="home") $("navHome").classList.add("active");
+  if(tab==="browse"){ $("navBrowse").classList.add("active"); $("allTitle").scrollIntoView({behavior:"smooth"}); }
+  if(tab==="saved"){ $("navSaved").classList.add("active"); renderHome(); }
+  if(tab==="admin") $("navAdmin").classList.add("active");
+};
+window.openAdminNav = () => {
+  $("homeView").classList.add("hidden");
+  $(user ? "adminView" : "loginView").classList.remove("hidden");
+  ["navHome","navBrowse","navSaved","navAdmin"].forEach(id=>$(id).classList.remove("active"));
+  $("navAdmin").classList.add("active");
+};
+onAuthStateChanged(auth, u => {
+  user = u;
+  if(u && !$("loginView").classList.contains("hidden")){ $("loginView").classList.add("hidden"); $("adminView").classList.remove("hidden"); }
+});
+window.login = async () => { try{ await signInWithEmailAndPassword(auth,$("email").value,$("password").value); }catch{ $("loginMsg").textContent="البريد أو كلمة السر غير صحيحة"; } };
+window.logout = async () => { await signOut(auth); switchTab("home"); };
+
+function compress(file){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 720 / (img.width || 720));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, img.width * scale); c.height = Math.max(1, img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.62));
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
+function drawThumbs(elId, arr, delFn){
+  $(elId).innerHTML = arr.map((src,i)=>`<div class="thumbBox"><img src="${esc(src)}"><button type="button" class="thumbDel" onclick="${delFn}(${i})">×</button></div>`).join("");
+}
+window.handleImages = async e => {
+  images = [];
+  for(const f of [...e.target.files].slice(0,3)) images.push(await compress(f));
+  drawThumbs("thumbs", images, "delNewImg");
+};
+window.delNewImg = i => { images.splice(i,1); drawThumbs("thumbs", images, "delNewImg"); };
+
+window.publish = async e => {
+  e.preventDefault();
+  const days = Number($("fDays").value);
+  const capVal = Number($("fViewCap").value);
+  const data = {
+    title:$("fTitle").value.trim(), category:$("fCategory").value, district:$("fDistrict").value.trim(),
+    price:Number($("fPrice").value), priceUnit:$("fUnit").value, phone:cleanPhone($("fPhone").value).replace(/^222/,""),
+    description:$("fDesc").value.trim(), images, status:"active", durationDays:days, paidAmount:PLANS[days],
+    realViews:0, viewCap:capVal > 0 ? capVal : null, simViewsEnabled:true,
+    createdAt:serverTimestamp(), expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)
+  };
+  const ref = await addDoc(collection(db,"ads"), data);
+  await addDoc(collection(db,"payments"), {adId:ref.id,title:data.title,phone:data.phone,amount:PLANS[days],days,createdAt:serverTimestamp()});
+  e.target.reset(); images=[]; $("thumbs").innerHTML=""; toast("تم نشر الإعلان");
+};
+
+window.openEdit = id => {
+  const ad = ads.find(a=>a.id===id); if(!ad) return;
+  editingId = id; editImages = [...(ad.images||[])];
+  $("eCategory").innerHTML = CATEGORIES.slice(1).map(([c])=>`<option ${c===ad.category?"selected":""}>${c}</option>`).join("");
+  $("eTitle").value = ad.title||""; $("eDistrict").value = ad.district||""; $("ePrice").value = ad.price||"";
+  $("eUnit").value = ad.priceUnit||"يوم"; $("ePhone").value = ad.phone||""; $("eDesc").value = ad.description||"";
+  $("eViewCap").value = ad.viewCap || "";
+  drawThumbs("eThumbs", editImages, "delEditImg");
+  $("editModal").
