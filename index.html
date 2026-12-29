@@ -50,6 +50,7 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .trendBadge.normal{background:#eef2f0;color:#475569}
 .wa{float:left;background:#22c55e;color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;margin-top:6px}
 .wa.off{background:#cbd5e1;color:#475569;cursor:not-allowed}
+.loadMoreBar{grid-column:1/-1;text-align:center;padding:14px;color:#0b5d3b;font-weight:800;font-size:13px;background:#e7f6ee;border:1px solid #cce6d8;border-radius:14px;margin-top:4px}
 
 .jobBanner{background:linear-gradient(135deg,#0b5d3b,#128053);color:#fff;border-radius:18px;padding:15px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .jobBanner b{display:block;font-size:16px}.jobBanner small{opacity:.92;font-size:12.5px}
@@ -73,6 +74,10 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .stats b{display:block;font-size:20px;color:#0b5d3b}
 .row{background:#fff;border:1px solid #e2ebe6;border-radius:16px;padding:12px;margin:10px 0}
 .row img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+.demoRow{display:flex;align-items:center;gap:10px;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:10px;margin:8px 0}
+.demoRow img{width:68px;height:68px;object-fit:cover;border-radius:10px;flex:0 0 68px;background:#eef5fb}
+.demoRowInfo{flex:1;min-width:0}
+.demoRowActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .actRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .actRow button{border:1px solid #d5dfd9;background:#fff;color:#13221c;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:9;overflow:auto;padding:16px}
@@ -105,7 +110,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 @keyframes splashTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .splashSkip{border:0;background:#fff;color:#0b5d3b;font-weight:900;padding:10px 22px;border-radius:14px;cursor:pointer;font-size:14px}
 
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerContent{max-width:64%}.banner b{font-size:17.5px}.splashTitle{font-size:23px}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerContent{max-width:64%}.banner b{font-size:17.5px}.splashTitle{font-size:23px}.demoRow{flex-wrap:wrap}}
 </style></head><body>
 
 <div class="splash" id="splashScreen">
@@ -156,7 +161,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </div>
 
 <h3 id="listTitle">الأحدث أولاً ✨</h3>
-<div class="grid" id="grid"><p class="meta">جاري تحميل الإعلانات...</p></div>
+<div class="grid" id="grid"></div>
 </main>
 
 <section class="wrap hidden" id="jobsView">
@@ -168,7 +173,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <button class="jobWaBtn" onclick="openJobsWhatsapp()">✆ واتساب التوظيف</button>
   </div>
   <input class="search" id="jobQ" placeholder="ابحث في الوظائف..." oninput="renderJobs()">
-  <div id="jobsList"><p class="meta">لا توجد وظائف منشورة حالياً.</p></div>
+  <div id="jobsList"></div>
 </section>
 
 <section class="wrap hidden" id="termsView"><div class="panel">
@@ -197,6 +202,19 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div class="stats">
 <div>نشط<b id="stActive">0</b></div><div>محجوز/مستأجر<b id="stRented">0</b></div>
 <div>منتهي<b id="stExpired">0</b></div><div>الكل<b id="stAll">0</b></div></div>
+
+<div class="panel" id="demoImgsPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h3 style="margin:0">صور الإعلانات الافتراضية (30 دائمة)</h3>
+    <span class="meta" id="demoRemainingBadge">30 متبقٍ</span>
+  </div>
+  <p class="meta">اختر صورة واحدة لكل إعلان واضغط «حفظ»؛ سيُحفظ مباشرة ويختفي من هذه القائمة ليظهر في شاشة تسوّق.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <button type="button" class="actRow" onclick="setDemoFilter('pending')" style="border:1px solid #0b5d3b;background:#e7f6ee;color:#0b5d3b;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">المتبقي بدون صورة</button>
+    <button type="button" class="actRow" onclick="setDemoFilter('done')" style="border:1px solid #d5dfd9;background:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">المكتملة (لتغيير صورة)</button>
+  </div>
+  <div id="demoImgsList"></div>
+</div>
 
 <div class="panel" id="splashAdminPanel">
   <h3>تحكم خلفية الشاشة الخضراء (صور عمودية متحركة)</h3>
@@ -298,9 +316,10 @@ import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
-const DAY=86400000,MINUTE=60000,STEP_MS=15000;
+const DAY=86400000,MINUTE=60000,STEP_MS=15000,ROTATE_MS=30000;
 const PEAK_KEY="istajir_peak_views";
 const SPLASH_CACHE_KEY="istajir_splash_cache";
+const DEMO_IMGS_CACHE_KEY="istajir_demo_imgs_cache";
 
 function makeUniformBgImg(label,emoji){
   return "data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8f3fc"/><stop offset="100%" stop-color="#d4e8f9"/></linearGradient></defs><rect width="600" height="420" fill="url(#bg)"/><circle cx="300" cy="175" r="88" fill="#ffffff" opacity=".88"/><text x="300" y="205" text-anchor="middle" font-size="84">${emoji}</text><text x="300" y="325" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="28" font-weight="bold">${label}</text></svg>`);
@@ -309,37 +328,37 @@ const FALLBACK_IMG=makeUniformBgImg("ISTAJIR","🛍️");
 const SPLASH_FALLBACK=makeUniformBgImg("دخل إضافي","💰");
 
 const DEMO_ADS=[
-  {id:"d1",title:"قلادة ذهبية فاخرة",category:"ملابس",district:"تفرغ زينة",price:1000,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"قلادة ذهبية أنيقة للمناسبات",img:makeUniformBgImg("قلادة ذهبية","📿")},
-  {id:"d2",title:"ملحفة عصرية للإيجار",category:"ملابس",district:"لكصر",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"ملحفة راقية بحالة ممتازة",img:makeUniformBgImg("ملحفة","👗")},
-  {id:"d3",title:"سيارة كورولا هايبرد",category:"سيارات",district:"تفرغ زينة",price:1800,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"اقتصادية ومريحة للتنقل اليومي",img:makeUniformBgImg("كورولا هايبرد","🚗")},
-  {id:"d4",title:"تويوتا RAV4 2025",category:"سيارات",district:"تفرغ زينة",price:2500,unit:"إيجار يومي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"دفع رباعي حديث ومكيف",img:makeUniformBgImg("RAV4 2025","🚙")},
-  {id:"d5",title:"ساعة رولكس كلاسيك",category:"أجهزة",district:"لكصر",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"إطلالة فاخرة للمناسبات",img:makeUniformBgImg("ساعة رولكس","⌚")},
-  {id:"d6",title:"تيشيرت فاخر",category:"ملابس",district:"السبخة",price:200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"خامة قطنية مريحة",img:makeUniformBgImg("تيشيرت فاخر","👕")},
-  {id:"d7",title:"سروال أنيق",category:"ملابس",district:"عرفات",price:150,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"قصة حديثة ومناسبة للعمل",img:makeUniformBgImg("سروال أنيق","👖")},
-  {id:"d8",title:"شاحنة (كميون) نقل",category:"معدات",district:"الميناء",price:3000,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"لنقل البضائع والأحمال الثقيلة",img:makeUniformBgImg("كميون نقل","🚚")},
-  {id:"d9",title:"سائق (شوفير) محترف",category:"خدمات",district:"تفرغ زينة",price:1000,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"خبرة في الطرق الداخلية والخارجية",img:makeUniformBgImg("شوفير","🧑‍✈️")},
-  {id:"d10",title:"منزل فاخر في تفرغ زينة",category:"منازل وشقق",district:"تفرغ زينة",price:20000,unit:"إيجار شهري",status:"reserved",phone:ADMIN_WHATSAPP,desc:"فيلا واسعة بموقع مميز",img:makeUniformBgImg("منزل تفرغ زينة","🏡")},
-  {id:"d11",title:"منزل في عرفات",category:"منازل وشقق",district:"عرفات",price:300,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"سكن عملي ومناسب للعائلات",img:makeUniformBgImg("منزل عرفات","🏠")},
-  {id:"d12",title:"دراجة نارية حديثة",category:"دراجات",district:"الميناء",price:1200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"سريعة واقتصادية في الزحمة",img:makeUniformBgImg("دراجة نارية","🏍️")},
-  {id:"d13",title:"دراجة رباعية (ATV)",category:"دراجات",district:"نواذيبو",price:1200,unit:"إيجار بالساعة",status:"active",phone:ADMIN_WHATSAPP,desc:"ممتعة للشواطئ والرمال",img:makeUniformBgImg("رباعية العجل","quad")},
-  {id:"d14",title:"فستان سهرة نسائي",category:"ملابس",district:"تفرغ زينة",price:900,unit:"إيجار يومي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"تصميم راقٍ للأعراس",img:makeUniformBgImg("فستان سهرة","💃")},
-  {id:"d15",title:"بدلة رجالية رسمية",category:"ملابس",district:"لكصر",price:700,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مقاس قياسي نظيف ومكوي",img:makeUniformBgImg("بدلة رجالية","🤵")},
-  {id:"d16",title:"حذاء جلدي أنيق",category:"ملابس",district:"عرفات",price:250,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مريح للمناسبات والدوام",img:makeUniformBgImg("حذاء أنيق","👞")},
-  {id:"d17",title:"كعب نسائي للمناسبات",category:"ملابس",district:"تفرغ زينة",price:300,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"إطلالة مميزة",img:makeUniformBgImg("نعل نسائي","👠")},
-  {id:"d18",title:"خيمة مناسبات متكاملة",category:"معدات مناسبات",district:"كيفه",price:2200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مناسبة للجلسات والحفلات",img:makeUniformBgImg("معدات مناسبات","⛺")},
-  {id:"d19",title:"طقم كنب للجلوس",category:"أثاث",district:"السبخة",price:1400,unit:"إيجار أسبوعي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"مريح ونظيف",img:makeUniformBgImg("أثاث","🛋️")},
-  {id:"d20",title:"كاميرا تصوير احترافية",category:"أجهزة",district:"تفرغ زينة",price:1100,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"تصوير عالي الدقة",img:makeUniformBgImg("كاميرا","📷")},
-  {id:"d21",title:"مولد كهربائي صغير",category:"معدات",district:"الميناء",price:1500,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"تشغيل ثابت وموثوق",img:makeUniformBgImg("مولد كهربائي","⚙️")},
-  {id:"d22",title:"شقة مفروشة",category:"منازل وشقق",district:"لكصر",price:1200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"جاهزة للسكن الفوري",img:makeUniformBgImg("شقة مفروشة","🏢")},
-  {id:"d23",title:"سيارة هاتشباك عملية",category:"سيارات",district:"عرفات",price:1400,unit:"إيجار يومي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"سهلة الركن والاستخدام",img:makeUniformBgImg("سيارة عملية","🚘")},
-  {id:"d24",title:"سماعات صوت للحفلات",category:"معدات مناسبات",district:"نواذيبو",price:950,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"صوت نقي وقوي",img:makeUniformBgImg("سماعات","🔊")},
-  {id:"d25",title:"طاولة ضيافة",category:"أثاث",district:"كيفه",price:400,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"عملية للفعاليات",img:makeUniformBgImg("طاولة ضيافة","🪑")},
-  {id:"d26",title:"جهاز عرض (بروجكتور)",category:"أجهزة",district:"تفرغ زينة",price:800,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"مناسب للعروض والاجتماعات",img:makeUniformBgImg("بروجكتور","📽️")},
-  {id:"d27",title:"دراعة مطرزة",category:"ملابس",district:"نواذيبو",price:600,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"طابع تقليدي أنيق",img:makeUniformBgImg("دراعة","👘")},
-  {id:"d28",title:"حقيبة سفر متينة",category:"أخرى",district:"الميناء",price:250,unit:"إيجار أسبوعي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"سعة كبيرة للرحلات",img:makeUniformBgImg("حقيبة سفر","🧳")},
-  {id:"d29",title:"دراجة هوائية رياضية",category:"دراجات",district:"تفرغ زينة",price:300,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مناسبة للتمارين الصباحية",img:makeUniformBgImg("دراجة هوائية","🚲")},
-  {id:"d30",title:"خدمة تنظيف منزلية",category:"خدمات",district:"عرفات",price:850,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"فريق منظم وسريع",img:makeUniformBgImg("خدمات","🧰")}
-].map((x,i)=>({...x,imgs:[x.img],views:25+i*12,createdAt:Date.now()-i*3600000}));
+  {id:"d1",title:"قلادة ذهبية فاخرة",category:"ملابس",district:"تفرغ زينة",price:1000,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"قلادة ذهبية أنيقة للمناسبات",emoji:"📿"},
+  {id:"d2",title:"ملحفة عصرية للإيجار",category:"ملابس",district:"لكصر",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"ملحفة راقية بحالة ممتازة",emoji:"👗"},
+  {id:"d3",title:"سيارة كورولا هايبرد",category:"سيارات",district:"تفرغ زينة",price:1800,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"اقتصادية ومريحة للتنقل اليومي",emoji:"🚗"},
+  {id:"d4",title:"تويوتا RAV4 2025",category:"سيارات",district:"تفرغ زينة",price:2500,unit:"إيجار يومي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"دفع رباعي حديث ومكيف",emoji:"🚙"},
+  {id:"d5",title:"ساعة رولكس كلاسيك",category:"أجهزة",district:"لكصر",price:500,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"إطلالة فاخرة للمناسبات",emoji:"⌚"},
+  {id:"d6",title:"تيشيرت فاخر",category:"ملابس",district:"السبخة",price:200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"خامة قطنية مريحة",emoji:"👕"},
+  {id:"d7",title:"سروال أنيق",category:"ملابس",district:"عرفات",price:150,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"قصة حديثة ومناسبة للعمل",emoji:"👖"},
+  {id:"d8",title:"شاحنة (كميون) نقل",category:"معدات",district:"الميناء",price:3000,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"لنقل البضائع والأحمال الثقيلة",emoji:"🚚"},
+  {id:"d9",title:"سائق (شوفير) محترف",category:"خدمات",district:"تفرغ زينة",price:1000,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"خبرة في الطرق الداخلية والخارجية",emoji:"🧑‍✈️"},
+  {id:"d10",title:"منزل فاخر في تفرغ زينة",category:"منازل وشقق",district:"تفرغ زينة",price:20000,unit:"إيجار شهري",status:"reserved",phone:ADMIN_WHATSAPP,desc:"فيلا واسعة بموقع مميز",emoji:"🏡"},
+  {id:"d11",title:"منزل في عرفات",category:"منازل وشقق",district:"عرفات",price:300,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"سكن عملي ومناسب للعائلات",emoji:"🏠"},
+  {id:"d12",title:"دراجة نارية حديثة",category:"دراجات",district:"الميناء",price:1200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"سريعة واقتصادية في الزحمة",emoji:"🏍️"},
+  {id:"d13",title:"دراجة رباعية (ATV)",category:"دراجات",district:"نواذيبو",price:1200,unit:"إيجار بالساعة",status:"active",phone:ADMIN_WHATSAPP,desc:"ممتعة للشواطئ والرمال",emoji:"quad"},
+  {id:"d14",title:"فستان سهرة نسائي",category:"ملابس",district:"تفرغ زينة",price:900,unit:"إيجار يومي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"تصميم راقٍ للأعراس",emoji:"💃"},
+  {id:"d15",title:"بدلة رجالية رسمية",category:"ملابس",district:"لكصر",price:700,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مقاس قياسي نظيف ومكوي",emoji:"🤵"},
+  {id:"d16",title:"حذاء جلدي أنيق",category:"ملابس",district:"عرفات",price:250,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مريح للمناسبات والدوام",emoji:"👞"},
+  {id:"d17",title:"كعب نسائي للمناسبات",category:"ملابس",district:"تفرغ زينة",price:300,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"إطلالة مميزة",emoji:"👠"},
+  {id:"d18",title:"خيمة مناسبات متكاملة",category:"معدات مناسبات",district:"كيفه",price:2200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مناسبة للجلسات والحفلات",emoji:"⛺"},
+  {id:"d19",title:"طقم كنب للجلوس",category:"أثاث",district:"السبخة",price:1400,unit:"إيجار أسبوعي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"مريح ونظيف",emoji:"🛋️"},
+  {id:"d20",title:"كاميرا تصوير احترافية",category:"أجهزة",district:"تفرغ زينة",price:1100,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"تصوير عالي الدقة",emoji:"📷"},
+  {id:"d21",title:"مولد كهربائي صغير",category:"معدات",district:"الميناء",price:1500,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"تشغيل ثابت وموثوق",emoji:"⚙️"},
+  {id:"d22",title:"شقة مفروشة",category:"منازل وشقق",district:"لكصر",price:1200,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"جاهزة للسكن الفوري",emoji:"🏢"},
+  {id:"d23",title:"سيارة هاتشباك عملية",category:"سيارات",district:"عرفات",price:1400,unit:"إيجار يومي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"سهلة الركن والاستخدام",emoji:"🚘"},
+  {id:"d24",title:"سماعات صوت للحفلات",category:"معدات مناسبات",district:"نواذيبو",price:950,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"صوت نقي وقوي",emoji:"🔊"},
+  {id:"d25",title:"طاولة ضيافة",category:"أثاث",district:"كيفه",price:400,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"عملية للفعاليات",emoji:"🪑"},
+  {id:"d26",title:"جهاز عرض (بروجكتور)",category:"أجهزة",district:"تفرغ زينة",price:800,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"مناسب للعروض والاجتماعات",emoji:"📽️"},
+  {id:"d27",title:"دراعة مطرزة",category:"ملابس",district:"نواذيبو",price:600,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"طابع تقليدي أنيق",emoji:"👘"},
+  {id:"d28",title:"حقيبة سفر متينة",category:"أخرى",district:"الميناء",price:250,unit:"إيجار أسبوعي",status:"reserved",phone:ADMIN_WHATSAPP,desc:"سعة كبيرة للرحلات",emoji:"🧳"},
+  {id:"d29",title:"دراجة هوائية رياضية",category:"دراجات",district:"تفرغ زينة",price:300,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"مناسبة للتمارين الصباحية",emoji:"🚲"},
+  {id:"d30",title:"خدمة تنظيف منزلية",category:"خدمات",district:"عرفات",price:850,unit:"إيجار يومي",status:"rented",phone:ADMIN_WHATSAPP,desc:"فريق منظم وسريع",emoji:"🧰"}
+].map((x,i)=>({...x,defaultImg:makeUniformBgImg(x.title,x.emoji),views:25+i*12,createdAt:Date.now()-i*3600000}));
 
 const splashAds=[
   {t:"🚗 أجر سيارتك اليوم",s:"دخل يومي مضمون في نواكشوط ونواذيبو"},
@@ -360,20 +379,109 @@ const TERMS_TEXT=[
 ].join("\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
-const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs"),splashDoc=doc(db,"settings","splash");
+const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs"),splashDoc=doc(db,"settings","splash"),demoDoc=doc(db,"settings","demoAds");
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[...DEMO_ADS],dbJobs=[],cat="الكل",editId=null,editJobId=null,editImgs=[],splashImgs=[],currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
+let ads=[],dbJobs=[],cat="الكل",editId=null,editJobId=null,editImgs=[],splashImgs=[],demoImgsMap={},draftDemoImgs={},demoFilter="pending",demoRotateOffset=0,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
+try{demoImgsMap=JSON.parse(localStorage.getItem(DEMO_IMGS_CACHE_KEY)||"{}")}catch{}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const getStatus=a=>a.status||(a.rented?"rented":"active");
 const isBlocked=a=>getStatus(a)!=="active";
 const normalizeTerm=u=>u==="يوم"?"إيجار يومي":u==="أسبوع"?"إيجار أسبوعي":u==="شهر"?"إيجار شهري":(u||"إيجار يومي");
 $("termsBox").textContent=TERMS_TEXT;
+
+function buildAdsList(liveAds=[]){
+  const demos=DEMO_ADS.map(d=>{
+    const customImg=demoImgsMap[d.id]||"";
+    return {...d,isDemo:true,hasCustomImg:Boolean(customImg),imgs:[customImg||d.defaultImg]};
+  });
+  ads=[...liveAds,...demos];
+}
+buildAdsList([]);
+
+/* صور الإعلانات الافتراضية في لوحة الإدارة */
+window.setDemoFilter=f=>{demoFilter=f;renderDemoImgsAdmin()};
+window.onDemoPickFile=async(id,input)=>{
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  draftDemoImgs[id]=await shrink(f);
+  input.value="";
+  renderDemoImgsAdmin();
+};
+window.saveDemoImg=async id=>{
+  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  const img=draftDemoImgs[id]||demoImgsMap[id];
+  if(!img)return alert("اختر صورة واحدة أولاً");
+  demoImgsMap[id]=img;
+  delete draftDemoImgs[id];
+  try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
+  try{
+    await setDoc(demoDoc,{imgs:{[id]:img},updatedAt:serverTimestamp()},{merge:true});
+    buildAdsList(ads.filter(a=>!a.isDemo));
+    render();renderDemoImgsAdmin();
+    alert("تم حفظ الصورة وإخفاء الإعلان من قائمة المتبقي");
+  }catch(e){console.error(e);alert("تعذر حفظ الصورة في Firestore")}
+};
+window.clearDemoImg=async id=>{
+  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  delete demoImgsMap[id];
+  delete draftDemoImgs[id];
+  try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
+  try{
+    await setDoc(demoDoc,{imgs:{[id]:""},updatedAt:serverTimestamp()},{merge:true});
+    buildAdsList(ads.filter(a=>!a.isDemo));
+    render();renderDemoImgsAdmin();
+  }catch(e){alert("تعذر إزالة الصورة")}
+};
+function renderDemoImgsAdmin(){
+  const el=$("demoImgsList");
+  if(!el)return;
+  const total=DEMO_ADS.length;
+  const doneCount=DEMO_ADS.filter(d=>Boolean(demoImgsMap[d.id])).length;
+  const remCount=total-doneCount;
+  $("demoRemainingBadge").textContent=`${total} / ${remCount} متبقٍ`;
+  const list=DEMO_ADS.filter(d=>demoFilter==="done"?Boolean(demoImgsMap[d.id]):!Boolean(demoImgsMap[d.id]));
+  if(!list.length){
+    el.innerHTML=`<p class='meta'>${demoFilter==="done"?"لا توجد إعلانات افتراضية بصورة مخصصة بعد.":"أحسنت! تم إرفاق صورة واحدة لجميع الإعلانات الافتراضية الـ 30."}</p>`;
+    return;
+  }
+  el.innerHTML=list.map(d=>{
+    const preview=draftDemoImgs[d.id]||demoImgsMap[d.id]||d.defaultImg;
+    return `<div class="demoRow">
+      <img src="${esc(preview)}" onerror="this.src='${FALLBACK_IMG}'">
+      <div class="demoRowInfo">
+        <b>${esc(d.title)}</b>
+        <div class="meta">${esc(d.price)} أوقية • ${esc(d.unit)} • ${STATUS_LABELS[d.status]||d.status}</div>
+      </div>
+      <div class="demoRowActions">
+        <label class="actRow" style="margin:0"><span style="display:inline-block;border:1px solid #d5dfd9;background:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">صورة واحدة<input type="file" accept="image/*" style="display:none" onchange="onDemoPickFile('${esc(d.id)}',this)"></label>
+        <button type="button" class="actRow" style="margin:0;border:0;background:#128053;color:#fff;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer" onclick="saveDemoImg('${esc(d.id)}')">حفظ</button>
+        ${demoImgsMap[d.id]?`<button type="button" class="danger" onclick="clearDemoImg('${esc(d.id)}')">إزالة</button>`:""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+onSnapshot(demoDoc,snap=>{
+  if(!snap.exists())return;
+  const d=snap.data()||{};
+  const remote=d.imgs||{};
+  const merged={...demoImgsMap};
+  Object.keys(remote).forEach(k=>{
+    if(remote[k])merged[k]=remote[k];
+    else delete merged[k];
+  });
+  demoImgsMap=merged;
+  try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
+  buildAdsList(ads.filter(a=>!a.isDemo));
+  render();
+  if(auth.currentUser)renderDemoImgsAdmin();
+},()=>{});
 
 /* شاشة البداية الخضراء: صور عمودية متحركة + نص فوقها */
 const splashEl=$("splashScreen"),splashAdEl=$("splashAd"),splashImgEl=$("splashImg");
@@ -409,44 +517,30 @@ function applySplashMedia(){
 
 function rotateSplashAd(){
   if(!splashEl||!splashAdEl)return;
-  if(splashVisible){
-    splashAdEl.classList.add("fade");
-    splashVisible=false;
-  }else{
+  if(splashVisible){splashAdEl.classList.add("fade");splashVisible=false}
+  else{
     const item=splashAds[splashAdIdx%splashAds.length];
     $("splashAdTitle").textContent=item.t;
     $("splashAdSub").textContent=$("sSub")?.value.trim()||item.s;
-    splashAdIdx++;
-    splashAdEl.classList.remove("fade");
-    splashVisible=true;
+    splashAdIdx++;splashAdEl.classList.remove("fade");splashVisible=true;
   }
   applySplashMedia();
 }
 
 window.closeSplash=()=>{
-  if(splashTimer)clearTimeout(splashTimer);
-  if(splashAdCycle)clearInterval(splashAdCycle);
-  if(!splashEl)return;
-  splashEl.classList.add("hide");
+  if(splashTimer)clearTimeout(splashTimer);if(splashAdCycle)clearInterval(splashAdCycle);
+  if(!splashEl)return;splashEl.classList.add("hide");
   setTimeout(()=>{splashEl.style.display="none";splashEl.classList.remove("hide")},380);
 };
 window.previewSplash=()=>{
-  if(!splashEl)return;
-  if(splashTimer)clearTimeout(splashTimer);
-  if(splashAdCycle)clearInterval(splashAdCycle);
-  splashImgIdx=0;
-  splashImgEl.src=splashImgs[0]||SPLASH_FALLBACK;
+  if(!splashEl)return;if(splashTimer)clearTimeout(splashTimer);if(splashAdCycle)clearInterval(splashAdCycle);
+  splashImgIdx=0;splashImgEl.src=splashImgs[0]||SPLASH_FALLBACK;
   if($("sTitle").value.trim())$("splashTitle").textContent=$("sTitle").value.trim();
   if($("sSub").value.trim())$("splashAdSub").textContent=$("sSub").value.trim();
-  splashEl.style.display="flex";
-  splashEl.classList.remove("hide");
-  splashAdCycle=setInterval(rotateSplashAd,1800);
-  splashTimer=setTimeout(window.closeSplash,10000);
+  splashEl.style.display="flex";splashEl.classList.remove("hide");
+  splashAdCycle=setInterval(rotateSplashAd,1800);splashTimer=setTimeout(window.closeSplash,10000);
 };
-if(splashEl){
-  splashAdCycle=setInterval(rotateSplashAd,1800);
-  splashTimer=setTimeout(window.closeSplash,10000);
-}
+if(splashEl){splashAdCycle=setInterval(rotateSplashAd,1800);splashTimer=setTimeout(window.closeSplash,10000)}
 
 onSnapshot(splashDoc,snap=>{
   if(!snap.exists())return;
@@ -455,43 +549,22 @@ onSnapshot(splashDoc,snap=>{
   try{localStorage.setItem(SPLASH_CACHE_KEY,JSON.stringify({title:d.title||"",sub:d.sub||"",imgs:splashImgs}))}catch{}
   if(d.title)$("splashTitle").textContent=d.title;
   if(d.sub)$("splashAdSub").textContent=d.sub;
-  if(auth.currentUser){
-    if(!$("sTitle").value)$("sTitle").value=d.title||"";
-    if(!$("sSub").value)$("sSub").value=d.sub||"";
-    showSplashThumbs();
-  }
-  if(splashImgs.length&&splashImgEl){
-    splashImgIdx=0;
-    splashImgEl.src=splashImgs[0];
-  }
+  if(auth.currentUser){if(!$("sTitle").value)$("sTitle").value=d.title||"";if(!$("sSub").value)$("sSub").value=d.sub||"";showSplashThumbs()}
+  if(splashImgs.length&&splashImgEl){splashImgIdx=0;splashImgEl.src=splashImgs[0]}
 },()=>{});
 
-function showSplashThumbs(){
-  $("sThumbs").innerHTML=splashImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${SPLASH_FALLBACK}'"><button type="button" class="thumbDel" onclick="delSplashThumb(${i})">×</button></div>`).join("");
-}
+function showSplashThumbs(){$("sThumbs").innerHTML=splashImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${SPLASH_FALLBACK}'"><button type="button" class="thumbDel" onclick="delSplashThumb(${i})">×</button></div>`).join("")}
 window.delSplashThumb=i=>{splashImgs.splice(i,1);showSplashThumbs()};
-window.addSplashUrl=()=>{
-  const u=$("sUrl").value.trim();
-  if(!u)return;
-  if(splashImgs.length>=5)return alert("الحد الأقصى 5 صور");
-  splashImgs.push(u);$("sUrl").value="";showSplashThumbs();
-};
-$("sImgs").onchange=async e=>{
-  for(const f of e.target.files){if(splashImgs.length>=5)break;splashImgs.push(await shrink(f))}
-  e.target.value="";showSplashThumbs();
-};
+window.addSplashUrl=()=>{const u=$("sUrl").value.trim();if(!u)return;if(splashImgs.length>=5)return alert("الحد الأقصى 5 صور");splashImgs.push(u);$("sUrl").value="";showSplashThumbs()};
+$("sImgs").onchange=async e=>{for(const f of e.target.files){if(splashImgs.length>=5)break;splashImgs.push(await shrink(f))}e.target.value="";showSplashThumbs()};
 window.saveSplashConfig=async()=>{
   if(!auth.currentUser)return alert("متاح للإدارة فقط");
   const btn=$("saveSplashBtn");btn.disabled=true;
   const title=$("sTitle").value.trim()||"اصنع لنفسك دخل إضافي";
   const payload={title,sub:$("sSub").value.trim(),imgs:splashImgs};
   try{localStorage.setItem(SPLASH_CACHE_KEY,JSON.stringify(payload))}catch{}
-  try{
-    await setDoc(splashDoc,{...payload,updatedAt:serverTimestamp()},{merge:true});
-    $("splashTitle").textContent=title;
-    alert("تم حفظ صور وإعدادات الشاشة الخضراء");
-  }catch(e){console.error(e);alert("تعذر حفظ إعدادات الشاشة الخضراء، تحقق من صلاحيات Firestore")}
-  finally{btn.disabled=false}
+  try{await setDoc(splashDoc,{...payload,updatedAt:serverTimestamp()},{merge:true});$("splashTitle").textContent=title;alert("تم حفظ صور وإعدادات الشاشة الخضراء")}
+  catch(e){console.error(e);alert("تعذر حفظ إعدادات الشاشة الخضراء")}finally{btn.disabled=false}
 };
 
 $("bannerImg").onerror=()=>{const next=slides[(si)%slides.length];if(next&&$("bannerImg").src!==next.i)$("bannerImg").src=next.i};
@@ -513,17 +586,9 @@ function saveReturnState(adId=null,type="ad"){
   localStorage.setItem("istajir_return",JSON.stringify(state));
 }
 function restoreReturnState(){
-  if(restoredOnce)return;
-  restoredOnce=true;
+  if(restoredOnce)return;restoredOnce=true;
   let state=null;try{state=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{}
-  if(state){
-    cat=state.cat||"الكل";
-    if(state.district)$("district").value=state.district;
-    if(typeof state.q==="string")$("q").value=state.q;
-    drawCats();render();
-    if(state.tab==="jobs")show("jobs");
-    if(state.scrollY)requestAnimationFrame(()=>window.scrollTo(0,state.scrollY));
-  }
+  if(state){cat=state.cat||"الكل";if(state.district)$("district").value=state.district;if(typeof state.q==="string")$("q").value=state.q;drawCats();render();if(state.tab==="jobs")show("jobs");if(state.scrollY)requestAnimationFrame(()=>window.scrollTo(0,state.scrollY))}
 }
 window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none";history.replaceState(null,"",location.pathname+location.search)};
 
@@ -531,9 +596,7 @@ function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%
 function getViewCap(a){
   if(Number(a.viewCap)>0)return Math.min(1400,Number(a.viewCap));
   const h=hashStr(String(a.id||a.title||"istajir")+"_cap"),bucket=h%10;
-  if(bucket===0)return 900+(h%501);
-  if(bucket<=2)return 210+(h%290);
-  return 50+(h%151);
+  if(bucket===0)return 900+(h%501);if(bucket<=2)return 210+(h%290);return 50+(h%151);
 }
 function expMs(a){return a.expiresAt?.toMillis?a.expiresAt.toMillis():(a.expiresAt?new Date(a.expiresAt).getTime():0)}
 function createdMs(a){return a.createdAt?.toMillis?a.createdAt.toMillis():(a.createdAt?new Date(a.createdAt).getTime():Date.now())}
@@ -542,17 +605,13 @@ const expired=a=>!isPermanent(a)&&expMs(a)<Date.now();
 const isNewAd=a=>(Date.now()-createdMs(a))<24*DAY;
 
 function savePeak(key,val){
-  if(val>Number(peakViewsMap[key]||0)){
-    peakViewsMap[key]=val;
-    try{localStorage.setItem(PEAK_KEY,JSON.stringify(peakViewsMap))}catch{}
-  }
+  if(val>Number(peakViewsMap[key]||0)){peakViewsMap[key]=val;try{localStorage.setItem(PEAK_KEY,JSON.stringify(peakViewsMap))}catch{}}
 }
 
 function getDisplayViews(a,prefix="ad"){
   const key=prefix+"_"+String(a.id||a.title||"istajir");
   const real=Number(a.views||0);
   const savedPeak=Number(peakViewsMap[key]||0);
-  if(a.isDemo)return Math.max(real,savedPeak);
   if(a.simViewsEnabled===false){const base=Math.max(real,savedPeak);savePeak(key,base);return base}
   const elapsed=Math.max(0,Date.now()-createdMs(a));
   if(elapsed<MINUTE){const base=Math.max(real,savedPeak);savePeak(key,base);return base}
@@ -576,34 +635,45 @@ function getTrendInfo(a,prefix="ad"){
 }
 const byNewest=(a,b)=>createdMs(b)-createdMs(a);
 
+function getSortedAds(list){
+  const live=list.filter(a=>!a.isDemo).sort(byNewest);
+  const demos=list.filter(a=>a.isDemo).sort(byNewest);
+  if(!demos.length)return live;
+  const shift=demoRotateOffset%demos.length;
+  const rotated=[...demos.slice(demos.length-shift),...demos.slice(0,demos.length-shift)];
+  return [...rotated,...live];
+}
+
 function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat?'on':''}" onclick="setCat('${esc(c[0])}')"><div>${c[1]}</div>${esc(c[0])}</div>`).join("")}
 drawCats();$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
 window.setCat=x=>{cat=x;drawCats();render()};
 
 onSnapshot(query(col,orderBy("createdAt","desc")),s=>{
   const live=s.docs.map(d=>({id:d.id,...d.data()}));
-  ads=[...live,...DEMO_ADS.map(d=>({...d,isDemo:true}))];
+  buildAdsList(live);
   render();renderAdmin();restoreReturnState();
-},err=>{console.error(err);ads=[...DEMO_ADS.map(d=>({...d,isDemo:true}))];render();restoreReturnState()});
+},err=>{console.error(err);buildAdsList([]);render();restoreReturnState()});
 
 onSnapshot(query(jobsCol,orderBy("createdAt","desc")),s=>{dbJobs=s.docs.map(d=>({id:d.id,...d.data()}));renderJobs();renderAdminJobs()},()=>{renderJobs()});
 
 window.render=()=>{
   let t=$("q").value.trim();for(let k in SYN)if(t.includes(k))t=SYN[k];
   let d=$("district").value;
-  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort(byNewest);
+  let filtered=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t)));
+  let list=getSortedAds(filtered);
   $("listTitle").textContent="الأحدث أولاً ✨";
-  $("grid").innerHTML=list.map(a=>{
+  const cardsHtml=list.map(a=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad"),term=normalizeTerm(a.unit);
     const trendHtml=trend?`<span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
     return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${!a.isDemo&&isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span>${trendHtml?"<br>"+trendHtml:""}<div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
-  }).join("")||"<p class='meta'>لا توجد إعلانات بعد</p>";
+  }).join("");
+  $("grid").innerHTML=cardsHtml+`<div class="loadMoreBar" id="loadMoreBar">جاري تحميل المزيد...</div>`;
 };
 
 window.renderJobs=()=>{
   const q=($("jobQ")?.value||"").trim().toLowerCase();
   const list=[...dbJobs].sort(byNewest).filter(j=>!q||(j.title+" "+(j.district||"")+" "+(j.desc||"")).toLowerCase().includes(q));
-  if(!list.length){$("jobsList").innerHTML="<p class='meta'>لا توجد وظائف منشورة حالياً.</p>";return}
+  if(!list.length){$("jobsList").innerHTML="<div class='loadMoreBar'>جاري تحميل المزيد...</div>";return}
   $("jobsList").innerHTML=list.map(j=>{
     const st=j.status==="active"?"متاح":"محجوز",views=getDisplayViews(j,"job"),trend=getTrendInfo(j,"job");
     const trendHtml=trend?` <span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
@@ -621,14 +691,13 @@ window.openJobsWhatsapp=()=>open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeU
 window.toggleFav=id=>{favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem("favs",JSON.stringify(favs));render()};
 window.show=v=>{
   ["home","jobs","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));
-  $("navHome").classList.toggle("on",v==="home");
-  $("navJobs").classList.toggle("on",v==="jobs");
+  $("navHome").classList.toggle("on",v==="home");$("navJobs").classList.toggle("on",v==="jobs");
   if(v==="jobs")renderJobs();
-  if(v==="admin")showSplashThumbs();
+  if(v==="admin"){showSplashThumbs();renderDemoImgsAdmin()}
   scrollTo(0,0);
 };
 window.openTerms=()=>show("terms");
-window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs()}else{show("report")}};
+window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs();renderDemoImgsAdmin()}else{show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
@@ -660,7 +729,7 @@ window.sendReport=async()=>{
   $("r1").value=$("r2").value=$("r3").value="";
 };
 
-onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs()}});
+onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs();renderDemoImgsAdmin()}});
 window.logout=async()=>{await signOut(auth);show("home")};
 
 window.saveJob=async()=>{
@@ -691,7 +760,7 @@ function renderAdminJobs(){
 
 window.renderAdmin=()=>{
   if(!auth.currentUser)return;
-  showSplashThumbs();
+  showSplashThumbs();renderDemoImgsAdmin();
   const liveAds=ads.filter(a=>!a.isDemo);
   $("stAll").textContent=liveAds.length;$("stActive").textContent=liveAds.filter(a=>!expired(a)&&!isBlocked(a)).length;
   $("stRented").textContent=liveAds.filter(isBlocked).length;$("stExpired").textContent=liveAds.filter(expired).length;
@@ -742,4 +811,9 @@ setInterval(()=>{
   if(!auth.currentUser)return;
   if(!$("adminView").classList.contains("hidden")){renderAdmin();renderAdminJobs()}
 },STEP_MS);
+
+setInterval(()=>{
+  demoRotateOffset=(demoRotateOffset+1)%Math.max(1,DEMO_ADS.length);
+  if(!$("homeView").classList.contains("hidden"))render();
+},ROTATE_MS);
 </script></body></html>
