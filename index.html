@@ -90,7 +90,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .splash{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#063b25 0%,#0b5d3b 55%,#128053 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;transition:opacity .35s ease}
 .splash.hide{opacity:0;pointer-events:none}
 .splashCard{width:100%;max-width:480px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:26px;padding:18px;backdrop-filter:blur(8px)}
-.splashImg{width:100%;height:220px;object-fit:cover;border-radius:20px;box-shadow:0 12px 28px rgba(0,0,0,.28);background:#0b5d3b}
+.splashImg{width:100%;height:225px;object-fit:cover;border-radius:20px;box-shadow:0 12px 28px rgba(0,0,0,.28);background:#0b5d3b;transition:opacity .35s ease}
+.splashImg.fade{opacity:.15}
 .splashTitle{font-size:30px;font-weight:900;line-height:1.25;margin:14px 0 8px}
 .splashAdBox{min-height:82px;display:flex;align-items:center;justify-content:center;margin:8px 0 14px}
 .splashAd{width:100%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:10px 14px;opacity:1;transform:translateY(0);transition:opacity .35s ease,transform .35s ease}
@@ -107,7 +108,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 
 <div class="splash" id="splashScreen">
   <div class="splashCard">
-    <img class="splashImg" id="splashImg" src="income-splash.jpg" alt="اصنع لنفسك دخل إضافي">
+    <img class="splashImg" id="splashImg" src="income-splash.jpg" alt="إعلان الشاشة الخضراء">
     <div class="splashTitle">اصنع لنفسك دخل إضافي</div>
     <div class="splashAdBox">
       <div class="splashAd" id="splashAd">
@@ -193,6 +194,16 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div>نشط<b id="stActive">0</b></div><div>محجوز/مستأجر<b id="stRented">0</b></div>
 <div>منتهي<b id="stExpired">0</b></div><div>الكل<b id="stAll">0</b></div></div>
 
+<div class="panel">
+  <h3>إعلانات الشاشة الخضراء (المربع المؤشّر)</h3>
+  <p class="meta">ارفع صوراً (حتى 3 صور) لتظهر داخل مربع الشاشة الخضراء عند دخول الزوار.</p>
+  <input id="sTitle" placeholder="عنوان إعلان الشاشة الخضراء (اختياري)">
+  <input id="sSub" placeholder="وصف مختصر (اختياري)">
+  <input id="sImgs" type="file" accept="image/*" multiple>
+  <div class="thumbs" id="sThumbs"></div>
+  <button class="btn" id="saveSplashBtn" onclick="saveSplashConfig()">حفظ صور الشاشة الخضراء</button>
+</div>
+
 <div class="panel"><h3 id="formTitle">نشر إعلان تأجير جديد</h3>
 <input id="fTitle" placeholder="عنوان الإعلان">
 <select id="fCat"></select><input id="fDistrict" placeholder="المقاطعة / الحي">
@@ -273,7 +284,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,onSnapshot,query,orderBy,serverTimestamp,Timestamp,increment}
+import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp,Timestamp,increment}
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
@@ -301,12 +312,12 @@ const TERMS_TEXT=[
 ].join("\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
-const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs");
+const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs"),splashDoc=doc(db,"settings","splash");
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],dbJobs=[],cat="الكل",editId=null,editJobId=null,editImgs=[],currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
+let ads=[],dbJobs=[],cat="الكل",editId=null,editJobId=null,editImgs=[],splashImgs=[],currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
 const $=id=>document.getElementById(id);
@@ -316,10 +327,25 @@ const isBlocked=a=>getStatus(a)!=="active";
 const normalizeTerm=u=>u==="يوم"?"إيجار يومي":u==="أسبوع"?"إيجار أسبوعي":u==="شهر"?"إيجار شهري":(u||"إيجار يومي");
 $("termsBox").textContent=TERMS_TEXT;
 
-/* شاشة البداية الخضراء + إعلانات مؤقتة متناوبة لمدة 10 ثوانٍ */
-const splashEl=$("splashScreen"),splashAdEl=$("splashAd");
-let splashTimer=null,splashAdCycle=null,splashAdIdx=0,splashVisible=true;
-$("splashImg").onerror=()=>{if($("splashImg").src!==SPLASH_FALLBACK)$("splashImg").src=SPLASH_FALLBACK};
+/* شاشة البداية الخضراء + صور وإعلانات متناوبة من الإدارة */
+const splashEl=$("splashScreen"),splashAdEl=$("splashAd"),splashImgEl=$("splashImg");
+let splashTimer=null,splashAdCycle=null,splashAdIdx=0,splashImgIdx=0,splashVisible=true;
+splashImgEl.onerror=()=>{if(splashImgEl.src!==SPLASH_FALLBACK)splashImgEl.src=SPLASH_FALLBACK};
+
+function applySplashMedia(){
+  if(!splashImgEl)return;
+  if(splashImgs.length){
+    splashImgEl.classList.add("fade");
+    setTimeout(()=>{
+      splashImgEl.src=splashImgs[splashImgIdx%splashImgs.length]||SPLASH_FALLBACK;
+      splashImgIdx++;
+      splashImgEl.classList.remove("fade");
+    },220);
+  }else{
+    splashImgEl.src="income-splash.jpg";
+  }
+}
+
 function rotateSplashAd(){
   if(!splashEl||!splashAdEl)return;
   if(splashVisible){
@@ -333,7 +359,9 @@ function rotateSplashAd(){
     splashAdEl.classList.remove("fade");
     splashVisible=true;
   }
+  applySplashMedia();
 }
+
 window.closeSplash=()=>{
   if(splashTimer)clearTimeout(splashTimer);
   if(splashAdCycle)clearInterval(splashAdCycle);
@@ -342,9 +370,44 @@ window.closeSplash=()=>{
   setTimeout(()=>splashEl.remove(),380);
 };
 if(splashEl){
-  splashAdCycle=setInterval(rotateSplashAd,1600);
+  splashAdCycle=setInterval(rotateSplashAd,1800);
   splashTimer=setTimeout(window.closeSplash,10000);
 }
+
+onSnapshot(splashDoc,snap=>{
+  if(!snap.exists())return;
+  const d=snap.data()||{};
+  splashImgs=Array.isArray(d.imgs)?d.imgs.filter(Boolean):[];
+  if(d.title)$("splashAdTitle").textContent=d.title;
+  if(d.sub)$("splashAdSub").textContent=d.sub;
+  if(auth.currentUser){
+    $("sTitle").value=d.title||"";
+    $("sSub").value=d.sub||"";
+    showSplashThumbs();
+  }
+  if(splashImgs.length&&splashImgEl){
+    splashImgIdx=0;
+    splashImgEl.src=splashImgs[0];
+  }
+},()=>{});
+
+function showSplashThumbs(){
+  $("sThumbs").innerHTML=splashImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${SPLASH_FALLBACK}'"><button type="button" class="thumbDel" onclick="delSplashThumb(${i})">×</button></div>`).join("");
+}
+window.delSplashThumb=i=>{splashImgs.splice(i,1);showSplashThumbs()};
+$("sImgs").onchange=async e=>{
+  for(const f of e.target.files){if(splashImgs.length>=3)break;splashImgs.push(await shrink(f))}
+  e.target.value="";showSplashThumbs();
+};
+window.saveSplashConfig=async()=>{
+  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  const btn=$("saveSplashBtn");btn.disabled=true;
+  try{
+    await setDoc(splashDoc,{title:$("sTitle").value.trim(),sub:$("sSub").value.trim(),imgs:splashImgs,updatedAt:serverTimestamp()},{merge:true});
+    alert("تم حفظ صور وإعدادات الشاشة الخضراء");
+  }catch(e){console.error(e);alert("تعذر حفظ إعدادات الشاشة الخضراء، تحقق من صلاحيات Firestore")}
+  finally{btn.disabled=false}
+};
 
 $("bannerImg").onerror=()=>{const next=slides[(si)%slides.length];if(next&&$("bannerImg").src!==next.i)$("bannerImg").src=next.i};
 function setSlide(){const x=slides[si];$("bannerTag").textContent=x.tag;$("bannerTitle").textContent=x.t;$("bannerSub").textContent=x.s;$("bannerImg").src=x.i;si=(si+1)%slides.length}
@@ -498,7 +561,7 @@ window.show=v=>{
   scrollTo(0,0);
 };
 window.openTerms=()=>show("terms");
-window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin();renderAdminJobs()}else{show("report")}};
+window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs()}else{show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
@@ -531,7 +594,7 @@ window.sendReport=async()=>{
   $("r1").value=$("r2").value=$("r3").value="";
 };
 
-onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs()}});
+onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs()}});
 window.logout=async()=>{await signOut(auth);show("home")};
 
 window.saveJob=async()=>{
