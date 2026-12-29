@@ -48,7 +48,7 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .trendBadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;margin-top:4px}
 .trendBadge.high{background:#fef3c7;color:#b45309}
 .trendBadge.normal{background:#eef2f0;color:#475569}
-.wa{float:left;background:#22c55e;color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;margin-top:6px}
+.wa{float:left;background:#128053;color:#fff;border:0;width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer;margin-top:6px}
 .wa.off{background:#cbd5e1;color:#475569;cursor:not-allowed}
 .loadMoreBar{grid-column:1/-1;text-align:center;padding:14px;color:#0b5d3b;font-weight:800;font-size:13px;background:#e7f6ee;border:1px solid #cce6d8;border-radius:14px;margin-top:4px}
 
@@ -74,10 +74,14 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .stats b{display:block;font-size:20px;color:#0b5d3b}
 .row{background:#fff;border:1px solid #e2ebe6;border-radius:16px;padding:12px;margin:10px 0}
 .row img{width:100%;height:150px;object-fit:cover;border-radius:12px}
-.demoRow{display:flex;align-items:center;gap:10px;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:10px;margin:8px 0}
-.demoRow img{width:68px;height:68px;object-fit:cover;border-radius:10px;flex:0 0 68px;background:#eef5fb}
+
+#demoImgsPanel{padding:12px}
+#demoImgsList{max-height:260px;overflow:auto}
+.demoRow{display:flex;align-items:center;gap:10px;background:#f9fbfa;border:1px solid #e2ebe6;border-radius:14px;padding:7px 9px;margin:6px 0}
+.demoRow img{width:48px;height:48px;object-fit:cover;border-radius:10px;flex:0 0 48px;background:#eef5fb}
 .demoRowInfo{flex:1;min-width:0}
 .demoRowActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
 .actRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .actRow button{border:1px solid #d5dfd9;background:#fff;color:#13221c;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer}
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:9;overflow:auto;padding:16px}
@@ -91,42 +95,57 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .stealthReportLink{margin-top:12px;text-align:center}
 .stealthReportLink button{border:0;background:none;color:#98a8a0;font-size:11px;cursor:pointer;text-decoration:underline;padding:2px 6px}
 
-/* شاشة البداية الخضراء المؤقتة: صور عمودية متحركة + نص فوقها */
-.splash{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#063b25 0%,#0b5d3b 55%,#128053 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;transition:opacity .35s ease}
-.splash.hide{opacity:0;pointer-events:none}
-.splashCard{width:100%;max-width:440px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:26px;padding:14px;backdrop-filter:blur(8px)}
-.splashFrame{position:relative;width:100%;aspect-ratio:3/4;max-height:440px;border-radius:20px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35);background:#074229}
-.splashImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:splashPan 6s ease-in-out infinite alternate;transition:opacity .35s ease}
-.splashImg.fade{opacity:.15}
-@keyframes splashPan{from{transform:scale(1.03) translateY(-10px)}to{transform:scale(1.09) translateY(10px)}}
-.splashOverlay{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:14px;background:linear-gradient(to bottom,rgba(4,28,18,.52),rgba(4,28,18,.12) 45%,rgba(4,28,18,.82))}
-.splashTitle{font-size:28px;font-weight:900;line-height:1.25;text-shadow:0 4px 16px rgba(0,0,0,.55)}
-.splashAd{width:100%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:9px 12px;transition:opacity .35s ease}
-.splashAd.fade{opacity:0}
-.splashAd b{display:block;font-size:15px;color:#fef08a}
-.splashAd small{display:block;font-size:12.5px;opacity:.96;margin-top:2px}
-.splashBar{height:5px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:12px 0}
-.splashFill{height:100%;width:100%;background:#4ade80;transform-origin:right;animation:splashTimer 10s linear forwards}
-@keyframes splashTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.splashSkip{border:0;background:#fff;color:#0b5d3b;font-weight:900;padding:10px 22px;border-radius:14px;cursor:pointer;font-size:14px}
+.presetGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.presetChip{border:1px solid #d5dfd9;background:#f9fbfa;color:#13221c;border-radius:12px;padding:9px 8px;text-align:center;font-weight:800;font-size:12.5px;cursor:pointer}
+.presetChip.on{border-color:#0b5d3b;background:#e7f6ee;color:#0b5d3b}
+.invoiceBox{background:#f4fbf7;border:1px solid #bde3cf;border-radius:14px;padding:12px;margin:10px 0}
+.invoiceBox b{display:block;color:#0b5d3b;font-size:14px;margin-bottom:4px}
+.invoiceRow{display:flex;justify-content:space-between;font-size:13px;margin:4px 0}
 
-@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerContent{max-width:64%}.banner b{font-size:17.5px}.splashTitle{font-size:23px}.demoRow{flex-wrap:wrap}}
+/* شاشة البداية الجذابة ذات الخلفية الحية */
+.splash{position:fixed;inset:0;z-index:20;overflow:hidden;background:radial-gradient(circle at 20% 20%,#18a56a 0%,#0b5d3b 45%,#051b14 100%);color:#fff;display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;transition:opacity .4s ease}
+.splash.hide{opacity:0;pointer-events:none}
+.liveOrb{position:absolute;border-radius:999px;filter:blur(42px);opacity:.48;pointer-events:none;animation:orbFloat 8s ease-in-out infinite alternate}
+.liveOrb.one{width:260px;height:260px;background:#34d399;top:-60px;right:-50px}
+.liveOrb.two{width:300px;height:300px;background:#38bdf8;bottom:-90px;left:-70px;animation-delay:-3s}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(24px,-28px) scale(1.16)}}
+.splashCard{position:relative;z-index:2;width:100%;max-width:440px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);border-radius:28px;padding:14px;backdrop-filter:blur(12px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.splashFrame{position:relative;width:100%;aspect-ratio:3/4;max-height:430px;border-radius:22px;overflow:hidden;box-shadow:0 16px 34px rgba(0,0,0,.4);background:#073624}
+.splashImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:splashPan 7s ease-in-out infinite alternate;transition:opacity .35s ease}
+.splashImg.fade{opacity:.15}
+@keyframes splashPan{from{transform:scale(1.03) translateY(-12px)}to{transform:scale(1.12) translateY(12px)}}
+.splashOverlay{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px;background:linear-gradient(to bottom,rgba(3,18,12,.62),rgba(3,18,12,.14) 48%,rgba(3,18,12,.88))}
+.splashBadge{align-self:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:800;color:#d1fae5}
+.splashTitle{font-size:27px;font-weight:900;line-height:1.25;text-shadow:0 4px 18px rgba(0,0,0,.65)}
+.splashAd{width:100%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:10px 13px;transition:opacity .35s ease}
+.splashAd.fade{opacity:0}
+.splashAd b{display:block;font-size:15.5px;color:#fef08a}
+.splashAd small{display:block;font-size:12.5px;opacity:.96;margin-top:3px}
+.splashBar{height:5px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden;margin:12px 0}
+.splashFill{height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#fef08a);transform-origin:right;animation:splashTimer 10s linear forwards}
+@keyframes splashTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.splashSkip{border:0;background:#fff;color:#0b5d3b;font-weight:900;padding:11px 22px;border-radius:14px;cursor:pointer;font-size:14px;width:100%}
+
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.bannerContent{max-width:64%}.banner b{font-size:17.5px}.splashTitle{font-size:22px}.demoRow{flex-wrap:wrap}}
 </style></head><body>
 
 <div class="splash" id="splashScreen">
+  <div class="liveOrb one"></div>
+  <div class="liveOrb two"></div>
   <div class="splashCard">
     <div class="splashFrame" id="splashFrame">
-      <img class="splashImg" id="splashImg" src="" alt="إعلان الشاشة الخضراء">
+      <img class="splashImg" id="splashImg" src="" alt="إعلان الشاشة الجذابة">
       <div class="splashOverlay">
-        <div class="splashTitle" id="splashTitle">اصنع لنفسك دخل إضافي</div>
+        <div class="splashBadge">⚡ منصة ISTAJIR للتأجير الذكي</div>
+        <div class="splashTitle" id="splashTitle">أجّر بذكاء.. وحوّل ما تملك إلى دخل يومي</div>
         <div class="splashAd" id="splashAd">
-          <b id="splashAdTitle">🚗 أجر سيارتك اليوم</b>
-          <small id="splashAdSub">دخل يومي مضمون في نواكشوط ونواذيبو</small>
+          <b id="splashAdTitle">🚗 سيارات، منازل، وأزياء جاهزة</b>
+          <small id="splashAdSub">أسعار واضحة • نشر سريع • وصول فوري للزبناء</small>
         </div>
       </div>
     </div>
     <div class="splashBar"><div class="splashFill"></div></div>
-    <button type="button" class="splashSkip" onclick="closeSplash()">دخول المنصة ←</button>
+    <button type="button" class="splashSkip" onclick="closeSplash()">ابدأ التصفح الآن ←</button>
   </div>
 </div>
 
@@ -145,7 +164,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <input class="search" id="q" placeholder="ابحث عن غايتك... سيارة، دار، ملحفة" oninput="render()">
 <div class="cats" id="cats"></div>
 
-<div class="banner" id="promoBanner" onclick="rentMine()">
+<div class="banner" id="promoBanner" onclick="openSubmitForm('rental')">
   <img id="bannerImg" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop" alt="">
   <div class="bannerContent">
     <div class="bannerTop">
@@ -168,9 +187,9 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   <div class="jobBanner">
     <div>
       <b>هل تبحث عن عمل أم تريد العمل؟</b>
-      <small>قسم توظيف مستقل بإدارة ISTAJIR — تواصل مباشر مع أصحاب الطلبات</small>
+      <small>قسم توظيف مستقل بإدارة ISTAJIR — أرسل استمارتك مباشرة للمراجعة</small>
     </div>
-    <button class="jobWaBtn" onclick="openJobsWhatsapp()">✆ واتساب التوظيف</button>
+    <button class="jobWaBtn" onclick="openSubmitForm('job')">+ استمارة توظيف</button>
   </div>
   <input class="search" id="jobQ" placeholder="ابحث في الوظائف..." oninput="renderJobs()">
   <div id="jobsList"></div>
@@ -203,23 +222,15 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div>نشط<b id="stActive">0</b></div><div>محجوز/مستأجر<b id="stRented">0</b></div>
 <div>منتهي<b id="stExpired">0</b></div><div>الكل<b id="stAll">0</b></div></div>
 
-<div class="panel" id="demoImgsPanel">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <h3 style="margin:0">صور الإعلانات الافتراضية (30 دائمة)</h3>
-    <span class="meta" id="demoRemainingBadge">30 متبقٍ</span>
-  </div>
-  <p class="meta">اختر صورة واحدة لكل إعلان واضغط «حفظ»؛ سيُحفظ مباشرة ويختفي من هذه القائمة ليظهر في شاشة تسوّق.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-    <button type="button" class="actRow" onclick="setDemoFilter('pending')" style="border:1px solid #0b5d3b;background:#e7f6ee;color:#0b5d3b;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">المتبقي بدون صورة</button>
-    <button type="button" class="actRow" onclick="setDemoFilter('done')" style="border:1px solid #d5dfd9;background:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">المكتملة (لتغيير صورة)</button>
-  </div>
-  <div id="demoImgsList"></div>
+<div class="panel" id="submissionsPanel">
+  <h3>طلبات الاستمارات للمراجعة (<span id="subCount">0</span>)</h3>
+  <div id="submissionsList"><p class="meta">لا توجد طلبات معلقة حالياً.</p></div>
 </div>
 
 <div class="panel" id="splashAdminPanel">
-  <h3>تحكم خلفية الشاشة الخضراء (صور عمودية متحركة)</h3>
+  <h3>تحكم الشاشة الجذابة ذات الخلفية الحية</h3>
   <p class="meta">ارفع صوراً عمودية (حتى 5 صور) أو الصق رابط صورة لتتحرك مع النص فوقها.</p>
-  <input id="sTitle" placeholder="العنوان الكبير فوق الصور (افتراضي: اصنع لنفسك دخل إضافي)">
+  <input id="sTitle" placeholder="العنوان الجذاب فوق الصور">
   <input id="sSub" placeholder="وصف مختصر (اختياري)">
   <div style="display:flex;gap:8px">
     <input id="sUrl" placeholder="رابط صورة عمودية مباشر (اختياري)" style="margin:0">
@@ -227,8 +238,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
   <input id="sImgs" type="file" accept="image/*" multiple>
   <div class="thumbs" id="sThumbs"></div>
-  <button class="btn" id="saveSplashBtn" onclick="saveSplashConfig()">حفظ صور الشاشة الخضراء</button>
-  <button class="btn btn2" type="button" onclick="previewSplash()">معاينة الشاشة الخضراء الآن</button>
+  <button class="btn" id="saveSplashBtn" onclick="saveSplashConfig()">حفظ إعدادات الشاشة الجذابة</button>
+  <button class="btn btn2" type="button" onclick="previewSplash()">معاينة الشاشة الآن</button>
 </div>
 
 <div class="panel"><h3 id="formTitle">نشر إعلان تأجير جديد</h3>
@@ -251,10 +262,10 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <option value="unavailable">غير متوفر</option>
 </select>
 <select id="fDays" title="مدة الاشتراك (محفوظة للإدارة فقط)">
-<option value="7">اشتراك 7 أيام (للإدارة)</option>
-<option value="15">اشتراك 15 يوماً (للإدارة)</option>
-<option value="30">اشتراك 30 يوماً (للإدارة)</option>
-<option value="0">اشتراك غير محدد (للإدارة)</option>
+<option value="7">اشتراك 7 أيام (50 أوقية)</option>
+<option value="15">اشتراك 15 يوماً (150 أوقية)</option>
+<option value="30">اشتراك شهر (300 أوقية)</option>
+<option value="0">اشتراك غير محدد</option>
 </select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 <input id="fViewStart" type="number" min="1" max="100" placeholder="بداية بعد الدقيقة 2 (افتراضي 1)">
@@ -282,9 +293,66 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <div id="adminJobsList"></div>
 </div>
 
-<input id="aSearch" placeholder="ابحث في إعلانات التأجير" oninput="renderAdmin()">
-<div id="adminList"></div>
+<div class="panel" id="liveAdsPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h3 style="margin:0">الإعلانات الحقيقية</h3>
+    <button type="button" class="actRow" id="toggleLiveAdsBtn" onclick="toggleLiveAdsPanel()" style="border:1px solid #0b5d3b;background:#e7f6ee;color:#0b5d3b;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer">إظهار الإعلانات الحقيقية</button>
+  </div>
+  <div id="liveAdsBox" class="hidden" style="margin-top:10px">
+    <input id="aSearch" placeholder="ابحث في إعلانات التأجير" oninput="renderAdmin()">
+    <div id="adminList"></div>
+  </div>
+</div>
+
+<div class="panel" id="demoImgsPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h3 style="margin:0">صور الإعلانات الافتراضية (30 دائمة)</h3>
+    <span class="meta" id="demoRemainingBadge">30 متبقٍ</span>
+  </div>
+  <p class="meta">اختر صورة واحدة لكل إعلان واضغط «حفظ»؛ سيُحفظ مباشرة ويختفي من هذه القائمة ليظهر في شاشة تسوّق.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <button type="button" onclick="setDemoFilter('pending')" style="border:1px solid #0b5d3b;background:#e7f6ee;color:#0b5d3b;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">المتبقي بدون صورة</button>
+    <button type="button" onclick="setDemoFilter('done')" style="border:1px solid #d5dfd9;background:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">المكتملة (لتغيير صورة)</button>
+  </div>
+  <div id="demoImgsList"></div>
+</div>
 </section>
+
+<div class="modal" id="submitM" onclick="if(event.target===this)closeSubmitM()">
+  <div class="box">
+    <h3 style="margin:0 0 6px">استمارة إرسال الإعلان للمراجعة</h3>
+    <p class="meta">اختر النوع والمدة لتُملأ الاستمارة وتُحسب فاتورة النشر تلقائياً.</p>
+    <select id="subType">
+      <option value="rental">إعلان تأجير</option>
+      <option value="job">إعلان وظيفة</option>
+    </select>
+    <select id="subCat" onchange="onSubCatChange()"></select>
+    <div id="subDailyPricesWrap">
+      <label class="meta" style="display:block;margin-top:6px;font-weight:800">أسعار الإيجار المقترحة لليوم (أوقية):</label>
+      <div class="presetGrid" id="subDailyPresets"></div>
+    </div>
+    <input id="subTitle" placeholder="اسم المنتج أو عنوان الإعلان">
+    <input id="subDistrict" placeholder="المقاطعة / الحي">
+    <input id="subPrice" type="number" min="0" placeholder="سعر الإيجار اليومي بالأوقية">
+    <input id="subPhone" placeholder="رقم واتسابك">
+    <textarea id="subDesc" placeholder="تفاصيل المنتج (تُملأ تلقائياً ويمكنك تعديلها)"></textarea>
+    <label class="meta" style="display:block;margin-top:6px;font-weight:800">مدة عرض الإعلان (3 خيارات فقط):</label>
+    <div class="presetGrid" id="subPlanGrid">
+      <button type="button" class="presetChip on" data-days="7" onclick="selectSubPlan(7)">7 أيام<br><small>50 أوقية</small></button>
+      <button type="button" class="presetChip" data-days="15" onclick="selectSubPlan(15)">15 يوماً<br><small>150 أوقية</small></button>
+      <button type="button" class="presetChip" data-days="30" onclick="selectSubPlan(30)">شهر<br><small>300 أوقية</small></button>
+    </div>
+    <div class="invoiceBox" id="subInvoiceBox">
+      <b>فاتورة نشر الإعلان (تلقائية)</b>
+      <div class="invoiceRow"><span>المدة المختارة:</span><span id="invDaysText">7 أيام</span></div>
+      <div class="invoiceRow"><span>رسوم النشر:</span><span id="invFeeText">50 أوقية</span></div>
+    </div>
+    <input id="subImgs" type="file" accept="image/*" multiple>
+    <div class="thumbs" id="subThumbs"></div>
+    <button class="btn" id="sendSubBtn" onclick="submitAdRequest()">إرسال الاستمارة إلى الإدارة للمراجعة</button>
+    <button class="btn btn2" onclick="closeSubmitM()">إلغاء</button>
+  </div>
+</div>
 
 <div class="modal" id="detailM" onclick="if(event.target===this)closeDetailM()"><div class="box" id="detail"></div></div>
 <div class="modal" id="installM" onclick="if(event.target===this)this.style.display='none'">
@@ -296,9 +364,9 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<div class="float" onclick="rentMine()">
+<div class="float" onclick="openSubmitForm('rental')">
   <span>عندي شي نأجرو</span>
-  <small>سيارة • دار • أي حاجة</small>
+  <small>استمارة سريعة • 3 صور</small>
 </div>
 
 <nav>
@@ -325,7 +393,7 @@ function makeUniformBgImg(label,emoji){
   return "data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8f3fc"/><stop offset="100%" stop-color="#d4e8f9"/></linearGradient></defs><rect width="600" height="420" fill="url(#bg)"/><circle cx="300" cy="175" r="88" fill="#ffffff" opacity=".88"/><text x="300" y="205" text-anchor="middle" font-size="84">${emoji}</text><text x="300" y="325" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="28" font-weight="bold">${label}</text></svg>`);
 }
 const FALLBACK_IMG=makeUniformBgImg("ISTAJIR","🛍️");
-const SPLASH_FALLBACK=makeUniformBgImg("دخل إضافي","💰");
+const SPLASH_FALLBACK="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop";
 
 const DEMO_ADS=[
   {id:"d1",title:"قلادة ذهبية فاخرة",category:"ملابس",district:"تفرغ زينة",price:1000,unit:"إيجار يومي",status:"active",phone:ADMIN_WHATSAPP,desc:"قلادة ذهبية أنيقة للمناسبات",emoji:"📿"},
@@ -361,10 +429,10 @@ const DEMO_ADS=[
 ].map((x,i)=>({...x,defaultImg:makeUniformBgImg(x.title,x.emoji),views:25+i*12,createdAt:Date.now()-i*3600000}));
 
 const splashAds=[
-  {t:"🚗 أجر سيارتك اليوم",s:"دخل يومي مضمون في نواكشوط ونواذيبو"},
-  {t:"🏠 عندك دار ولا شقة؟",s:"أجرها باليوم أو بالشهر وابدأ الربح"},
-  {t:"👗 ملاحف وفساتين مناسبات",s:"حوّل خزانتك إلى مصدر دخل إضافي"},
-  {t:"💼 قسم وظائف مستقل",s:"تواصل مباشر مع أصحاب الطلبات"}
+  {t:"🚗 سيارات، منازل، وأزياء جاهزة",s:"أسعار واضحة • نشر سريع • وصول فوري للزبناء"},
+  {t:"🏠 عندك دار ولا سيارة؟",s:"حوّلها إلى دخل يومي بدون تعقيد"},
+  {t:"👗 فساتين وملاحف مناسبات",s:"احجز أو أرسل استمارتك في ثوانٍ"},
+  {t:"💼 قسم توظيف مستقل",s:"فرص وطلبات مباشرة بإدارة المنصة"}
 ];
 
 const slides=[
@@ -374,17 +442,24 @@ const slides=[
   {tag:"أزياء",t:"عندك ملابس رجال زينة؟",s:"أجرها وخليها تخلص عليك",i:"https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=900&auto=format&fit=crop"}
 ];
 
+const SUB_PLANS={7:{label:"7 أيام",fee:50},15:{label:"15 يوماً",fee:150},30:{label:"شهر",fee:300}};
+const DAILY_PRICE_PRESETS={
+  "سيارات":[1200,1800,2500],"منازل وشقق":[300,800,1500],"ملابس":[300,500,900],
+  "أجهزة":[500,800,1100],"أثاث":[400,700,1200],"معدات":[1000,1500,3000],
+  "معدات مناسبات":[950,1500,2200],"دراجات":[300,700,1200],"خدمات":[500,850,1000],"أخرى":[250,500,1000]
+};
+
 const TERMS_TEXT=[
-"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا مع قسم مستقل للوظائف.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تتحمل مسؤولية التعاقد المباشر.","2. قسم الوظائف","تُدار إعلانات الوظائف حصراً من طرف إدارة ISTAJIR ولا تختلط بإعلانات سوق التأجير.","التواصل في الوظائف يتم مباشرة عبر واتساب صاحب الإعلان.","3. الاشتراكات والحالات","تشمل حالات الإعلان: نشط، محجوز، مستأجر، غير متوفر، مع دعم الإعلانات الدائمة."
+"1. مقدمة وتعريفات","تُعد منصة ISTAJIR منصة إلكترونية متخصصة في عرض خدمات التأجير داخل موريتانيا مع قسم مستقل للوظائف.","تعمل المنصة كوسيط عرض وإشهار فقط ولا تتحمل مسؤولية التعاقد المباشر.","2. قسم الوظائف","تُدار إعلانات الوظائف حصراً من طرف إدارة ISTAJIR ولا تختلط بإعلانات سوق التأجير.","3. الاشتراكات والفواتير","تشمل مدد النشر 3 خيارات: 7 أيام (50 أوقية)، 15 يوماً (150 أوقية)، شهر (300 أوقية)."
 ].join("\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
-const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs"),splashDoc=doc(db,"settings","splash"),demoDoc=doc(db,"settings","demoAds");
+const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),jobsCol=collection(db,"jobs"),subCol=collection(db,"submissions"),splashDoc=doc(db,"settings","splash"),demoDoc=doc(db,"settings","demoAds");
 const CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],dbJobs=[],cat="الكل",editId=null,editJobId=null,editImgs=[],splashImgs=[],demoImgsMap={},draftDemoImgs={},demoFilter="pending",demoRotateOffset=0,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
+let ads=[],dbJobs=[],submissions=[],cat="الكل",editId=null,editJobId=null,editImgs=[],splashImgs=[],demoImgsMap={},draftDemoImgs={},demoFilter="pending",demoRotateOffset=0,liveAdsOpen=false,subImgs=[],subPlanDays=7,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
 try{demoImgsMap=JSON.parse(localStorage.getItem(DEMO_IMGS_CACHE_KEY)||"{}")}catch{}
@@ -404,93 +479,144 @@ function buildAdsList(liveAds=[]){
 }
 buildAdsList([]);
 
+/* الاستمارة السريعة والفاتورة التلقائية */
+function updateInvoiceUI(){
+  const plan=SUB_PLANS[subPlanDays]||SUB_PLANS[7];
+  $("invDaysText").textContent=plan.label;
+  $("invFeeText").textContent=`${plan.fee} أوقية`;
+  document.querySelectorAll("#subPlanGrid .presetChip").forEach(btn=>btn.classList.toggle("on",Number(btn.dataset.days)===subPlanDays));
+}
+window.selectSubPlan=days=>{subPlanDays=SUB_PLANS[days]?days:7;updateInvoiceUI()};
+function renderDailyPresets(category,selectedPrice=null){
+  const prices=DAILY_PRICE_PRESETS[category]||DAILY_PRICE_PRESETS["أخرى"];
+  $("subDailyPresets").innerHTML=prices.map(p=>`<button type="button" class="presetChip ${selectedPrice===p?'on':''}" onclick="pickDailyPrice(${p})">${p} أوقية / يوم</button>`).join("");
+}
+window.pickDailyPrice=price=>{
+  $("subPrice").value=price;
+  const catVal=$("subCat").value;
+  renderDailyPresets(catVal,price);
+  if(!$("subTitle").value.trim())$("subTitle").value=`${catVal} للإيجار`;
+  if(!$("subDesc").value.trim())$("subDesc").value=`إعلان ${catVal} متاح للتأجير بسعر ${price} أوقية لليوم الواحد.`;
+};
+window.onSubCatChange=()=>{
+  const catVal=$("subCat").value;
+  const prices=DAILY_PRICE_PRESETS[catVal]||DAILY_PRICE_PRESETS["أخرى"];
+  const defaultPrice=prices[1]??prices[0];
+  renderDailyPresets(catVal,defaultPrice);
+  $("subPrice").value=defaultPrice;
+  $("subTitle").value=`${catVal} للإيجار`;
+  $("subDesc").value=`إعلان ${catVal} متاح للتأجير بسعر ${defaultPrice} أوقية لليوم الواحد.`;
+};
+window.openSubmitForm=(type="rental",prefillTitle="")=>{
+  subImgs=[];subPlanDays=7;
+  $("subType").value=type;
+  $("subCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
+  updateInvoiceUI();onSubCatChange();
+  if(prefillTitle)$("subTitle").value=prefillTitle;
+  $("subThumbs").innerHTML="";
+  $("submitM").style.display="block";
+};
+window.closeSubmitM=()=>{$("submitM").style.display="none"};
+$("subImgs").onchange=async e=>{
+  for(const f of e.target.files){if(subImgs.length>=3)break;subImgs.push(await shrink(f))}
+  e.target.value="";
+  $("subThumbs").innerHTML=subImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}"><button type="button" class="thumbDel" onclick="delSubImg(${i})">×</button></div>`).join("");
+};
+window.delSubImg=i=>{subImgs.splice(i,1);$("subThumbs").innerHTML=subImgs.map((s,idx)=>`<div class="thumbItem"><img src="${esc(s)}"><button type="button" class="thumbDel" onclick="delSubImg(${idx})">×</button></div>`).join("")};
+window.submitAdRequest=async()=>{
+  const title=$("subTitle").value.trim();
+  if(!title)return alert("اكتب اسم المنتج أو عنوان الإعلان");
+  if(subImgs.length<1)return alert("أرفق صورة واحدة على الأقل (حتى 3 صور)");
+  const plan=SUB_PLANS[subPlanDays]||SUB_PLANS[7];
+  const btn=$("sendSubBtn");btn.disabled=true;
+  try{
+    await addDoc(subCol,{
+      type:$("subType").value,title,category:$("subCat").value,district:$("subDistrict").value.trim(),
+      price:Number($("subPrice").value)||0,unit:"إيجار يومي",phone:$("subPhone").value.trim()||ADMIN_WHATSAPP,
+      desc:$("subDesc").value.trim(),durationDays:subPlanDays,invoiceLabel:plan.label,invoiceFee:plan.fee,
+      imgs:subImgs.slice(0,3),status:"pending",createdAt:serverTimestamp()
+    });
+    alert(`تم إرسال استمارتك للمراجعة. الفاتورة التلقائية: ${plan.fee} أوقية (${plan.label})`);
+    closeSubmitM();
+  }catch(e){console.error(e);alert("تعذر إرسال الاستمارة، تحقق من صلاحيات Firestore")}
+  finally{btn.disabled=false}
+};
+
+/* مراجعة الاستمارات في لوحة الإدارة */
+onSnapshot(query(subCol,orderBy("createdAt","desc")),s=>{
+  submissions=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="approved");
+  renderSubmissions();
+},()=>{});
+function renderSubmissions(){
+  if($("subCount"))$("subCount").textContent=submissions.length;
+  const el=$("submissionsList");if(!el)return;
+  if(!submissions.length){el.innerHTML="<p class='meta'>لا توجد طلبات معلقة حالياً.</p>";return}
+  el.innerHTML=submissions.map(r=>{
+    const img=(r.imgs&&r.imgs[0])||FALLBACK_IMG;
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(r.title)}</b> <span class="meta">(${r.type==="job"?"وظيفة":"تأجير"})</span><br><span class="meta">${esc(r.category||"")} • ${esc(r.district||"")} • ${esc(r.price)} أوقية • فاتورة: <b>${esc(r.invoiceFee||0)} أوقية (${esc(r.invoiceLabel||"")})</b></span><div class="actRow"><button onclick="approveSubmission('${esc(r.id)}')">اعتماد ونشر</button><button class="danger" onclick="rejectSubmission('${esc(r.id)}')">رفض وحذف</button></div></div>`;
+  }).join("");
+}
+window.approveSubmission=async id=>{
+  if(!auth.currentUser)return alert("متاح للإدارة فقط");
+  const r=submissions.find(x=>x.id===id);if(!r)return;
+  const days=Number(r.durationDays)||7;
+  try{
+    if(r.type==="job"){
+      await addDoc(jobsCol,{title:r.title,district:r.district||"",salary:`${r.price||0} أوقية`,hours:"دوام مرن",phone:r.phone||ADMIN_WHATSAPP,desc:r.desc||"",status:"active",views:0,simViewsEnabled:true,createdAt:serverTimestamp()});
+    }else{
+      await addDoc(col,{title:r.title,category:r.category||"أخرى",district:r.district||"",price:Number(r.price)||0,unit:r.unit||"إيجار يومي",phone:r.phone||ADMIN_WHATSAPP,desc:r.desc||"",imgs:r.imgs||[],status:"active",rented:false,views:0,waClicks:0,simViewsEnabled:true,permanent:false,durationDays:days,createdAt:serverTimestamp(),expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});
+    }
+    await deleteDoc(doc(db,"submissions",id));
+    alert("تم اعتماد ونشر الإعلان");
+  }catch(e){console.error(e);alert("تعذر الاعتماد")}
+};
+window.rejectSubmission=async id=>{
+  if(!auth.currentUser||!confirm("رفض وحذف الطلب؟"))return;
+  try{await deleteDoc(doc(db,"submissions",id))}catch(e){alert("تعذر الحذف")}
+};
+
 /* صور الإعلانات الافتراضية في لوحة الإدارة */
 window.setDemoFilter=f=>{demoFilter=f;renderDemoImgsAdmin()};
-window.onDemoPickFile=async(id,input)=>{
-  const f=input.files&&input.files[0];
-  if(!f)return;
-  draftDemoImgs[id]=await shrink(f);
-  input.value="";
-  renderDemoImgsAdmin();
-};
+window.onDemoPickFile=async(id,input)=>{const f=input.files&&input.files[0];if(!f)return;draftDemoImgs[id]=await shrink(f);input.value="";renderDemoImgsAdmin()};
 window.saveDemoImg=async id=>{
   if(!auth.currentUser)return alert("متاح للإدارة فقط");
-  const img=draftDemoImgs[id]||demoImgsMap[id];
-  if(!img)return alert("اختر صورة واحدة أولاً");
-  demoImgsMap[id]=img;
-  delete draftDemoImgs[id];
+  const img=draftDemoImgs[id]||demoImgsMap[id];if(!img)return alert("اختر صورة واحدة أولاً");
+  demoImgsMap[id]=img;delete draftDemoImgs[id];
   try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
-  try{
-    await setDoc(demoDoc,{imgs:{[id]:img},updatedAt:serverTimestamp()},{merge:true});
-    buildAdsList(ads.filter(a=>!a.isDemo));
-    render();renderDemoImgsAdmin();
-    alert("تم حفظ الصورة وإخفاء الإعلان من قائمة المتبقي");
-  }catch(e){console.error(e);alert("تعذر حفظ الصورة في Firestore")}
+  try{await setDoc(demoDoc,{imgs:{[id]:img},updatedAt:serverTimestamp()},{merge:true});buildAdsList(ads.filter(a=>!a.isDemo));render();renderDemoImgsAdmin();alert("تم حفظ الصورة")}
+  catch(e){alert("تعذر حفظ الصورة")}
 };
 window.clearDemoImg=async id=>{
   if(!auth.currentUser)return alert("متاح للإدارة فقط");
-  delete demoImgsMap[id];
-  delete draftDemoImgs[id];
+  delete demoImgsMap[id];delete draftDemoImgs[id];
   try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
-  try{
-    await setDoc(demoDoc,{imgs:{[id]:""},updatedAt:serverTimestamp()},{merge:true});
-    buildAdsList(ads.filter(a=>!a.isDemo));
-    render();renderDemoImgsAdmin();
-  }catch(e){alert("تعذر إزالة الصورة")}
+  try{await setDoc(demoDoc,{imgs:{[id]:""},updatedAt:serverTimestamp()},{merge:true});buildAdsList(ads.filter(a=>!a.isDemo));render();renderDemoImgsAdmin()}catch{}
 };
 function renderDemoImgsAdmin(){
-  const el=$("demoImgsList");
-  if(!el)return;
-  const total=DEMO_ADS.length;
-  const doneCount=DEMO_ADS.filter(d=>Boolean(demoImgsMap[d.id])).length;
-  const remCount=total-doneCount;
+  const el=$("demoImgsList");if(!el)return;
+  const total=DEMO_ADS.length,doneCount=DEMO_ADS.filter(d=>Boolean(demoImgsMap[d.id])).length,remCount=total-doneCount;
   $("demoRemainingBadge").textContent=`${total} / ${remCount} متبقٍ`;
   const list=DEMO_ADS.filter(d=>demoFilter==="done"?Boolean(demoImgsMap[d.id]):!Boolean(demoImgsMap[d.id]));
-  if(!list.length){
-    el.innerHTML=`<p class='meta'>${demoFilter==="done"?"لا توجد إعلانات افتراضية بصورة مخصصة بعد.":"أحسنت! تم إرفاق صورة واحدة لجميع الإعلانات الافتراضية الـ 30."}</p>`;
-    return;
-  }
+  if(!list.length){el.innerHTML=`<p class='meta'>${demoFilter==="done"?"لا توجد إعلانات مكتملة بعد.":"تم إرفاق صورة لجميع الـ 30 إعلاناً."}</p>`;return}
   el.innerHTML=list.map(d=>{
     const preview=draftDemoImgs[d.id]||demoImgsMap[d.id]||d.defaultImg;
-    return `<div class="demoRow">
-      <img src="${esc(preview)}" onerror="this.src='${FALLBACK_IMG}'">
-      <div class="demoRowInfo">
-        <b>${esc(d.title)}</b>
-        <div class="meta">${esc(d.price)} أوقية • ${esc(d.unit)} • ${STATUS_LABELS[d.status]||d.status}</div>
-      </div>
-      <div class="demoRowActions">
-        <label class="actRow" style="margin:0"><span style="display:inline-block;border:1px solid #d5dfd9;background:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">صورة واحدة<input type="file" accept="image/*" style="display:none" onchange="onDemoPickFile('${esc(d.id)}',this)"></label>
-        <button type="button" class="actRow" style="margin:0;border:0;background:#128053;color:#fff;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer" onclick="saveDemoImg('${esc(d.id)}')">حفظ</button>
-        ${demoImgsMap[d.id]?`<button type="button" class="danger" onclick="clearDemoImg('${esc(d.id)}')">إزالة</button>`:""}
-      </div>
-    </div>`;
+    return `<div class="demoRow"><img src="${esc(preview)}" onerror="this.src='${FALLBACK_IMG}'"><div class="demoRowInfo"><b>${esc(d.title)}</b><div class="meta">${esc(d.price)} أوقية • ${esc(d.unit)}</div></div><div class="demoRowActions"><label style="border:1px solid #d5dfd9;background:#fff;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer">صورة واحدة<input type="file" accept="image/*" style="display:none" onchange="onDemoPickFile('${esc(d.id)}',this)"></label><button type="button" style="border:0;background:#128053;color:#fff;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer" onclick="saveDemoImg('${esc(d.id)}')">حفظ</button>${demoImgsMap[d.id]?`<button type="button" class="danger" onclick="clearDemoImg('${esc(d.id)}')">إزالة</button>`:""}</div></div>`;
   }).join("");
 }
-
 onSnapshot(demoDoc,snap=>{
   if(!snap.exists())return;
-  const d=snap.data()||{};
-  const remote=d.imgs||{};
-  const merged={...demoImgsMap};
-  Object.keys(remote).forEach(k=>{
-    if(remote[k])merged[k]=remote[k];
-    else delete merged[k];
-  });
-  demoImgsMap=merged;
-  try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
-  buildAdsList(ads.filter(a=>!a.isDemo));
-  render();
-  if(auth.currentUser)renderDemoImgsAdmin();
+  const remote=(snap.data()||{}).imgs||{},merged={...demoImgsMap};
+  Object.keys(remote).forEach(k=>{if(remote[k])merged[k]=remote[k];else delete merged[k]});
+  demoImgsMap=merged;try{localStorage.setItem(DEMO_IMGS_CACHE_KEY,JSON.stringify(demoImgsMap))}catch{}
+  buildAdsList(ads.filter(a=>!a.isDemo));render();if(auth.currentUser)renderDemoImgsAdmin();
 },()=>{});
 
-/* شاشة البداية الخضراء: صور عمودية متحركة + نص فوقها */
+/* شاشة البداية الجذابة ذات الخلفية الحية */
 const splashEl=$("splashScreen"),splashAdEl=$("splashAd"),splashImgEl=$("splashImg");
 let splashTimer=null,splashAdCycle=null,splashAdIdx=0,splashImgIdx=0,splashVisible=true;
-
 function loadCachedSplash(){
   try{
-    const c=JSON.parse(localStorage.getItem(SPLASH_CACHE_KEY)||"null");
-    if(!c)return;
+    const c=JSON.parse(localStorage.getItem(SPLASH_CACHE_KEY)||"null");if(!c)return;
     splashImgs=Array.isArray(c.imgs)?c.imgs.filter(Boolean):[];
     if(c.title)$("splashTitle").textContent=c.title;
     if(c.sub)$("splashAdSub").textContent=c.sub;
@@ -500,59 +626,29 @@ function loadCachedSplash(){
 loadCachedSplash();
 if(splashImgEl&&!splashImgEl.src)splashImgEl.src=SPLASH_FALLBACK;
 splashImgEl.onerror=()=>{if(splashImgEl.src!==SPLASH_FALLBACK)splashImgEl.src=SPLASH_FALLBACK};
-
 function applySplashMedia(){
   if(!splashImgEl)return;
-  if(splashImgs.length){
-    splashImgEl.classList.add("fade");
-    setTimeout(()=>{
-      splashImgEl.src=splashImgs[splashImgIdx%splashImgs.length]||SPLASH_FALLBACK;
-      splashImgIdx++;
-      splashImgEl.classList.remove("fade");
-    },220);
-  }else{
-    splashImgEl.src=SPLASH_FALLBACK;
-  }
+  if(splashImgs.length){splashImgEl.classList.add("fade");setTimeout(()=>{splashImgEl.src=splashImgs[splashImgIdx%splashImgs.length]||SPLASH_FALLBACK;splashImgIdx++;splashImgEl.classList.remove("fade")},220)}
+  else splashImgEl.src=SPLASH_FALLBACK;
 }
-
 function rotateSplashAd(){
   if(!splashEl||!splashAdEl)return;
   if(splashVisible){splashAdEl.classList.add("fade");splashVisible=false}
-  else{
-    const item=splashAds[splashAdIdx%splashAds.length];
-    $("splashAdTitle").textContent=item.t;
-    $("splashAdSub").textContent=$("sSub")?.value.trim()||item.s;
-    splashAdIdx++;splashAdEl.classList.remove("fade");splashVisible=true;
-  }
+  else{const item=splashAds[splashAdIdx%splashAds.length];$("splashAdTitle").textContent=item.t;$("splashAdSub").textContent=$("sSub")?.value.trim()||item.s;splashAdIdx++;splashAdEl.classList.remove("fade");splashVisible=true}
   applySplashMedia();
 }
-
-window.closeSplash=()=>{
-  if(splashTimer)clearTimeout(splashTimer);if(splashAdCycle)clearInterval(splashAdCycle);
-  if(!splashEl)return;splashEl.classList.add("hide");
-  setTimeout(()=>{splashEl.style.display="none";splashEl.classList.remove("hide")},380);
-};
-window.previewSplash=()=>{
-  if(!splashEl)return;if(splashTimer)clearTimeout(splashTimer);if(splashAdCycle)clearInterval(splashAdCycle);
-  splashImgIdx=0;splashImgEl.src=splashImgs[0]||SPLASH_FALLBACK;
-  if($("sTitle").value.trim())$("splashTitle").textContent=$("sTitle").value.trim();
-  if($("sSub").value.trim())$("splashAdSub").textContent=$("sSub").value.trim();
-  splashEl.style.display="flex";splashEl.classList.remove("hide");
-  splashAdCycle=setInterval(rotateSplashAd,1800);splashTimer=setTimeout(window.closeSplash,10000);
-};
+window.closeSplash=()=>{if(splashTimer)clearTimeout(splashTimer);if(splashAdCycle)clearInterval(splashAdCycle);if(!splashEl)return;splashEl.classList.add("hide");setTimeout(()=>{splashEl.style.display="none";splashEl.classList.remove("hide")},400)};
+window.previewSplash=()=>{if(!splashEl)return;if(splashTimer)clearTimeout(splashTimer);if(splashAdCycle)clearInterval(splashAdCycle);splashImgIdx=0;splashImgEl.src=splashImgs[0]||SPLASH_FALLBACK;if($("sTitle").value.trim())$("splashTitle").textContent=$("sTitle").value.trim();if($("sSub").value.trim())$("splashAdSub").textContent=$("sSub").value.trim();splashEl.style.display="flex";splashEl.classList.remove("hide");splashAdCycle=setInterval(rotateSplashAd,1800);splashTimer=setTimeout(window.closeSplash,10000)};
 if(splashEl){splashAdCycle=setInterval(rotateSplashAd,1800);splashTimer=setTimeout(window.closeSplash,10000)}
 
 onSnapshot(splashDoc,snap=>{
   if(!snap.exists())return;
-  const d=snap.data()||{};
-  splashImgs=Array.isArray(d.imgs)?d.imgs.filter(Boolean):[];
+  const d=snap.data()||{};splashImgs=Array.isArray(d.imgs)?d.imgs.filter(Boolean):[];
   try{localStorage.setItem(SPLASH_CACHE_KEY,JSON.stringify({title:d.title||"",sub:d.sub||"",imgs:splashImgs}))}catch{}
-  if(d.title)$("splashTitle").textContent=d.title;
-  if(d.sub)$("splashAdSub").textContent=d.sub;
+  if(d.title)$("splashTitle").textContent=d.title;if(d.sub)$("splashAdSub").textContent=d.sub;
   if(auth.currentUser){if(!$("sTitle").value)$("sTitle").value=d.title||"";if(!$("sSub").value)$("sSub").value=d.sub||"";showSplashThumbs()}
   if(splashImgs.length&&splashImgEl){splashImgIdx=0;splashImgEl.src=splashImgs[0]}
 },()=>{});
-
 function showSplashThumbs(){$("sThumbs").innerHTML=splashImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${SPLASH_FALLBACK}'"><button type="button" class="thumbDel" onclick="delSplashThumb(${i})">×</button></div>`).join("")}
 window.delSplashThumb=i=>{splashImgs.splice(i,1);showSplashThumbs()};
 window.addSplashUrl=()=>{const u=$("sUrl").value.trim();if(!u)return;if(splashImgs.length>=5)return alert("الحد الأقصى 5 صور");splashImgs.push(u);$("sUrl").value="";showSplashThumbs()};
@@ -560,11 +656,10 @@ $("sImgs").onchange=async e=>{for(const f of e.target.files){if(splashImgs.lengt
 window.saveSplashConfig=async()=>{
   if(!auth.currentUser)return alert("متاح للإدارة فقط");
   const btn=$("saveSplashBtn");btn.disabled=true;
-  const title=$("sTitle").value.trim()||"اصنع لنفسك دخل إضافي";
+  const title=$("sTitle").value.trim()||"أجّر بذكاء.. وحوّل ما تملك إلى دخل يومي";
   const payload={title,sub:$("sSub").value.trim(),imgs:splashImgs};
   try{localStorage.setItem(SPLASH_CACHE_KEY,JSON.stringify(payload))}catch{}
-  try{await setDoc(splashDoc,{...payload,updatedAt:serverTimestamp()},{merge:true});$("splashTitle").textContent=title;alert("تم حفظ صور وإعدادات الشاشة الخضراء")}
-  catch(e){console.error(e);alert("تعذر حفظ إعدادات الشاشة الخضراء")}finally{btn.disabled=false}
+  try{await setDoc(splashDoc,{...payload,updatedAt:serverTimestamp()},{merge:true});$("splashTitle").textContent=title;alert("تم الحفظ")}catch{alert("تعذر الحفظ")}finally{btn.disabled=false}
 };
 
 $("bannerImg").onerror=()=>{const next=slides[(si)%slides.length];if(next&&$("bannerImg").src!==next.i)$("bannerImg").src=next.i};
@@ -573,87 +668,55 @@ setSlide();setInterval(setSlide,4000);
 
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
 window.installApp=async()=>{
-  if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone)return alert("المنصة مثبتة بالفعل على جهازك.");
+  if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone)return alert("المنصة مثبتة بالفعل.");
   if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;return}
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  $("installGuide").textContent=isIOS?"في Safari على الآيفون: اضغط زر المشاركة (📤) ثم اختر «إضافة إلى الشاشة الرئيسية».":"من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+  $("installGuide").textContent=isIOS?"في Safari على الآيفون: اضغط زر المشاركة (📤) ثم اختر «إضافة إلى الشاشة الرئيسية».":"من قائمة المتصفح (⋮) اختر «تثبيت التطبيق».";
   $("installM").style.display="block";
 };
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./service-worker.js").catch(()=>{})}
 
 function saveReturnState(adId=null,type="ad"){
-  const state={tab:type==="job"?"jobs":"home",cat,district:$("district").value,q:$("q").value,adId:type==="ad"?adId:null,jobId:type==="job"?adId:null,scrollY:Math.round(window.scrollY||0)};
-  localStorage.setItem("istajir_return",JSON.stringify(state));
+  localStorage.setItem("istajir_return",JSON.stringify({tab:type==="job"?"jobs":"home",cat,district:$("district").value,q:$("q").value,scrollY:Math.round(window.scrollY||0)}));
 }
 function restoreReturnState(){
   if(restoredOnce)return;restoredOnce=true;
   let state=null;try{state=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{}
   if(state){cat=state.cat||"الكل";if(state.district)$("district").value=state.district;if(typeof state.q==="string")$("q").value=state.q;drawCats();render();if(state.tab==="jobs")show("jobs");if(state.scrollY)requestAnimationFrame(()=>window.scrollTo(0,state.scrollY))}
 }
-window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none";history.replaceState(null,"",location.pathname+location.search)};
+window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none"};
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000000;return h}
-function getViewCap(a){
-  if(Number(a.viewCap)>0)return Math.min(1400,Number(a.viewCap));
-  const h=hashStr(String(a.id||a.title||"istajir")+"_cap"),bucket=h%10;
-  if(bucket===0)return 900+(h%501);if(bucket<=2)return 210+(h%290);return 50+(h%151);
-}
+function getViewCap(a){if(Number(a.viewCap)>0)return Math.min(1400,Number(a.viewCap));const h=hashStr(String(a.id||a.title||"istajir")+"_cap"),b=h%10;return b===0?900+(h%501):b<=2?210+(h%290):50+(h%151)}
 function expMs(a){return a.expiresAt?.toMillis?a.expiresAt.toMillis():(a.expiresAt?new Date(a.expiresAt).getTime():0)}
 function createdMs(a){return a.createdAt?.toMillis?a.createdAt.toMillis():(a.createdAt?new Date(a.createdAt).getTime():Date.now())}
 const isPermanent=a=>a.permanent===true||Number(a.durationDays)===0||expMs(a)===0;
 const expired=a=>!isPermanent(a)&&expMs(a)<Date.now();
 const isNewAd=a=>(Date.now()-createdMs(a))<24*DAY;
-
-function savePeak(key,val){
-  if(val>Number(peakViewsMap[key]||0)){peakViewsMap[key]=val;try{localStorage.setItem(PEAK_KEY,JSON.stringify(peakViewsMap))}catch{}}
-}
-
+function savePeak(key,val){if(val>Number(peakViewsMap[key]||0)){peakViewsMap[key]=val;try{localStorage.setItem(PEAK_KEY,JSON.stringify(peakViewsMap))}catch{}}}
 function getDisplayViews(a,prefix="ad"){
-  const key=prefix+"_"+String(a.id||a.title||"istajir");
-  const real=Number(a.views||0);
-  const savedPeak=Number(peakViewsMap[key]||0);
+  const key=prefix+"_"+String(a.id||a.title||"istajir"),real=Number(a.views||0),savedPeak=Number(peakViewsMap[key]||0);
   if(a.simViewsEnabled===false){const base=Math.max(real,savedPeak);savePeak(key,base);return base}
   const elapsed=Math.max(0,Date.now()-createdMs(a));
   if(elapsed<MINUTE){const base=Math.max(real,savedPeak);savePeak(key,base);return base}
-  const stepsFromMin2=Math.floor((elapsed-MINUTE)/STEP_MS);
-  const cap=Math.max(50,getViewCap(a));
-  const start=Math.min(cap,Math.max(1,Number(a.viewStart||1)));
-  const stepRate=1+(hashStr(key+"_rate")%2);
-  let sim=start+stepsFromMin2*stepRate;
-  if(sim>200)sim=200+Math.floor((sim-200)/4);
-  sim=Math.min(cap,sim);
-  const finalViews=Math.max(real,savedPeak,sim);
-  savePeak(key,finalViews);
-  return finalViews;
+  const steps=Math.floor((elapsed-MINUTE)/STEP_MS),cap=Math.max(50,getViewCap(a)),start=Math.min(cap,Math.max(1,Number(a.viewStart||1))),rate=1+(hashStr(key+"_rate")%2);
+  let sim=start+steps*rate;if(sim>200)sim=200+Math.floor((sim-200)/4);sim=Math.min(cap,sim);
+  const finalViews=Math.max(real,savedPeak,sim);savePeak(key,finalViews);return finalViews;
 }
-
-function getTrendInfo(a,prefix="ad"){
-  const v=getDisplayViews(a,prefix),cap=getViewCap(a),h=hashStr(prefix+"_"+String(a.id||a.title||"istajir")+"_badge"),slot=h%5;
-  if(v>=550||(slot===0&&(v>=180||(cap>0&&v/cap>=0.72))))return {label:"🔥 تفاعل عالي",cls:"high"};
-  if(slot===1||slot===2)return null;
-  return {label:"📊 تفاعل عادي",cls:"normal"};
-}
+function getTrendInfo(a,prefix="ad"){const v=getDisplayViews(a,prefix),cap=getViewCap(a),h=hashStr(prefix+"_"+String(a.id||a.title||"istajir")+"_badge"),slot=h%5;if(v>=550||(slot===0&&(v>=180||(cap>0&&v/cap>=0.72))))return{label:"🔥 تفاعل عالي",cls:"high"};if(slot===1||slot===2)return null;return{label:"📊 تفاعل عادي",cls:"normal"}}
 const byNewest=(a,b)=>createdMs(b)-createdMs(a);
-
 function getSortedAds(list){
-  const live=list.filter(a=>!a.isDemo).sort(byNewest);
-  const demos=list.filter(a=>a.isDemo).sort(byNewest);
+  const live=list.filter(a=>!a.isDemo).sort(byNewest),demos=list.filter(a=>a.isDemo).sort(byNewest);
   if(!demos.length)return live;
   const shift=demoRotateOffset%demos.length;
-  const rotated=[...demos.slice(demos.length-shift),...demos.slice(0,demos.length-shift)];
-  return [...rotated,...live];
+  return [...demos.slice(demos.length-shift),...demos.slice(0,demos.length-shift),...live];
 }
 
 function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat?'on':''}" onclick="setCat('${esc(c[0])}')"><div>${c[1]}</div>${esc(c[0])}</div>`).join("")}
 drawCats();$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
 window.setCat=x=>{cat=x;drawCats();render()};
 
-onSnapshot(query(col,orderBy("createdAt","desc")),s=>{
-  const live=s.docs.map(d=>({id:d.id,...d.data()}));
-  buildAdsList(live);
-  render();renderAdmin();restoreReturnState();
-},err=>{console.error(err);buildAdsList([]);render();restoreReturnState()});
-
+onSnapshot(query(col,orderBy("createdAt","desc")),s=>{buildAdsList(s.docs.map(d=>({id:d.id,...d.data()})));render();renderAdmin();restoreReturnState()},()=>{buildAdsList([]);render();restoreReturnState()});
 onSnapshot(query(jobsCol,orderBy("createdAt","desc")),s=>{dbJobs=s.docs.map(d=>({id:d.id,...d.data()}));renderJobs();renderAdminJobs()},()=>{renderJobs()});
 
 window.render=()=>{
@@ -662,12 +725,11 @@ window.render=()=>{
   let filtered=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t)));
   let list=getSortedAds(filtered);
   $("listTitle").textContent="الأحدث أولاً ✨";
-  const cardsHtml=list.map(a=>{
+  $("grid").innerHTML=list.map(a=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad"),term=normalizeTerm(a.unit);
     const trendHtml=trend?`<span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
-    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${!a.isDemo&&isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span>${trendHtml?"<br>"+trendHtml:""}<div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
-  }).join("");
-  $("grid").innerHTML=cardsHtml+`<div class="loadMoreBar" id="loadMoreBar">جاري تحميل المزيد...</div>`;
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${!a.isDemo&&isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span>${trendHtml?"<br>"+trendHtml:""}<div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><button class="wa ${blocked?'off':''}" title="إرسال استمارة" onclick="event.stopPropagation();waAd('${esc(a.id)}')">📝</button></div></div>`;
+  }).join("")+`<div class="loadMoreBar" id="loadMoreBar">جاري تحميل المزيد...</div>`;
 };
 
 window.renderJobs=()=>{
@@ -677,143 +739,95 @@ window.renderJobs=()=>{
   $("jobsList").innerHTML=list.map(j=>{
     const st=j.status==="active"?"متاح":"محجوز",views=getDisplayViews(j,"job"),trend=getTrendInfo(j,"job");
     const trendHtml=trend?` <span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
-    return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • 👁 ${views.toLocaleString()}${trendHtml}</div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="واتساب صاحب الإعلان" onclick="waJob('${esc(j.id)}')">✆</button></div>`;
+    return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • 👁 ${views.toLocaleString()}${trendHtml}</div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="إرسال استمارة" onclick="waJob('${esc(j.id)}')">📝</button></div>`;
   }).join("");
 };
 
-window.waJob=id=>{
-  const j=dbJobs.find(x=>x.id===id);if(!j)return;
-  saveReturnState(id,"job");
-  open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(`السلام، شفت إعلان الوظيفة في ISTAJIR: ${j.title} (${j.salary||""}).`)}`);
-};
-window.openJobsWhatsapp=()=>open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent("السلام عليكم، بخصوص قسم الوظائف في منصة ISTAJIR.")}`);
-
+window.waJob=id=>{const j=dbJobs.find(x=>x.id===id);if(!j)return;saveReturnState(id,"job");openSubmitForm("job",j.title)};
 window.toggleFav=id=>{favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem("favs",JSON.stringify(favs));render()};
-window.show=v=>{
-  ["home","jobs","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));
-  $("navHome").classList.toggle("on",v==="home");$("navJobs").classList.toggle("on",v==="jobs");
-  if(v==="jobs")renderJobs();
-  if(v==="admin"){showSplashThumbs();renderDemoImgsAdmin()}
-  scrollTo(0,0);
-};
+window.show=v=>{["home","jobs","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));$("navHome").classList.toggle("on",v==="home");$("navJobs").classList.toggle("on",v==="jobs");if(v==="jobs")renderJobs();if(v==="admin"){showSplashThumbs();renderDemoImgsAdmin();renderSubmissions()}scrollTo(0,0)};
 window.openTerms=()=>show("terms");
-window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs();renderDemoImgsAdmin()}else{show("report")}};
+window.openReport=()=>{if(auth.currentUser){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs();renderDemoImgsAdmin();renderSubmissions()}else{show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   if(isBlocked(a))return alert("هذا الغرض "+STATUS_LABELS[getStatus(a)]+" حالياً");
   saveReturnState(id,"ad");
-  if(!a.isDemo&&auth.currentUser)updateDoc(doc(db,"ads",id),{waClicks:increment(1)}).catch(()=>{});
-  open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(`السلام، شفت إعلانك في ISTAJIR: ${a.title} بـ ${a.price} أوقية (${normalizeTerm(a.unit)}). مزال متوفر؟`)}`);
+  openSubmitForm("rental",a.title);
 };
 
 window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   currentAdId=id;
-  if(!a.isDemo&&auth.currentUser)updateDoc(doc(db,"ads",id),{views:increment(1)}).catch(()=>{});
   const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad"),term=normalizeTerm(a.unit);
-  const trendText=trend?` | ${trend.label}`:"";
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}${trendText}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
+  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span><span class="termPill">${esc(term)}</span></div><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}${trend?" | "+trend.label:""}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#128053'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'📝 تعبئة استمارة الإعلان'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
   $("detailM").style.display="block";
 };
 
-window.rentMine=()=>open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent("السلام عليكم، عندي شي نبغي نأجرو وأريد نشر إعلان في منصة ISTAJIR.")}`);
-
 window.sendReport=async()=>{
   $("rMsg").textContent="";
-  const kindOrEmail=$("r1").value.trim(),noteOrPass=$("r2").value;
-  if(kindOrEmail.includes("@")&&noteOrPass.length>=6){
-    try{await signInWithEmailAndPassword(auth,kindOrEmail,noteOrPass);$("r1").value=$("r2").value=$("r3").value="";return}catch{}
-  }
-  $("rMsg").textContent="تم استلام بلاغك، شكراً لك.";
-  $("r1").value=$("r2").value=$("r3").value="";
+  const e=$("r1").value.trim(),p=$("r2").value;
+  if(e.includes("@")&&p.length>=6){try{await signInWithEmailAndPassword(auth,e,p);$("r1").value=$("r2").value=$("r3").value="";return}catch{}}
+  $("rMsg").textContent="تم استلام بلاغك، شكراً لك.";$("r1").value=$("r2").value=$("r3").value="";
 };
 
-onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs();renderDemoImgsAdmin()}});
+onAuthStateChanged(auth,u=>{if(u){show("admin");renderAdmin();renderAdminJobs();showSplashThumbs();renderDemoImgsAdmin();renderSubmissions()}});
 window.logout=async()=>{await signOut(auth);show("home")};
+
+window.toggleLiveAdsPanel=()=>{
+  liveAdsOpen=!liveAdsOpen;$("liveAdsBox").classList.toggle("hidden",!liveAdsOpen);
+  $("toggleLiveAdsBtn").textContent=liveAdsOpen?"إخفاء الإعلانات الحقيقية":"إظهار الإعلانات الحقيقية";
+  if(liveAdsOpen)renderAdmin();
+};
 
 window.saveJob=async()=>{
   if(!auth.currentUser)return alert("متاح للإدارة فقط");
   const title=$("jTitle").value.trim();if(!title)return alert("أدخل عنوان الوظيفة");
-  const viewStart=Math.max(1,Number($("jViewStart").value)||1);
-  const viewCap=Number($("jViewCap").value)?Math.min(1400,Math.max(50,Number($("jViewCap").value))):null;
-  const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value,viewStart,viewCap};
+  const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value,viewStart:Math.max(1,Number($("jViewStart").value)||1),viewCap:Number($("jViewCap").value)?Math.min(1400,Math.max(50,Number($("jViewCap").value))):null};
   const btn=$("saveJobBtn");btn.disabled=true;
-  try{
-    if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);
-    else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,createdAt:serverTimestamp()});
-    alert(editJobId?"تم تحديث الوظيفة":"تم نشر الوظيفة");resetJobForm();
-  }catch(e){console.error(e);alert("تعذر حفظ الوظيفة")}finally{btn.disabled=false}
+  try{if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetJobForm()}catch{alert("تعذر الحفظ")}finally{btn.disabled=false}
 };
 window.editJob=id=>{const j=dbJobs.find(x=>x.id===id);if(!j)return;editJobId=id;$("jTitle").value=j.title||"";$("jDistrict").value=j.district||"";$("jSalary").value=j.salary||"";$("jHours").value=j.hours||"";$("jPhone").value=j.phone||"";$("jDesc").value=j.desc||"";$("jStatus").value=j.status||"reserved";$("jViewStart").value=j.viewStart||"";$("jViewCap").value=j.viewCap||"";$("jobFormTitle").textContent="تعديل وظيفة: "+(j.title||"");scrollTo(0,document.body.scrollHeight)};
 window.resetJobForm=()=>{editJobId=null;["jTitle","jDistrict","jSalary","jHours","jPhone","jDesc","jViewStart","jViewCap"].forEach(i=>$(i).value="");$("jStatus").value="reserved";$("jobFormTitle").textContent="نشر إعلان وظيفة (قسم مستقل)"};
-window.toggleJobStatus=async(id,st)=>{try{await updateDoc(doc(db,"jobs",id),{status:st})}catch(e){alert("تعذر التحديث")}};
-window.toggleJobSim=async id=>{const j=dbJobs.find(x=>x.id===id);if(!j)return;try{await updateDoc(doc(db,"jobs",id),{simViewsEnabled:j.simViewsEnabled===false?true:false})}catch(e){alert("تعذر التحديث")}};
-window.delJob=async id=>{if(!confirm("حذف الوظيفة؟"))return;try{await deleteDoc(doc(db,"jobs",id))}catch(e){alert("تعذر الحذف")}};
+window.toggleJobStatus=async(id,st)=>{try{await updateDoc(doc(db,"jobs",id),{status:st})}catch{}};
+window.toggleJobSim=async id=>{const j=dbJobs.find(x=>x.id===id);if(!j)return;try{await updateDoc(doc(db,"jobs",id),{simViewsEnabled:j.simViewsEnabled===false?true:false})}catch{}};
+window.delJob=async id=>{if(!confirm("حذف الوظيفة؟"))return;try{await deleteDoc(doc(db,"jobs",id))}catch{}};
 function renderAdminJobs(){
   if(!auth.currentUser){$("adminJobsList").innerHTML="";return}
-  $("adminJobsList").innerHTML=[...dbJobs].sort(byNewest).map(j=>{
-    const shown=getDisplayViews(j,"job"),cap=getViewCap(j),trend=getTrendInfo(j,"job"),trendLabel=trend?trend.label:"بدون شارة";
-    return `<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"} • 👁 ظاهر: <b>${shown}</b> / ${cap} • ${trendLabel}</span><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button onclick="toggleJobSim('${esc(j.id)}')">${j.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`;
-  }).join("")||"<p class='meta'>لا توجد وظائف محفوظة في Firestore بعد.</p>";
+  $("adminJobsList").innerHTML=[...dbJobs].sort(byNewest).map(j=>`<div class="row"><b>${esc(j.title)}</b> • <span class="meta">${esc(j.salary||"")} • ${j.status==="active"?"متاح":"محجوز"}</span><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button onclick="toggleJobSim('${esc(j.id)}')">${j.simViewsEnabled===false?"▶ تشغيل":"⏸ إيقاف"}</button><button onclick="toggleJobStatus('${esc(j.id)}','active')">متاح</button><button onclick="toggleJobStatus('${esc(j.id)}','reserved')">محجوز</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`).join("");
 }
 
 window.renderAdmin=()=>{
   if(!auth.currentUser)return;
-  showSplashThumbs();renderDemoImgsAdmin();
+  showSplashThumbs();renderDemoImgsAdmin();renderSubmissions();
   const liveAds=ads.filter(a=>!a.isDemo);
   $("stAll").textContent=liveAds.length;$("stActive").textContent=liveAds.filter(a=>!expired(a)&&!isBlocked(a)).length;
   $("stRented").textContent=liveAds.filter(isBlocked).length;$("stExpired").textContent=liveAds.filter(expired).length;
+  if(!liveAdsOpen)return;
   const t=$("aSearch").value.trim().toLowerCase();
   $("adminList").innerHTML=liveAds.sort(byNewest).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
-    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a,"ad"),cap=getViewCap(a),start=Math.max(1,Number(a.viewStart||1)),trend=getTrendInfo(a,"ad"),trendLabel=trend?trend.label:"بدون شارة";
-    const perm=isPermanent(a),subLabel=perm?"اشتراك دائم":(expired(a)?"اشتراك منتهي":"اشتراك: باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
-    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(normalizeTerm(a.unit))} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ${trendLabel} | ✆ ${Number(a.waClicks||0)} | ${subLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ اشتراك 30ي":"♾️ اشتراك دائم"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
+    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG;
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} • ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
   }).join("");
 };
-
-window.toggleSim=async id=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;try{await updateDoc(doc(db,"ads",id),{simViewsEnabled:a.simViewsEnabled===false?true:false})}catch(e){alert("تعذر التحديث")}};
-window.togglePermanent=async id=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;const makePerm=!isPermanent(a);try{await updateDoc(doc(db,"ads",id),makePerm?{permanent:true,durationDays:0,expiresAt:null}:{permanent:false,durationDays:30,expiresAt:Timestamp.fromMillis(Date.now()+30*DAY)})}catch(e){alert("تعذر التحديث")}};
-window.setAdStatus=async(id,status)=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}catch(e){alert("تعذر التحديث")}};
-window.renewAd=async(id,days=30)=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;const base=Math.max(Date.now(),expMs(a)||Date.now());try{await updateDoc(doc(db,"ads",id),{status:"active",rented:false,permanent:false,durationDays:days,expiresAt:Timestamp.fromMillis(base+days*DAY)})}catch(e){alert("تعذر التجديد")}};
-window.delAd=async id=>{if(!confirm("حذف الإعلان؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch(e){alert("تعذر الحذف")}};
+window.setAdStatus=async(id,status)=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;try{await updateDoc(doc(db,"ads",id),{status,rented:status==="rented"})}catch{}};
+window.delAd=async id=>{if(!confirm("حذف الإعلان؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch{}};
 
 function shrink(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),s=Math.min(1,720/(i.width||720));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.62))};i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};i.src=url})}
 $("fImgs").onchange=async e=>{for(const f of e.target.files){if(editImgs.length>=3)break;editImgs.push(await shrink(f))}e.target.value="";showThumbs()};
 function showThumbs(){$("fThumbs").innerHTML=editImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"><button type="button" class="thumbDel" onclick="delThumb(${i})">×</button></div>`).join("")}
 window.delThumb=i=>{editImgs.splice(i,1);showThumbs()};
-
 window.saveAd=async()=>{
-  if(!auth.currentUser)return alert("يجب تسجيل الدخول كإدارة أولاً");
+  if(!auth.currentUser)return alert("متاح للإدارة فقط");
   const title=$("fTitle").value.trim();if(!title)return alert("أدخل عنوان الإعلان");
-  const status=$("fStatus").value,viewStart=Math.max(1,Number($("fViewStart").value)||1);
-  const viewCap=Number($("fViewCap").value)?Math.min(1400,Math.max(50,Number($("fViewCap").value))):null;
-  const days=+$("fDays").value,perm=days===0;
-  const d={title,category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,unit:$("fUnit").value,phone:ADMIN_WHATSAPP,desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",viewStart,viewCap,permanent:perm,durationDays:perm?0:days};
+  const status=$("fStatus").value,days=+$("fDays").value,perm=days===0;
+  const d={title,category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,unit:$("fUnit").value,phone:ADMIN_WHATSAPP,desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",viewStart:Math.max(1,Number($("fViewStart").value)||1),viewCap:Number($("fViewCap").value)?Math.min(1400,Math.max(50,Number($("fViewCap").value))):null,permanent:perm,durationDays:perm?0:days};
   const btn=$("saveAdBtn");btn.disabled=true;
-  try{
-    if(editId)await updateDoc(doc(db,"ads",editId),perm?{...d,expiresAt:null}:{...d,expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});
-    else await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:perm?null:Timestamp.fromMillis(Date.now()+days*DAY)});
-    alert(editId?"تم تحديث الإعلان":"تم نشر الإعلان");resetForm();
-  }catch(e){console.error(e);alert("تعذر الحفظ")}finally{btn.disabled=false}
+  try{if(editId)await updateDoc(doc(db,"ads",editId),perm?{...d,expiresAt:null}:{...d,expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});else await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:perm?null:Timestamp.fromMillis(Date.now()+days*DAY)});alert("تم الحفظ");resetForm()}catch{alert("تعذر الحفظ")}finally{btn.disabled=false}
 };
-
-window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=normalizeTerm(a.unit);$("fPhone").value=ADMIN_WHATSAPP;$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||30);$("fViewStart").value=a.viewStart||"";$("fViewCap").value=a.viewCap||"";$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
+window.editAd=id=>{const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fCat").value=a.category||CATS[1][0];$("fDistrict").value=a.district||"";$("fPrice").value=a.price||"";$("fUnit").value=normalizeTerm(a.unit);$("fPhone").value=ADMIN_WHATSAPP;$("fDesc").value=a.desc||"";$("fStatus").value=getStatus(a);$("fDays").value=isPermanent(a)?"0":String(a.durationDays||7);$("formTitle").textContent="تعديل: "+(a.title||"");showThumbs();scrollTo(0,0)};
 window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fStatus").value="active";$("fDays").value="7";$("fThumbs").innerHTML="";$("formTitle").textContent="نشر إعلان تأجير جديد"};
 
-window.addEventListener("pageshow",restoreReturnState);
-window.addEventListener("hashchange",restoreReturnState);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")restoreReturnState()});
-
-setInterval(()=>{
-  if(!$("homeView").classList.contains("hidden"))render();
-  if(!$("jobsView").classList.contains("hidden"))renderJobs();
-  if(!auth.currentUser)return;
-  if(!$("adminView").classList.contains("hidden")){renderAdmin();renderAdminJobs()}
-},STEP_MS);
-
-setInterval(()=>{
-  demoRotateOffset=(demoRotateOffset+1)%Math.max(1,DEMO_ADS.length);
-  if(!$("homeView").classList.contains("hidden"))render();
-},ROTATE_MS);
+setInterval(()=>{if(!$("homeView").classList.contains("hidden"))render();if(!$("jobsView").classList.contains("hidden"))renderJobs();if(auth.currentUser&&!$("adminView").classList.contains("hidden")){renderAdmin();renderAdminJobs()}},STEP_MS);
+setInterval(()=>{demoRotateOffset=(demoRotateOffset+1)%Math.max(1,DEMO_ADS.length);if(!$("homeView").classList.contains("hidden"))render()},ROTATE_MS);
 </script></body></html>
