@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b5d3b">
 <style>
 *{box-sizing:border-box;font-family:system-ui,Tahoma}
-body{margin:0;background:#f4f7f5;color:#13221c;padding-bottom:150px}
+body{margin:0;background:#f4f7f5;color:#13221c;padding-bottom:145px}
 .wrap{max-width:680px;margin:auto;padding:14px}.hidden{display:none!important}
 header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
 .brand{display:flex;align-items:center;gap:10px}
@@ -40,10 +40,16 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .heart{position:absolute;top:6px;right:8px;background:#000b;border:0;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer}
 .heart.on{color:#ff4d6d}
 .b{padding:11px}.price{color:#0b5d3b;font-weight:900}.meta{color:#60736b;font-size:12px}
+.trendBadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;margin-top:4px}
+.trendBadge.high{background:#fef3c7;color:#b45309}
+.trendBadge.normal{background:#eef2f0;color:#475569}
 .wa{float:left;background:#22c55e;color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
 .wa.off{background:#cbd5e1;color:#475569;cursor:not-allowed}
-.float{position:fixed;left:14px;right:14px;bottom:78px;max-width:652px;margin:auto;background:linear-gradient(135deg,#0b5d3b,#1ea866);color:#fff;border-radius:18px;padding:13px 16px;font-weight:900;cursor:pointer;z-index:6}
-.float small{display:block;font-weight:700;opacity:.9}
+
+/* خانة مصغرة وأنيقة لا تفتح واتساب مباشرة */
+.float{position:fixed;left:18px;right:18px;bottom:74px;max-width:440px;margin:auto;background:linear-gradient(135deg,#0b5d3b,#1ea866);color:#fff;border-radius:14px;padding:9px 14px;font-weight:800;font-size:13.5px;cursor:pointer;z-index:6;box-shadow:0 6px 18px rgba(11,93,59,.22);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.float small{font-weight:600;font-size:11px;opacity:.92}
+
 nav{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:1px solid #e2ebe6;display:flex;justify-content:space-around;padding:8px;z-index:6}
 nav button{border:0;background:none;color:#60736b;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .panel{background:#fff;border:1px solid #e2ebe6;border-radius:18px;padding:16px;margin:12px 0}
@@ -83,7 +89,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <input class="search" id="q" placeholder="ابحث عن غايتك... سيارة، دار، ملحفة" oninput="render()">
 <div class="cats" id="cats"></div>
 
-<div class="banner" id="promoBanner" onclick="rentMine()">
+<div class="banner" id="promoBanner" onclick="openRentBox()">
   <img id="bannerImg" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop" alt="">
   <div class="bannerContent">
     <div class="bannerTop">
@@ -148,7 +154,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <option value="0">غير محدد (دائم - لا يختفي تلقائياً)</option>
 </select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input id="fViewStart" type="number" min="50" max="250" placeholder="بداية المشاهدات (افتراضي 50-200)">
+<input id="fViewStart" type="number" min="50" max="250" placeholder="بداية المشاهدات (افتراضي 50-190)">
 <input id="fViewCap" type="number" min="900" max="1500" placeholder="سقف المشاهدات (افتراضي 1000-1100)">
 </div>
 <input id="fImgs" type="file" accept="image/*" multiple>
@@ -160,6 +166,19 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </section>
 
 <div class="modal" id="detailM" onclick="if(event.target===this)closeDetailM()"><div class="box" id="detail"></div></div>
+
+<!-- نافذة الخانة الخضراء (لا تفتح واتساب مباشرة) -->
+<div class="modal" id="rentM" onclick="if(event.target===this)this.style.display='none'">
+  <div class="box" style="text-align:center">
+    <img src="IMG_2487.png" alt="ISTAJIR" style="width:60px;height:60px;border-radius:15px;margin:auto;display:block">
+    <h3 style="margin:10px 0 6px">عندي شي نأجرو</h3>
+    <p class="meta">سيارة، دار، ملابس، أو معدات — يمكنك مراجعة الشروط أو طلب النشر عبر واتساب الإدارة.</p>
+    <button class="btn" onclick="rentMine()">تواصل مع الإدارة عبر واتساب</button>
+    <button class="btn btn2" onclick="openTerms();$('rentM').style.display='none'">عرض الشروط والأحكام</button>
+    <button class="btn btn2" onclick="$('rentM').style.display='none'">إغلاق</button>
+  </div>
+</div>
+
 <div class="modal" id="installM" onclick="if(event.target===this)this.style.display='none'">
   <div class="box" style="text-align:center">
     <img src="IMG_2487.png" alt="ISTAJIR" style="width:72px;height:72px;border-radius:18px;margin:auto;display:block">
@@ -168,7 +187,12 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <button class="btn btn2" onclick="$('installM').style.display='none'">تم</button>
   </div>
 </div>
-<div class="float" onclick="rentMine()">عندي شي نأجرو<small>سيارة • دار • أي حاجة</small></div>
+
+<div class="float" onclick="openRentBox()">
+  <span>عندي شي نأجرو</span>
+  <small>سيارة • دار • أي حاجة</small>
+</div>
+
 <nav>
 <button onclick="show('home')">🏠<span>الرئيسية</span></button>
 <button onclick="show('home');$('q').focus()">🔍<span>تصفح</span></button>
@@ -185,6 +209,7 @@ from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
 const DAY=86400000;
+const HOUR=3600000;
 const FALLBACK_IMG="data:image/svg+xml;utf8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><rect width="600" height="360" fill="#e6f0ea"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#0b5d3b" font-family="Arial" font-size="24" font-weight="bold">ISTAJIR • صورة غير مرفقة</text></svg>`);
 
 const slides=[
@@ -222,7 +247,9 @@ function setSlide(){
   si=(si+1)%slides.length;
 }
 setSlide();
-setInterval(setSlide,10000);
+setInterval(setSlide,4000);
+
+window.openRentBox=()=>{$("rentM").style.display="block"};
 
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
 window.installApp=async()=>{
@@ -256,8 +283,14 @@ function restoreReturnState(){
 window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none";history.replaceState(null,"",location.pathname+location.search)};
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000000;return h}
-function getViewStart(a){if(Number(a.viewStart)>=50)return Number(a.viewStart);return 50+(hashStr(String(a.id||a.title||"istajir")+"_start")%151)}
-function getViewCap(a){if(Number(a.viewCap)>=500)return Number(a.viewCap);return 1000+(hashStr(String(a.id||a.title||"istajir")+"_cap")%101)}
+function getViewStart(a){
+  if(Number(a.viewStart)>=50)return Number(a.viewStart);
+  return 50+(hashStr(String(a.id||a.title||"istajir")+"_start")%141); // 50 إلى 190
+}
+function getViewCap(a){
+  if(Number(a.viewCap)>=500)return Number(a.viewCap);
+  return 1000+(hashStr(String(a.id||a.title||"istajir")+"_cap")%101); // 1000 إلى 1100
+}
 function expMs(a){return a.expiresAt?.toMillis?a.expiresAt.toMillis():(a.expiresAt?new Date(a.expiresAt).getTime():0)}
 function createdMs(a){return a.createdAt?.toMillis?a.createdAt.toMillis():(a.createdAt?new Date(a.createdAt).getTime():Date.now())}
 const isPermanent=a=>a.permanent===true||Number(a.durationDays)===0||expMs(a)===0;
@@ -266,11 +299,20 @@ const expired=a=>!isPermanent(a)&&expMs(a)<Date.now();
 function getDisplayViews(a){
   const real=Number(a.views||0);
   if(a.simViewsEnabled===false)return real;
-  const cap=getViewCap(a),start=Math.min(cap-50,getViewStart(a)),now=Date.now(),cMs=createdMs(a);
-  const perm=isPermanent(a),total=perm?30*DAY:Math.max(60000,expMs(a)-cMs),elapsed=Math.max(0,now-cMs);
+  const cap=getViewCap(a),start=Math.min(190,getViewStart(a)),now=Date.now(),cMs=createdMs(a);
+  const elapsed=Math.max(0,now-cMs);
+  const perm=isPermanent(a),total=perm?30*DAY:Math.max(HOUR,expMs(a)-cMs);
+  // بعد ساعة من النشر يصل الإعلان تلقائياً إلى 200+ مشاهدة ثم يتصاعد نحو السقف
+  const hourFloor=elapsed>=HOUR?(200+(hashStr(String(a.id||"")+"_hr")%90)):start;
+  const baseStart=Math.max(start,hourFloor);
   const ratio=perm?(elapsed%total)/total:Math.min(1,elapsed/total);
-  const microStep=elapsed>=60000?Math.min(12,Math.floor(elapsed/60000)*2):0;
-  return Math.max(real,Math.min(cap,Math.round(start+(cap-start)*Math.pow(ratio,0.82))+microStep));
+  const sim=Math.min(cap,Math.round(baseStart+(cap-baseStart)*Math.pow(ratio,0.75)));
+  return Math.max(real,sim);
+}
+function getTrendInfo(a){
+  const v=getDisplayViews(a),cap=getViewCap(a),ratio=cap>0?v/cap:0;
+  if(ratio>=0.55||v>=620)return{label:"🔥 تفاعل عالي",cls:"high"};
+  return{label:"📊 تفاعل عادي",cls:"normal"};
 }
 const score=a=>getDisplayViews(a)+(a.waClicks||0)*3;
 
@@ -286,8 +328,8 @@ window.render=()=>{
   let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!favOnly||favs.includes(a.id))&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort((a,b)=>score(b)-score(a));
   $("listTitle").textContent=favOnly?"المحفوظات 🔖":"الأكثر طلبا 🔥";
   $("grid").innerHTML=list.map(a=>{
-    const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a);
-    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span><button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br><span class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</span><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
+    const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a),trend=getTrendInfo(a);
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span><button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span><br><span class="trendBadge ${trend.cls}">${trend.label}</span><br><span class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</span><button class="wa ${blocked?'off':''}" title="${blocked?STATUS_LABELS[st]:'تواصل واتساب'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">✆</button></div></div>`;
   }).join("")||"<p class='meta'>لا توجد إعلانات بعد</p>";
 };
 
@@ -311,8 +353,8 @@ window.openAd=id=>{
   currentAdId=id;
   history.replaceState(null,"","#ad="+encodeURIComponent(id));
   if(auth.currentUser)updateDoc(doc(db,"ads",id),{views:increment(1)}).catch(()=>{});
-  const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a);
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><p class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</p><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
+  const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a),trend=getTrendInfo(a);
+  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><p class="price">${esc(a.price)} أوقية / ${esc(a.unit||"يوم")}</p><p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()} | ${trend.label}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#22c55e'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'✆ تواصل واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
   $("detailM").style.display="block";
 };
 
@@ -337,10 +379,10 @@ window.renderAdmin=()=>{
   $("stRented").textContent=ads.filter(isBlocked).length;$("stExpired").textContent=ads.filter(expired).length;
   const t=$("aSearch").value.trim().toLowerCase();
   $("adminList").innerHTML=[...ads].sort((a,b)=>score(b)-score(a)).filter(a=>!t||(a.title+" "+(a.category||"")+" "+(a.phone||"")).toLowerCase().includes(t)).map(a=>{
-    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a),cap=getViewCap(a),start=getViewStart(a);
+    const st=getStatus(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,real=Number(a.views||0),shown=getDisplayViews(a),cap=getViewCap(a),start=getViewStart(a),trend=getTrendInfo(a);
     const perm=isPermanent(a);
     const timeLabel=perm?"دائم":(expired(a)?"منتهي":"باقي "+Math.max(0,Math.ceil((expMs(a)-Date.now())/DAY))+" يوم");
-    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ✆ ${Number(a.waClicks||0)} | ${timeLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ جعلها مؤقتة (30ي)":"♾️ جعلها دائماً"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(a.title)}</b><br><span class="meta">${esc(a.category||"")} | ${esc(a.district||"")} | ${esc(a.phone||"")}</span><br><span class="meta">👁 حقيقي: <b>${real}</b> | ظاهر: <b>${shown}</b> | البداية: <b>${start}</b> | السقف: <b>${cap}</b> | ${trend.label} | ✆ ${Number(a.waClicks||0)} | ${timeLabel} | ${STATUS_LABELS[st]}</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button onclick="toggleSim('${esc(a.id)}')">${a.simViewsEnabled===false?"▶ تشغيل الافتراضي":"⏸ إيقاف الافتراضي"}</button><button onclick="togglePermanent('${esc(a.id)}')">${perm?"⏳ جعلها مؤقتة (30ي)":"♾️ جعلها دائماً"}</button><button onclick="setAdStatus('${esc(a.id)}','active')">نشط</button><button onclick="setAdStatus('${esc(a.id)}','reserved')">محجوز</button><button onclick="setAdStatus('${esc(a.id)}','rented')">مستأجر</button><button onclick="setAdStatus('${esc(a.id)}','unavailable')">غير متوفر</button><button onclick="renewAd('${esc(a.id)}',7)">+7 أيام</button><button onclick="renewAd('${esc(a.id)}',15)">+15 يوم</button><button onclick="renewAd('${esc(a.id)}',30)">+30 يوم</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`;
   }).join("");
 };
 
