@@ -134,6 +134,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .invoiceBox{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px;margin:10px 0}
 .invoiceBox b{display:block;color:#131921;font-size:14px;margin-bottom:4px}
 .invoiceRow{display:flex;justify-content:space-between;font-size:13px;margin:4px 0}
+.formErr{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:800;margin:8px 0}
 .submitDraftBar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f3f4f6;border:1px solid #d5d9d9;border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#131921;font-weight:800}
 .agreeTermsRow{display:flex;align-items:flex-start;gap:8px;background:#f9fafb;border:1px solid #d5d9d9;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12.5px;line-height:1.6;font-weight:800;color:#131921;cursor:pointer}
 .agreeTermsRow input{width:auto;margin:2px 0 0;flex:0 0 auto;cursor:pointer}
@@ -341,7 +342,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <option value="0" selected>إعلان ممول</option>
 </select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input id="fViewStart" type="number" min="1" max="100" placeholder="بداية المشاهدات (افتراضي 100)">
+<input id="fViewStart" type="number" min="0" max="100" placeholder="بداية المشاهدات (افتراضي 0)">
 <input id="fViewCap" type="number" min="1" max="5000" placeholder="حد إيقاف المشاهدات (حتى 5000)">
 </div>
 <input id="fImgs" type="file" accept="image/*" multiple>
@@ -358,7 +359,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <textarea id="jDesc" placeholder="تفاصيل إضافية"></textarea>
 <select id="jStatus"><option value="active">متاح</option><option value="reserved">محجوز</option></select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input id="jViewStart" type="number" min="1" max="100" placeholder="بداية المشاهدات (افتراضي 100)">
+<input id="jViewStart" type="number" min="0" max="100" placeholder="بداية المشاهدات (افتراضي 0)">
 <input id="jViewCap" type="number" min="1" max="5000" placeholder="حد إيقاف المشاهدات (حتى 5000)">
 </div>
 <button class="btn" id="saveJobBtn" onclick="saveJob()">حفظ الوظيفة</button>
@@ -456,24 +457,23 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <select id="subCat"></select>
     <input id="subTitle" placeholder="اكتب ما تريد نشره (مثال: سيارة، فيلا، جلسة مستعملة، ملابس)">
     <input id="subDistrict" placeholder="المقاطعة / الحي">
-    <input id="subPrice" type="number" min="0" placeholder="اكتب المبلغ (أوقية)">
+    <input id="subPrice" type="number" min="1" required placeholder="اكتب المبلغ (أوقية) * مطلوب">
     <input id="subPhone" placeholder="رقم واتسابك">
     <textarea id="subDesc" placeholder="اكتب تفاصيل إعلانك أو حالة المنتج هنا..."></textarea>
 
     <div class="uploadBox">
-      <label for="subImgs" data-i18n="uploadImgs">تحميل صور الإعلان (حتى 3 صور)</label>
-      <input id="subImgs" type="file" accept="image/*" multiple style="display:none">
-      <div class="meta" id="subImgsHint" style="margin-top:6px" data-i18n="noImgs">لم يتم اختيار صور بعد</div>
+      <label for="subImgs" data-i18n="uploadImgs">تحميل صورة واحدة للمنتج</label>
+      <input id="subImgs" type="file" accept="image/*" style="display:none">
+      <div class="meta" id="subImgsHint" style="margin-top:6px" data-i18n="noImgs">لم يتم اختيار صورة بعد</div>
       <div class="thumbs" id="subThumbs"></div>
     </div>
 
-    <div class="presetGrid" id="subPlanGrid">
-      <button type="button" class="presetChip" data-days="0"><span class="pLabel">إعلان ممول</span></button>
-    </div>
+    <div id="subFormError" class="formErr hidden"></div>
 
     <div class="invoiceBox hidden" id="subInvoiceBox">
       <b data-i18n="invoiceTitle">فاتورة نشر الإعلان (تلقائية حسب النوع)</b>
       <div class="invoiceRow"><span data-i18n="invType">نوع المنتج:</span><span id="invTypeText">—</span></div>
+      <div class="invoiceRow"><span data-i18n="invPrice">المبلغ المحدد:</span><span id="invPriceText">—</span></div>
       <div class="invoiceRow"><span data-i18n="invDays">النوع:</span><span id="invDaysText">إعلان ممول</span></div>
       <div class="invoiceRow"><span data-i18n="invFee">رسوم النشر:</span><span id="invFeeText">—</span></div>
     </div>
@@ -482,7 +482,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
       <input type="checkbox" id="subAgreeTerms">
       <span data-i18n="agreeTerms">أقرّ أنني قرأت <a href="#terms" onclick="event.preventDefault();closeSubmitM();closeJobM();openTerms()">شروط وأحكام المنصة</a> وأوافق عليها (بما في ذلك عدم استرداد رسوم الاشتراك).</span>
     </label>
-    <div class="waNote" data-i18n="waNote">يتم حفظ الصور المرفوعة مع الطلب وإرسال ملخص الإعلان الكامل إلى واتساب الإدارة.</div>
+    <div class="waNote" data-i18n="waNote">يتم حفظ الصورة المرفوعة مع الطلب وإرسال ملخص الإعلان الكامل إلى واتساب الإدارة.</div>
     <button class="btn" id="sendSubBtn" onclick="submitAdRequest()" data-i18n="sendWa">إرسال عبر واتساب المنصة</button>
     <button type="button" class="copyBtn" onclick="copySubmitSummary()" data-i18n="copySummary">نسخ ملخص الاستمارة</button>
     <button class="btn btn2" onclick="closeSubmitM()" data-i18n="cancelBtn">إلغاء</button>
@@ -540,9 +540,9 @@ import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
-const DAY=86400000,MINUTE=60000,HOUR=3600000,START_DELAY_MS=2*MINUTE,STEP_MS=5*MINUTE,STEP_GAIN=15,MAX_HOURLY_GAIN=1000;
+const DAY=86400000,MINUTE=60000,HOUR=3600000,STEP_MS=5*MINUTE,STEP_GAIN=15,MAX_HOURLY_GAIN=1000;
 const MAX_IMGS_BYTES=750000;
-const PEAK_KEY="istajir_peak_views_v3";
+const PEAK_KEY="istajir_peak_views_v4";
 const SHARE_STATS_CACHE_KEY="istajir_share_stats_v1";
 const DRAFT_KEY="istajir_submit_draft_v1";
 const LANG_KEY="istajir_lang_v1";
@@ -598,12 +598,16 @@ const I18N={
     reportTitle:"إرسال بلاغ",reportSub:"إذا واجهت إعلاناً مخالفاً أو بيانات غير صحيحة، اكتب التفاصيل أدناه وسيتم مراجعتها.",
     sendReportBtn:"إرسال البلاغ",backToTerms:"رجوع إلى الشروط",
     submitTitle:"استمارة إرسال الإعلان",draftFree:"اكتب بياناتك بحرية",clearDraft:"تفريغ",
-    uploadImgs:"تحميل صور الإعلان (حتى 3 صور)",noImgs:"لم يتم اختيار صور بعد",
-    imgsCount:n=>`تم تحميل ${n} صورة (مرفقة مع الطلب)`,
+    uploadImgs:"تحميل صورة واحدة للمنتج",noImgs:"لم يتم اختيار صورة بعد",
+    imgsCount:()=>"تم تحميل صورة واحدة (مرفقة مع الطلب)",
     durationLabel:"النوع:",invoiceTitle:"فاتورة نشر الإعلان (تلقائية حسب النوع)",
-    invType:"نوع المنتج:",invDays:"النوع:",invFee:"رسوم النشر:",
+    invType:"نوع المنتج:",invPrice:"المبلغ المحدد:",invDays:"النوع:",invFee:"رسوم النشر:",
+    errNeedType:"يجب تحديد نوع منتجك أولاً حتى تظهر الفاتورة ويتم الإرسال.",
+    errNeedPrice:"يجب إدخال المبلغ بالأوقية أولاً.",
+    errNeedTitle:"اكتب عنوان الإعلان أولاً.",
+    errNeedTerms:"يرجى الموافقة على شروط المنصة أولاً.",
     agreeTerms:'أقرّ أنني قرأت <a href="#terms" onclick="event.preventDefault();closeSubmitM();closeJobM();openTerms()">شروط وأحكام المنصة</a> وأوافق عليها.',
-    waNote:"يتم حفظ الصور المرفوعة مع الطلب وإرسال ملخص الإعلان الكامل إلى واتساب الإدارة.",
+    waNote:"يتم حفظ الصورة المرفوعة مع الطلب وإرسال ملخص الإعلان الكامل إلى واتساب الإدارة.",
     sendWa:"إرسال عبر واتساب المنصة",copySummary:"نسخ ملخص الاستمارة",cancelBtn:"إلغاء",
     installTitle:"تثبيت منصة ISTAJIR",doneBtn:"تم",floatSub:"إعلان ممول",
     navHome:"ســوق",navBrowse:"تصفح",navInstall:"تثبيت",navJobs:"توظيف",navTerms:"شروط",
@@ -640,12 +644,16 @@ const I18N={
     reportTitle:"Envoyer un signalement",reportSub:"Si vous constatez une annonce non conforme, précisez les détails ci-dessous.",
     sendReportBtn:"Envoyer",backToTerms:"Retour aux conditions",
     submitTitle:"Formulaire de publication",draftFree:"Remplissez vos informations",clearDraft:"Effacer",
-    uploadImgs:"Charger des photos (jusqu'à 3)",noImgs:"Aucune photo sélectionnée",
-    imgsCount:n=>`${n} photo(s) jointe(s) à la demande`,
+    uploadImgs:"Charger 1 photo du produit",noImgs:"Aucune photo sélectionnée",
+    imgsCount:()=>"1 photo jointe à la demande",
     durationLabel:"Type :",invoiceTitle:"Facture automatique selon le type",
-    invType:"Type :",invDays:"Type :",invFee:"Frais :",
+    invType:"Type :",invPrice:"Montant :",invDays:"Type :",invFee:"Frais :",
+    errNeedType:"Vous devez choisir le type de produit pour afficher la facture.",
+    errNeedPrice:"Veuillez saisir le montant en MRU.",
+    errNeedTitle:"Veuillez saisir le titre de l'annonce.",
+    errNeedTerms:"Veuillez accepter les conditions.",
     agreeTerms:'J\'accepte les <a href="#terms" onclick="event.preventDefault();closeSubmitM();closeJobM();openTerms()">conditions d\'ISTAJIR</a>.',
-    waNote:"Les photos sont enregistrées avec la demande et un résumé complet est envoyé sur WhatsApp.",
+    waNote:"La photo est enregistrée avec la demande et un résumé complet est envoyé sur WhatsApp.",
     sendWa:"Envoyer via WhatsApp ISTAJIR",copySummary:"Copier le résumé",cancelBtn:"Annuler",
     installTitle:"Installer ISTAJIR",doneBtn:"OK",floatSub:"Sponsorisé",
     navHome:"Marché",navBrowse:"Explorer",navInstall:"Installer",navJobs:"Emploi",navTerms:"Conditions",
@@ -796,7 +804,7 @@ function updateJobInvoiceUI(){
   if($("jobInvFeeText"))$("jobInvFeeText").textContent=`${JOB_FEE_MRU} ${T().currency}`;
 }
 window.submitJobRequest=async()=>{
-  if(!$("jobAgreeTerms")||!$("jobAgreeTerms").checked)return alert(lang==="fr"?"Veuillez accepter les conditions.":"يرجى الموافقة على شروط المنصة أولاً.");
+  if(!$("jobAgreeTerms")||!$("jobAgreeTerms").checked)return alert(T().errNeedTerms);
   const title=$("jobFormTitle").value.trim();
   if(!title)return alert(lang==="fr"?"Entrez le titre du poste.":"اكتب المسمى الوظيفي أولاً.");
   const salary=$("jobFormSalary").value.trim()||"حسب الاتفاق";
@@ -829,14 +837,21 @@ function renderSubThumbs(){
 }
 window.delSubThumb=i=>{subImgs.splice(i,1);renderSubThumbs()};
 $("subImgs").onchange=async e=>{
-  for(const f of e.target.files){
-    if(subImgs.length>=3)break;
+  const f=e.target.files&&e.target.files[0];
+  if(f){
     const compressed=await shrink(f);
-    if(estimateImgsBytes([...subImgs,compressed])>MAX_IMGS_BYTES){alert("حجم الصور كبير؛ تم الإبقاء على الصور المناسبة.");break}
-    subImgs.push(compressed);
+    if(estimateImgsBytes([compressed])>MAX_IMGS_BYTES)alert("حجم الصورة كبير؛ يرجى اختيار صورة أصغر.");
+    else subImgs=[compressed];
   }
   e.target.value="";renderSubThumbs();
 };
+
+function showFormError(msg){
+  const el=$("subFormError");
+  if(!el)return;
+  if(!msg){el.textContent="";el.classList.add("hidden");return}
+  el.textContent=msg;el.classList.remove("hidden");
+}
 
 function buildWaSummary(){
   const catVal=$("subCat").value||"";
@@ -853,19 +868,27 @@ function buildWaSummary(){
     `• التصنيف: إعلان ممول (${fee} أوقية)`,
     `• الهاتف: ${cleanPhone}`,
     `• التفاصيل: ${$("subDesc").value.trim()||"غير مذكور"}`,
-    `• الصور: ${subImgs.length?`تم تحميل ${subImgs.length} صورة وحفظها مع الطلب`:"بدون صور"}`
+    `• الصورة: ${subImgs.length?"تم تحميل صورة واحدة وحفظها مع الطلب":"بدون صورة"}`
   ].join("\n");
 }
 
 function saveSubDraft(){try{localStorage.setItem(DRAFT_KEY,JSON.stringify({listingType:$("subListingType").value,condition:$("subCondition").value,cat:$("subCat").value,title:$("subTitle").value,district:$("subDistrict").value,price:$("subPrice").value,phone:$("subPhone").value,desc:$("subDesc").value,days:0}))}catch{}}
-window.clearSubDraft=()=>{try{localStorage.removeItem(DRAFT_KEY)}catch{};subImgs=[];renderSubThumbs();["subTitle","subDistrict","subPrice","subPhone","subDesc"].forEach(id=>{if($(id))$(id).value=""});if($("subAgreeTerms"))$("subAgreeTerms").checked=false;userPickedProductType=false;updateInvoiceUI()};
-window.copySubmitSummary=async()=>{const txt=buildWaSummary();try{await navigator.clipboard.writeText(txt);alert("OK")}catch{alert(txt)}};
+window.clearSubDraft=()=>{try{localStorage.removeItem(DRAFT_KEY)}catch{};subImgs=[];renderSubThumbs();["subTitle","subDistrict","subPrice","subPhone","subDesc"].forEach(id=>{if($(id))$(id).value=""});if($("subAgreeTerms"))$("subAgreeTerms").checked=false;userPickedProductType=false;showFormError("");updateInvoiceUI()};
+window.copySubmitSummary=async()=>{
+  const catVal=$("subCat").value||"";
+  const priceVal=Number($("subPrice").value||0);
+  if(!userPickedProductType||!catVal){showFormError(T().errNeedType);return alert(T().errNeedType)}
+  if(!priceVal||priceVal<=0){showFormError(T().errNeedPrice);return alert(T().errNeedPrice)}
+  showFormError("");
+  const txt=buildWaSummary();try{await navigator.clipboard.writeText(txt);alert("OK")}catch{alert(txt)}
+};
 
 function updateInvoiceUI(){
   const invBox=$("subInvoiceBox");
   if(!invBox)return;
   const catVal=$("subCat")?.value||"";
   const listingType=$("subListingType")?.value||"";
+  const priceRaw=Number($("subPrice")?.value||0);
   if(!userPickedProductType||!catVal){
     invBox.classList.add("hidden");
     return;
@@ -874,6 +897,7 @@ function updateInvoiceUI(){
   const catLabel=T().cats[catVal]||catVal;
   invBox.classList.remove("hidden");
   if($("invTypeText"))$("invTypeText").textContent=catLabel;
+  if($("invPriceText"))$("invPriceText").textContent=priceRaw>0?`${priceRaw.toLocaleString()} ${T().currency}`:"—";
   if($("invDaysText"))$("invDaysText").textContent=T().sponsoredLabel;
   if($("invFeeText"))$("invFeeText").textContent=`${fee} ${T().currency}`;
 }
@@ -890,6 +914,7 @@ window.openSubmitForm=(type="rental",prefillTitle="",preferUsed=false)=>{
   userPickedProductType=false;
   if(prefillTitle)$("subTitle").value=prefillTitle;
   if($("subAgreeTerms"))$("subAgreeTerms").checked=false;
+  showFormError("");
   updateInvoiceUI();$("submitM").style.display="block";
 };
 window.closeSubmitM=()=>{$("submitM").style.display="none"};
@@ -897,24 +922,32 @@ window.closeSubmitM=()=>{$("submitM").style.display="none"};
   const el=$(id);
   if(!el)return;
   el.addEventListener("change",()=>{
-    if(id==="subCat"||id==="subListingType")userPickedProductType=true;
+    if(id==="subCat")userPickedProductType=Boolean(el.value);
+    showFormError("");
     updateInvoiceUI();
     saveSubDraft();
   });
-  el.addEventListener("input",saveSubDraft);
+  el.addEventListener("input",()=>{
+    if(id==="subPrice")updateInvoiceUI();
+    saveSubDraft();
+  });
 });
 
 window.submitAdRequest=async()=>{
-  if(!$("subAgreeTerms")||!$("subAgreeTerms").checked)return alert(lang==="fr"?"Veuillez accepter les conditions.":"يرجى الموافقة على شروط المنصة أولاً.");
   const catVal=$("subCat").value;
-  if(!catVal)return alert(lang==="fr"?"Choisissez le type de produit.":"اختر نوع المنتج أولاً لتحديد الفاتورة.");
-  const title=$("subTitle").value.trim();if(!title)return alert(lang==="fr"?"Entrez le titre.":"اكتب ما تريد نشره");
+  if(!userPickedProductType||!catVal){showFormError(T().errNeedType);return alert(T().errNeedType)}
+  const priceVal=Number($("subPrice").value||0);
+  if(!priceVal||priceVal<=0){showFormError(T().errNeedPrice);return alert(T().errNeedPrice)}
+  const title=$("subTitle").value.trim();
+  if(!title){showFormError(T().errNeedTitle);return alert(T().errNeedTitle)}
+  if(!$("subAgreeTerms")||!$("subAgreeTerms").checked){showFormError(T().errNeedTerms);return alert(T().errNeedTerms)}
+  showFormError("");
   const listingType=$("subListingType").value==="rent"?"rent":"sale";
   const fee=getAdFeeByCategory(catVal,listingType);
   const waText=buildWaSummary();
-  const safeImgs=estimateImgsBytes(subImgs)<=MAX_IMGS_BYTES?[...subImgs]:subImgs.slice(0,1);
+  const safeImgs=subImgs.slice(0,1);
   const cleanPhone=normalizeMrPhone($("subPhone").value.trim())||ADMIN_WHATSAPP;
-  try{await addDoc(subCol,{type:"rental",listingType,condition:$("subCondition").value||"used",title,category:catVal,district:$("subDistrict").value.trim()||"غير محدد",price:Number($("subPrice").value)||0,unit:listingType==="sale"?"بيع":"إيجار",phone:cleanPhone,whatsapp:cleanPhone,desc:$("subDesc").value.trim(),imgs:safeImgs,durationDays:0,sponsored:true,termsAccepted:true,invoiceFee:fee,status:"pending_whatsapp",createdAt:serverTimestamp()})}catch{}
+  try{await addDoc(subCol,{type:"rental",listingType,condition:$("subCondition").value||"used",title,category:catVal,district:$("subDistrict").value.trim()||"غير محدد",price:priceVal,unit:listingType==="sale"?"بيع":"إيجار",phone:cleanPhone,whatsapp:cleanPhone,desc:$("subDesc").value.trim(),imgs:safeImgs,durationDays:0,sponsored:true,termsAccepted:true,invoiceFee:fee,status:"pending_whatsapp",createdAt:serverTimestamp()})}catch{}
   try{localStorage.removeItem(DRAFT_KEY)}catch{}
   subImgs=[];renderSubThumbs();closeSubmitM();openWhatsappDirect(waText,ADMIN_WHATSAPP);
 };
@@ -944,7 +977,7 @@ function renderSubmissions(){
     const img=(r.imgs&&r.imgs[0])||FALLBACK_IMG,imgCount=(r.imgs&&r.imgs.length)||0;
     const ownerPhone=getOwnerPhone(r)||"الإدارة";
     const fee=r.type==="job"?JOB_FEE_MRU:(Number(r.invoiceFee)||getAdFeeByCategory(r.category,r.listingType));
-    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(r.title)}</b> <span class="meta">(${imgCount} صور • واتساب: ${esc(ownerPhone)})</span><br><span class="meta">${esc(r.category||r.type||"rental")} • ${esc(r.district||"")} • ${esc(r.price||0)} أوقية • <b>إعلان ممول • ${esc(fee)} أوقية</b></span><div class="actRow"><button onclick="approveSubmission('${esc(r.id)}')">اعتماد ونشر</button><button class="danger" onclick="rejectSubmission('${esc(r.id)}')">رفض وحذف</button></div></div>`;
+    return `<div class="row"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><b>${esc(r.title)}</b> <span class="meta">(${imgCount} صورة • واتساب: ${esc(ownerPhone)})</span><br><span class="meta">${esc(r.category||r.type||"rental")} • ${esc(r.district||"")} • ${esc(r.price||0)} أوقية • <b>إعلان ممول • ${esc(fee)} أوقية</b></span><div class="actRow"><button onclick="approveSubmission('${esc(r.id)}')">اعتماد ونشر</button><button class="danger" onclick="rejectSubmission('${esc(r.id)}')">رفض وحذف</button></div></div>`;
   }).join("");
 }
 window.approveSubmission=async id=>{
@@ -952,12 +985,12 @@ window.approveSubmission=async id=>{
   const r=submissions.find(x=>x.id===id);if(!r)return;
   const ownerPhone=getOwnerPhone(r)||ADMIN_WHATSAPP;
   try{
-    if(r.type==="job")await addDoc(jobsCol,{title:r.title,district:r.district||"",salary:r.salary||`${r.price||0} أوقية`,hours:r.hours||"دوام مرن",phone:ownerPhone,whatsapp:ownerPhone,desc:r.desc||"",status:"active",views:100,simViewsEnabled:true,sponsored:true,durationDays:0,invoiceFee:JOB_FEE_MRU,createdAt:serverTimestamp()});
+    if(r.type==="job")await addDoc(jobsCol,{title:r.title,district:r.district||"",salary:r.salary||`${r.price||0} أوقية`,hours:r.hours||"دوام مرن",phone:ownerPhone,whatsapp:ownerPhone,desc:r.desc||"",status:"active",views:0,simViewsEnabled:true,sponsored:true,durationDays:0,invoiceFee:JOB_FEE_MRU,createdAt:serverTimestamp()});
     else{
       const catVal=r.category||"مستعمل";
       const listingType=r.listingType==="rent"?"rent":"sale";
       const fee=Number(r.invoiceFee)||getAdFeeByCategory(catVal,listingType);
-      await addDoc(col,{title:r.title,category:catVal,district:r.district||"",price:Number(r.price)||0,listingType,condition:r.condition||"used",unit:r.unit||"حسب الاتفاق",phone:ownerPhone,whatsapp:ownerPhone,desc:r.desc||"",imgs:r.imgs||[],status:"active",rented:false,views:100,waClicks:0,simViewsEnabled:true,sponsored:true,durationDays:0,invoiceFee:fee,createdAt:serverTimestamp(),expiresAt:null});
+      await addDoc(col,{title:r.title,category:catVal,district:r.district||"",price:Number(r.price)||0,listingType,condition:r.condition||"used",unit:r.unit||"حسب الاتفاق",phone:ownerPhone,whatsapp:ownerPhone,desc:r.desc||"",imgs:(r.imgs||[]).slice(0,1),status:"active",rented:false,views:0,waClicks:0,simViewsEnabled:true,sponsored:true,durationDays:0,invoiceFee:fee,createdAt:serverTimestamp(),expiresAt:null});
     }
     await deleteDoc(doc(db,"submissions",id));alert("تم الاعتماد");
   }catch{}
@@ -1010,17 +1043,27 @@ function getDisplayViews(a,prefix="ad"){
   const real=Number(a.views||0);
   const savedPeak=Number(peakViewsMap[key]||0);
   const cap=getTierCap(key,a.viewCap);
-  const baseFloor=Math.max(100,real,savedPeak);
+  const jitter35=35+(hashStr(key+"_m1")%9);
+  const jitter76=76+(hashStr(key+"_m2")%12);
+  const jitter100=104+(hashStr(key+"_m7")%21);
   const elapsed=Math.max(0,Date.now()-createdMs(a));
-  if(elapsed<START_DELAY_MS){
-    return Math.min(cap,savePeak(key,baseFloor));
+
+  let curveVal=0;
+  if(elapsed<MINUTE){
+    curveVal=0;
+  }else if(elapsed<2*MINUTE){
+    curveVal=jitter35;
+  }else if(elapsed<7*MINUTE){
+    curveVal=jitter76;
+  }else{
+    const steps=Math.floor((elapsed-7*MINUTE)/STEP_MS);
+    const rawGain=steps*STEP_GAIN;
+    const hoursElapsed=Math.max(1,elapsed/HOUR);
+    const hourlyCappedGain=Math.min(rawGain,Math.floor(hoursElapsed*MAX_HOURLY_GAIN));
+    curveVal=Math.min(cap,jitter100+hourlyCappedGain);
   }
-  const steps=Math.floor((elapsed-START_DELAY_MS)/STEP_MS);
-  const rawGain=steps*STEP_GAIN;
-  const hoursElapsed=Math.max(1,elapsed/HOUR);
-  const hourlyCappedGain=Math.min(rawGain,Math.floor(hoursElapsed*MAX_HOURLY_GAIN));
-  const candidate=Math.min(cap,baseFloor+hourlyCappedGain);
-  return savePeak(key,Math.max(savedPeak,real,candidate));
+  const candidate=Math.max(real,savedPeak,curveVal);
+  return Math.min(cap,savePeak(key,candidate));
 }
 
 const byNewest=(a,b)=>createdMs(b)-createdMs(a);
@@ -1118,8 +1161,8 @@ window.toggleLiveAdsPanel=()=>{if(!isAdminAuthed)return;liveAdsOpen=!liveAdsOpen
 window.saveJob=async()=>{
   if(!isAdminAuthed||!auth.currentUser)return;const title=$("jTitle").value.trim();if(!title)return;
   const ownerPhone=normalizeMrPhone($("jPhone").value.trim())||ADMIN_WHATSAPP;
-  const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:ownerPhone,whatsapp:ownerPhone,desc:$("jDesc").value.trim(),status:$("jStatus").value,sponsored:true,durationDays:0,invoiceFee:JOB_FEE_MRU,viewStart:Math.max(100,Number($("jViewStart").value)||100),viewCap:Number($("jViewCap").value)||5000};
-  try{if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);else await addDoc(jobsCol,{...d,views:100,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetJobForm()}catch{}
+  const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:ownerPhone,whatsapp:ownerPhone,desc:$("jDesc").value.trim(),status:$("jStatus").value,sponsored:true,durationDays:0,invoiceFee:JOB_FEE_MRU,viewStart:Math.max(0,Number($("jViewStart").value)||0),viewCap:Number($("jViewCap").value)||5000};
+  try{if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetJobForm()}catch{}
 };
 window.editJob=id=>{if(!isAdminAuthed)return;const j=dbJobs.find(x=>x.id===id);if(!j)return;editJobId=id;$("jTitle").value=j.title||"";$("jDistrict").value=j.district||"";$("jSalary").value=j.salary||"";$("jHours").value=j.hours||"";$("jPhone").value=j.phone||"";$("jDesc").value=j.desc||"";$("jStatus").value=j.status||"reserved"};
 window.resetJobForm=()=>{editJobId=null;["jTitle","jDistrict","jSalary","jHours","jPhone","jDesc","jViewStart","jViewCap"].forEach(i=>$(i).value="")};
@@ -1157,8 +1200,8 @@ window.saveAd=async()=>{
   const safeImgs=estimateImgsBytes(editImgs)<=MAX_IMGS_BYTES?editImgs:editImgs.slice(0,1);
   const existingAd=editId?ads.find(x=>x.id===editId):null;
   const ownerPhone=normalizeMrPhone($("fPhone").value.trim())||getOwnerPhone(existingAd)||ADMIN_WHATSAPP;
-  const d={title,category:catVal,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,listingType,condition:$("fCondition").value||"used",unit:$("fUnit").value,phone:ownerPhone,whatsapp:ownerPhone,desc:$("fDesc").value.trim(),imgs:safeImgs,status,rented:status==="rented",sponsored:true,durationDays:0,invoiceFee:fee,expiresAt:null,viewStart:Math.max(100,Number($("fViewStart").value)||100),viewCap:Number($("fViewCap").value)||5000};
-  try{if(editId)await updateDoc(doc(db,"ads",editId),d);else await addDoc(col,{...d,views:100,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetForm()}catch{}
+  const d={title,category:catVal,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,listingType,condition:$("fCondition").value||"used",unit:$("fUnit").value,phone:ownerPhone,whatsapp:ownerPhone,desc:$("fDesc").value.trim(),imgs:safeImgs,status,rented:status==="rented",sponsored:true,durationDays:0,invoiceFee:fee,expiresAt:null,viewStart:Math.max(0,Number($("fViewStart").value)||0),viewCap:Number($("fViewCap").value)||5000};
+  try{if(editId)await updateDoc(doc(db,"ads",editId),d);else await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetForm()}catch{}
 };
 window.editAd=id=>{if(!isAdminAuthed)return;const a=ads.find(x=>x.id==id);if(!a)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";$("fPhone").value=a.phone||a.whatsapp||"";showThumbs();scrollTo(0,0)};
 window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fThumbs").innerHTML=""};
