@@ -12,7 +12,6 @@
 body{margin:0;background:#eaeded;color:#131921;padding-bottom:145px}
 .wrap{max-width:680px;margin:auto;padding:12px 14px}.hidden{display:none!important}
 
-/* Amazon theme across the entire platform */
 header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:5;color:#fff;box-shadow:0 4px 14px rgba(19,25,33,.22)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:0 0 44px;border:1px solid rgba(255,153,0,.45)}
@@ -79,7 +78,6 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .wa.off{background:#cbd5e1;color:#475569;cursor:not-allowed;box-shadow:none}
 .emptyJobsBox{text-align:center;padding:22px;color:#475569;font-weight:800;font-size:14px;background:#fff;border:1px solid #d5d9d9;border-radius:16px}
 
-/* Jobs section */
 .jobBanner{background:linear-gradient(135deg,#131921,#232f3e);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:3px solid #ff9900}
 .jobBanner b{display:block;font-size:17px;color:#ff9900}.jobBanner small{opacity:.95;font-size:12.5px}
 .jobYesBtn{background:#ff9900;color:#131921;border:0;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer;font-size:14px}
@@ -399,7 +397,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </div>
 </section>
 
-<!-- Gift / Share modal (opened from top-right gift box) -->
 <div class="modal" id="giftM" onclick="if(event.target===this)closeGiftModal()">
   <div class="box">
     <section class="promoShareCard" style="margin:0;box-shadow:none;border:0;padding:0">
@@ -430,7 +427,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<!-- Dedicated Job Application / Posting Form -->
 <div class="modal" id="jobM" onclick="if(event.target===this)closeJobM()">
   <div class="box">
     <h3 style="margin:0 0 6px" data-i18n="jobModalTitle">استمارة إعلان وظيفة</h3>
@@ -463,7 +459,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<!-- Rental / Sale / Used Submit Form (kept wired to WhatsApp as requested) -->
 <div class="modal" id="submitM" onclick="if(event.target===this)closeSubmitM()">
   <div class="box">
     <h3 style="margin:0 0 6px" data-i18n="submitTitle">استمارة إرسال الإعلان</h3>
@@ -508,7 +503,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     </div>
     <label class="agreeTermsRow">
       <input type="checkbox" id="subAgreeTerms">
-      <span data-i18n="agreeTerms">أقرّ أنني قرأت <a href="#terms" onclick="event.preventDefault();closeSubmitM();openTerms()">شروط وأحكام المنصة</a> وأوافق عليها (بما في ذلك عدم استرداد رسوم الاشتراك).</span>
+      <span data-i18n="agreeTerms">أقرّ أنني قرأت <a href="#terms" onclick="event.preventDefault();closeSubmitM();closeJobM();openTerms()">شروط وأحكام المنصة</a> وأوافق عليها (بما في ذلك عدم استرداد رسوم الاشتراك).</span>
     </label>
     <div class="waNote" data-i18n="waNote">يتم حفظ الصور المرفوعة مع الطلب وإرسال ملخص الإعلان الكامل إلى واتساب الإدارة.</div>
     <button class="btn" id="sendSubBtn" onclick="submitAdRequest()" data-i18n="sendWa">إرسال عبر واتساب المنصة</button>
@@ -569,6 +564,7 @@ from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
 const DAY=86400000,MINUTE=60000,STEP_MS=15000,ROTATE_MS=30000;
+const MAX_IMGS_BYTES=750000;
 const PEAK_KEY="istajir_peak_views";
 const DEMO_IMGS_CACHE_KEY="istajir_demo_imgs_cache";
 const DEMO_META_CACHE_KEY="istajir_demo_meta_cache_v1";
@@ -712,7 +708,7 @@ const CATS=[["الكل","⊞"],["مستعمل","♻️"],["سيارات","🚗"]
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات","جلسة":"مستعمل","مستعمل":"مستعمل"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],dbJobs=[],submissions=[],cat="الكل",editId=null,editJobId=null,editImgs=[],subImgs=[],demoImgsMap={},demoTypesMap={},hiddenDemoIds=[],draftDemoImgs={},demoRotateOffset=0,liveAdsOpen=false,subPlanDays=3,jobPlanDays=3,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false;
+let ads=[],dbJobs=[],submissions=[],unsubSubmissions=null,cat="الكل",editId=null,editJobId=null,editImgs=[],subImgs=[],demoImgsMap={},demoTypesMap={},hiddenDemoIds=[],draftDemoImgs={},demoRotateOffset=0,liveAdsOpen=false,subPlanDays=3,jobPlanDays=3,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false;
 let shareStats={total:0,fb:0,invite:0,waVideo:0};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
@@ -725,6 +721,8 @@ const getStatus=a=>a.status||(a.rented?"rented":"active");
 const isBlocked=a=>getStatus(a)!=="active";
 const normalizeTerm=u=>u==="يوم"?"إيجار يومي":u==="أسبوع"?"إيجار أسبوعي":u==="شهر"?"إيجار شهري":(u||"إيجار يومي");
 if($("termsBox"))$("termsBox").textContent=TERMS_TEXT;
+
+function estimateImgsBytes(list){return (list||[]).reduce((sum,s)=>sum+String(s||"").length,0)}
 
 function getCondition(a){
   if(a.condition)return a.condition;
@@ -805,7 +803,6 @@ function buildAdsList(liveAds=[]){
 }
 buildAdsList([]);
 
-/* Dedicated Job Form */
 window.openJobForm=()=>{
   ["jobFormTitle","jobFormCompany","jobFormDistrict","jobFormSalary","jobFormHours","jobFormPhone","jobFormDesc"].forEach(id=>{if($(id))$(id).value=""});
   jobPlanDays=3;
@@ -850,7 +847,6 @@ window.submitJobRequest=async()=>{
   openWhatsappDirect(waText);
 };
 
-/* Rental / Sale / Used Form */
 function renderSubThumbs(){
   const box=$("subThumbs"),hint=$("subImgsHint");
   if(!box||!hint)return;
@@ -858,7 +854,15 @@ function renderSubThumbs(){
   box.innerHTML=subImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"><button type="button" class="thumbDel" onclick="delSubThumb(${i})">×</button></div>`).join("");
 }
 window.delSubThumb=i=>{subImgs.splice(i,1);renderSubThumbs()};
-$("subImgs").onchange=async e=>{for(const f of e.target.files){if(subImgs.length>=3)break;subImgs.push(await shrink(f))}e.target.value="";renderSubThumbs()};
+$("subImgs").onchange=async e=>{
+  for(const f of e.target.files){
+    if(subImgs.length>=3)break;
+    const compressed=await shrink(f);
+    if(estimateImgsBytes([...subImgs,compressed])>MAX_IMGS_BYTES){alert("حجم الصور كبير؛ تم الإبقاء على الصور المناسبة.");break}
+    subImgs.push(compressed);
+  }
+  e.target.value="";renderSubThumbs();
+};
 
 function buildWaSummary(){
   const plan=SUB_PLANS[subPlanDays]||SUB_PLANS[3];
@@ -910,16 +914,28 @@ window.submitAdRequest=async()=>{
   const title=$("subTitle").value.trim();if(!title)return alert(lang==="fr"?"Entrez le titre.":"اكتب ما تريد نشره");
   const plan=SUB_PLANS[subPlanDays]||SUB_PLANS[3];
   const waText=buildWaSummary();
-  try{await addDoc(subCol,{type:"rental",listingType:$("subListingType").value||"sale",condition:$("subCondition").value||"used",title,category:$("subCat").value,district:$("subDistrict").value.trim()||"غير محدد",price:Number($("subPrice").value)||0,unit:$("subListingType").value==="sale"?"بيع":"إيجار",phone:$("subPhone").value.trim()||ADMIN_WHATSAPP,desc:$("subDesc").value.trim(),imgs:[...subImgs],durationDays:subPlanDays,termsAccepted:true,invoiceFee:plan.fee,status:"pending_whatsapp",createdAt:serverTimestamp()})}catch{}
+  const safeImgs=estimateImgsBytes(subImgs)<=MAX_IMGS_BYTES?[...subImgs]:subImgs.slice(0,1);
+  try{await addDoc(subCol,{type:"rental",listingType:$("subListingType").value||"sale",condition:$("subCondition").value||"used",title,category:$("subCat").value,district:$("subDistrict").value.trim()||"غير محدد",price:Number($("subPrice").value)||0,unit:$("subListingType").value==="sale"?"بيع":"إيجار",phone:$("subPhone").value.trim()||ADMIN_WHATSAPP,desc:$("subDesc").value.trim(),imgs:safeImgs,durationDays:subPlanDays,termsAccepted:true,invoiceFee:plan.fee,status:"pending_whatsapp",createdAt:serverTimestamp()})}catch{}
   try{localStorage.removeItem(DRAFT_KEY)}catch{}
   subImgs=[];renderSubThumbs();closeSubmitM();openWhatsappDirect(waText);
 };
 
-onSnapshot(query(subCol,orderBy("createdAt","desc")),s=>{
-  if(!isAdminAuthed||!auth.currentUser){submissions=[];return}
-  submissions=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="approved");
-  renderSubmissions();
-},()=>{});
+function stopSubmissionsListener(){
+  if(typeof unsubSubmissions==="function"){try{unsubSubmissions()}catch{}}
+  unsubSubmissions=null;
+  submissions=[];
+  if($("subCount"))$("subCount").textContent="0";
+  if($("submissionsList"))$("submissionsList").innerHTML="<p class='meta'>لا توجد طلبات معلقة حالياً.</p>";
+}
+function startSubmissionsListener(){
+  stopSubmissionsListener();
+  if(!isAdminAuthed||!auth.currentUser)return;
+  unsubSubmissions=onSnapshot(query(subCol,orderBy("createdAt","desc")),s=>{
+    if(!isAdminAuthed||!auth.currentUser){stopSubmissionsListener();return}
+    submissions=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="approved");
+    renderSubmissions();
+  },()=>{});
+}
 function renderSubmissions(){
   if(!isAdminAuthed)return;
   if($("subCount"))$("subCount").textContent=submissions.length;
@@ -960,7 +976,9 @@ setSlide();setInterval(setSlide,4000);
 
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
 window.installApp=async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;return}$("installM").style.display="block"};
-if("serviceWorker"in navigator){navigator.serviceWorker.register("./service-worker.js").catch(()=>{})}
+if("serviceWorker"in navigator){
+  fetch("./service-worker.js",{method:"HEAD"}).then(res=>{if(res.ok)navigator.serviceWorker.register("./service-worker.js").catch(()=>{})}).catch(()=>{});
+}
 
 function saveReturnState(adId=null,type="ad"){localStorage.setItem("istajir_return",JSON.stringify({tab:type==="job"?"jobs":"home",cat,district:$("district").value,q:$("q").value,scrollY:Math.round(window.scrollY||0)}))}
 function restoreReturnState(){
@@ -1054,16 +1072,19 @@ window.sendReport=async()=>{
     try{
       await persistenceReady;
       const cred=await signInWithEmailAndPassword(auth,e,p);
-      if(cred&&cred.user){isAdminAuthed=true;$("r1").value=$("r2").value=$("r3").value="";show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions();renderShareStatsAdmin()}
+      if(cred&&cred.user){isAdminAuthed=true;startSubmissionsListener();$("r1").value=$("r2").value=$("r3").value="";show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions();renderShareStatsAdmin()}
       return;
-    }catch{isAdminAuthed=false;$("rMsg").textContent="تعذر التحقق من البيانات.";return}
+    }catch{isAdminAuthed=false;stopSubmissionsListener();$("rMsg").textContent="تعذر التحقق من البيانات.";return}
     finally{if(btn)btn.disabled=false}
   }
   $("rMsg").textContent=lang==="fr"?"Signalement reçu.":"تم استلام بلاغك، شكراً لك.";$("r1").value=$("r2").value=$("r3").value="";
 };
 
-onAuthStateChanged(auth,u=>{if(!u){isAdminAuthed=false;submissions=[];draftDemoImgs={};editId=null;editJobId=null;editImgs=[];if(!$("adminView").classList.contains("hidden"))show("home")}});
-window.logout=async()=>{isAdminAuthed=false;sessionStorage.clear();submissions=[];draftDemoImgs={};editId=null;editJobId=null;editImgs=[];$("r1").value="";$("r2").value="";$("r3").value="";try{await signOut(auth)}catch{};show("home")};
+onAuthStateChanged(auth,u=>{
+  if(!u){isAdminAuthed=false;stopSubmissionsListener();draftDemoImgs={};editId=null;editJobId=null;editImgs=[];if(!$("adminView").classList.contains("hidden"))show("home")}
+  else{isAdminAuthed=true;startSubmissionsListener()}
+});
+window.logout=async()=>{isAdminAuthed=false;stopSubmissionsListener();sessionStorage.clear();draftDemoImgs={};editId=null;editJobId=null;editImgs=[];$("r1").value="";$("r2").value="";$("r3").value="";try{await signOut(auth)}catch{};show("home")};
 
 window.toggleLiveAdsPanel=()=>{if(!isAdminAuthed)return;liveAdsOpen=!liveAdsOpen;$("liveAdsBox").classList.toggle("hidden",!liveAdsOpen);$("toggleLiveAdsBtn").textContent=liveAdsOpen?"إخفاء الإعلانات الحقيقية":"إظهار الإعلانات الحقيقية";if(liveAdsOpen)renderAdmin()};
 window.saveJob=async()=>{if(!isAdminAuthed||!auth.currentUser)return;const title=$("jTitle").value.trim();if(!title)return;const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value,viewStart:Math.max(1,Number($("jViewStart").value)||1),viewCap:Number($("jViewCap").value)||null};try{if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetJobForm()}catch{}};
@@ -1082,14 +1103,24 @@ window.renderAdmin=()=>{
 };
 window.delAd=async id=>{if(!isAdminAuthed||!confirm("حذف؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch{}};
 
-function shrink(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),s=Math.min(1,720/(i.width||720));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.62))};i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};i.src=url})}
-$("fImgs").onchange=async e=>{if(!isAdminAuthed)return;for(const f of e.target.files){if(editImgs.length>=3)break;editImgs.push(await shrink(f))}e.target.value="";showThumbs()};
+function shrink(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),s=Math.min(1,540/(i.width||540));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.5))};i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};i.src=url})}
+$("fImgs").onchange=async e=>{
+  if(!isAdminAuthed)return;
+  for(const f of e.target.files){
+    if(editImgs.length>=3)break;
+    const compressed=await shrink(f);
+    if(estimateImgsBytes([...editImgs,compressed])>MAX_IMGS_BYTES){alert("حجم الصور كبير؛ تم الإبقاء على الصور المناسبة.");break}
+    editImgs.push(compressed);
+  }
+  e.target.value="";showThumbs();
+};
 function showThumbs(){$("fThumbs").innerHTML=editImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"><button type="button" class="thumbDel" onclick="delThumb(${i})">×</button></div>`).join("")}
 window.delThumb=i=>{editImgs.splice(i,1);showThumbs()};
 window.saveAd=async()=>{
   if(!isAdminAuthed||!auth.currentUser)return;const title=$("fTitle").value.trim();if(!title)return;
   const status=$("fStatus").value,days=+$("fDays").value,perm=days===0,listingType=$("fListingType").value==="rent"?"rent":"sale";
-  const d={title,category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,listingType,condition:$("fCondition").value||"used",unit:$("fUnit").value,phone:ADMIN_WHATSAPP,desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",permanent:perm,durationDays:perm?0:days};
+  const safeImgs=estimateImgsBytes(editImgs)<=MAX_IMGS_BYTES?editImgs:editImgs.slice(0,1);
+  const d={title,category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,listingType,condition:$("fCondition").value||"used",unit:$("fUnit").value,phone:ADMIN_WHATSAPP,desc:$("fDesc").value.trim(),imgs:safeImgs,status,rented:status==="rented",permanent:perm,durationDays:perm?0:days};
   try{if(editId)await updateDoc(doc(db,"ads",editId),perm?{...d,expiresAt:null}:{...d,expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});else await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:perm?null:Timestamp.fromMillis(Date.now()+days*DAY)});alert("تم الحفظ");resetForm()}catch{}
 };
 window.editAd=id=>{if(!isAdminAuthed)return;const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";showThumbs();scrollTo(0,0)};
