@@ -39,6 +39,7 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .card{background:linear-gradient(180deg,#ffffff 0%,#f9fcfa 100%);border:1px solid #dce9e2;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:0 6px 18px rgba(11,93,59,.07)}
 .card img{width:100%;height:146px;object-fit:cover;background:#e8f2ec}
 .imgw{position:relative}
+.views{position:absolute;top:8px;left:8px;background:#000b;color:#fff;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800}
 .newBadge{position:absolute;bottom:8px;right:8px;background:#128053;color:#fff;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900}
 .heart{position:absolute;top:6px;right:8px;background:#000b;border:0;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer}
 .heart.on{color:#ff4d6d}
@@ -50,7 +51,6 @@ header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2ebe6;pad
 .salePill{background:#dc2626;color:#fff;font-weight:900;font-size:11px;padding:4px 9px;border-radius:9px}
 .usedPill{display:inline-block;margin-top:6px;background:linear-gradient(90deg,#fef3c7,#fde68a);color:#78350f;border:1px solid #f59e0b;font-weight:900;font-size:11px;padding:4px 10px;border-radius:999px;letter-spacing:.3px}
 .meta{color:#60736b;font-size:12px}
-.viewsStrip{margin-top:8px;background:#f3f7f5;border:1px solid #dce8e2;color:#1e3a2f;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:10px;text-align:center}
 .trendBadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;margin-top:4px}
 .trendBadge.high{background:#fef3c7;color:#b45309}
 .trendBadge.normal{background:#eef2f0;color:#475569}
@@ -978,7 +978,7 @@ window.render=()=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad");
     const trendHtml=trend?`<span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
     const usedHtml=renderUsedSlogan(a);
-    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'">${!a.isDemo&&isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><div class="adTitle">${esc(a.title)}</div><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span>${trendHtml?"<br>"+trendHtml:""}<div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span>${renderBadgePill(a)}</div>${usedHtml}<div class="viewsStrip">عدد المشاهدات: ${shownViews.toLocaleString()}</div><button class="wa ${blocked?'off':''}" title="واتساب الإدارة للاستفسار" onclick="event.stopPropagation();waAd('${esc(a.id)}')">${WA_ICON_SVG}</button></div></div>`;
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${!a.isDemo&&isNewAd(a)?'<span class="newBadge">جديد</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><div class="adTitle">${esc(a.title)}</div><span class="meta">${esc(a.district||"")}${blocked?" • "+STATUS_LABELS[st]:""}</span>${trendHtml?"<br>"+trendHtml:""}<div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span>${renderBadgePill(a)}</div>${usedHtml}<button class="wa ${blocked?'off':''}" title="واتساب الإدارة للاستفسار" onclick="event.stopPropagation();waAd('${esc(a.id)}')">${WA_ICON_SVG}</button></div></div>`;
   }).join("");
 };
 
@@ -989,7 +989,7 @@ window.renderJobs=()=>{
   $("jobsList").innerHTML=list.map(j=>{
     const st=j.status==="active"?"متاح":"محجوز",views=getDisplayViews(j,"job"),trend=getTrendInfo(j,"job");
     const trendHtml=trend?` <span class="trendBadge ${trend.cls}">${trend.label}</span>`:"";
-    return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • عدد المشاهدات: ${views.toLocaleString()}${trendHtml}</div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="واتساب الإدارة للاستفسار" onclick="waJob('${esc(j.id)}')">${WA_ICON_SVG}</button></div>`;
+    return `<div class="jobCard"><div><h4>${esc(j.title)} <span class="jobTag">${st}</span></h4><div class="jobSalary">${esc(j.salary||"")} • ${esc(j.hours||"")}</div><div class="jobMeta">${esc(j.district||"")} • 👁 ${views.toLocaleString()}${trendHtml}</div><div class="jobMeta">${esc(j.desc||"")}</div></div><button class="wa" title="واتساب الإدارة للاستفسار" onclick="waJob('${esc(j.id)}')">${WA_ICON_SVG}</button></div>`;
   }).join("");
   syncShareCard();
 };
@@ -1036,7 +1036,7 @@ window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   currentAdId=id;
   const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a,"ad"),trend=getTrendInfo(a,"ad");
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span>${renderBadgePill(a)}</div>${renderUsedSlogan(a)}<p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | عدد المشاهدات: ${shownViews.toLocaleString()}${trend?" | "+trend.label:""}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#25d366'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'استفسار عبر واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
+  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} أوقية</span>${renderBadgePill(a)}</div>${renderUsedSlogan(a)}<p class="meta">${esc(a.district||"")} | ${esc(a.category||"")} | ${st} | 👁 ${shownViews.toLocaleString()}${trend?" | "+trend.label:""}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#25d366'}" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:'استفسار عبر واتساب'}</button><button class="btn btn2" onclick="closeDetailM()">إغلاق</button>`;
   $("detailM").style.display="block";
 };
 
