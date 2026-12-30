@@ -136,7 +136,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .uploadBox{border:1.5px dashed #ff9900;background:#fffdf7;border-radius:14px;padding:12px;margin:8px 0;text-align:center}
 .uploadBox label{display:inline-block;background:#131921;color:#ff9900;padding:8px 14px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer}
 
-.splash{position:fixed;inset:0;z-index:20;overflow-y:auto;background:#131921;color:#fff;transition:opacity .35s ease}
+.splash{position:fixed;inset:0;z-index:20;overflow-y:auto;background:#131921;color:#fff;transition:opacity .25s ease}
 .splash.hide{opacity:0;pointer-events:none}
 .splashHero{position:relative;min-height:78vh;display:flex;align-items:center;justify-content:center;padding:28px 20px;text-align:center;background:linear-gradient(to bottom,rgba(19,25,33,.82),rgba(19,25,33,.72) 52%,rgba(19,25,33,.98)),url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1100&auto=format&fit=crop") center/cover no-repeat}
 .splashHeroBox{max-width:460px;width:100%}
@@ -214,7 +214,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <main class="wrap" id="homeView">
 <div class="searchWrap">
   <input class="search" id="q" placeholder="ابحث عن غايتك... سيارة، دار، ملحفة، جلسة مستعملة" oninput="render()">
-  <button type="button" class="searchBtn" onclick="$('q').focus()">🔍</button>
+  <button type="button" class="searchBtn" onclick="document.getElementById('q').focus()">🔍</button>
 </div>
 <div class="cats" id="cats"></div>
 
@@ -451,7 +451,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <img src="IMG_2487.png" alt="ISTAJIR" style="width:72px;height:72px;border-radius:18px;margin:auto;display:block">
     <h3 style="margin:10px 0 6px" data-i18n="installTitle">تثبيت منصة ISTAJIR</h3>
     <p class="meta" id="installGuide">في Safari على الآيفون: اضغط زر المشاركة (📤) ثم اختر «إضافة إلى الشاشة الرئيسية».</p>
-    <button class="btn btn2" onclick="$('installM').style.display='none'" data-i18n="doneBtn">تم</button>
+    <button class="btn btn2" onclick="document.getElementById('installM').style.display='none'" data-i18n="doneBtn">تم</button>
   </div>
 </div>
 
@@ -462,11 +462,32 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 
 <nav>
 <button id="navHome" class="on" onclick="show('home')" ondblclick="refreshMarketScreen()">🛍️<span data-i18n="navHome">ســوق</span></button>
-<button onclick="show('home');$('q').focus()">🔍<span data-i18n="navBrowse">تصفح</span></button>
+<button onclick="show('home');document.getElementById('q').focus()">🔍<span data-i18n="navBrowse">تصفح</span></button>
 <button id="installBtn" onclick="installApp()">📲<span data-i18n="navInstall">تثبيت</span></button>
 <button id="navJobs" onclick="show('jobs')">💼<span data-i18n="navJobs">وظائف</span></button>
 <button onclick="openTerms()">📄<span data-i18n="navTerms">شروط</span></button>
 </nav>
+
+<script>
+window.closeSplash = function () {
+  var el = document.getElementById("splashScreen");
+  if (el) {
+    el.classList.add("hide");
+    el.style.opacity = "0";
+    el.style.pointerEvents = "none";
+    setTimeout(function () { el.style.display = "none"; }, 180);
+  }
+  ["homeView", "jobsView", "termsView", "reportView", "adminView"].forEach(function (id) {
+    var v = document.getElementById(id);
+    if (v) v.classList.toggle("hidden", id !== "homeView");
+  });
+  var navHome = document.getElementById("navHome");
+  var navJobs = document.getElementById("navJobs");
+  if (navHome) navHome.classList.add("on");
+  if (navJobs) navJobs.classList.remove("on");
+  window.scrollTo(0, 0);
+};
+</script>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -613,7 +634,7 @@ const CATS=[["الكل","⊞"],["مستعمل","♻️"],["سيارات","🚗"]
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات","جلسة":"مستعمل","مستعمل":"مستعمل"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],dbJobs=[],submissions=[],cat="الكل",editId=null,editJobId=null,editImgs=[],subImgs=[],demoImgsMap={},demoTypesMap={},hiddenDemoIds=[],draftDemoImgs={},demoFilter="pending",demoRotateOffset=0,liveAdsOpen=false,subPlanDays=3,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false;
+let ads=[],dbJobs=[],submissions=[],cat="الكل",editId=null,editJobId=null,editImgs=[],subImgs=[],demoImgsMap={},demoTypesMap={},hiddenDemoIds=[],draftDemoImgs={},demoRotateOffset=0,liveAdsOpen=false,subPlanDays=3,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false;
 let shareStats={total:0,fb:0,invite:0,waVideo:0};
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
@@ -624,9 +645,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const getStatus=a=>a.status||(a.rented?"rented":"active");
 const isBlocked=a=>getStatus(a)!=="active";
-const isSaleAd=a=>a.listingType==="sale"||a.category==="مستعمل";
 const normalizeTerm=u=>u==="يوم"?"إيجار يومي":u==="أسبوع"?"إيجار أسبوعي":u==="شهر"?"إيجار شهري":(u||"إيجار يومي");
-$("termsBox").textContent=TERMS_TEXT;
+if($("termsBox"))$("termsBox").textContent=TERMS_TEXT;
 
 function applyCustomerLang(){
   const t=T();
@@ -649,23 +669,11 @@ function applyCustomerLang(){
     const lbl=btn.querySelector(".pLabel");
     if(lbl&&t.plans[d])lbl.textContent=t.plans[d];
   });
-  drawCats();
-  updateInvoiceUI();
-  renderSubThumbs();
-  render();
-  renderJobs();
+  drawCats();updateInvoiceUI();renderSubThumbs();render();renderJobs();
 }
 
-window.toggleLang=()=>{
-  lang=lang==="ar"?"fr":"ar";
-  localStorage.setItem(LANG_KEY,lang);
-  applyCustomerLang();
-};
-
-window.refreshMarketScreen=()=>{
-  demoRotateOffset=(demoRotateOffset+1)%Math.max(1,DEMO_ADS.length);
-  show("home");render();renderJobs();scrollTo({top:0,behavior:"smooth"});
-};
+window.toggleLang=()=>{lang=lang==="ar"?"fr":"ar";localStorage.setItem(LANG_KEY,lang);applyCustomerLang()};
+window.refreshMarketScreen=()=>{demoRotateOffset=(demoRotateOffset+1)%Math.max(1,DEMO_ADS.length);show("home");render();renderJobs();scrollTo({top:0,behavior:"smooth"})};
 
 function getPlatformShareUrl(){return window.location.href.split("#")[0]||"https://istajir.app"}
 function syncShareCard(){
@@ -704,8 +712,6 @@ window.shareOnFacebook=()=>{const url=encodeURIComponent(getPlatformShareUrl());
 window.sendShareVideoWhatsapp=()=>{const url=getPlatformShareUrl();recordShareEvent("waVideo");openWhatsappDirect(`ISTAJIR — Preuve 10 partages (10,000 MRU): ${url}`)};
 function openWhatsappDirect(text){window.location.href=`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(text)}`}
 
-const splashEl=$("splashScreen");
-window.closeSplash=()=>{if(!splashEl)return;splashEl.classList.add("hide");setTimeout(()=>{splashEl.style.display="none";splashEl.classList.remove("hide")},350);show("home")};
 window.contactSplashWhatsapp=()=>openWhatsappDirect("السلام عليكم إدارة ISTAJIR");
 
 function persistDemoMetaLocal(){try{localStorage.setItem(DEMO_META_CACHE_KEY,JSON.stringify({types:demoTypesMap,hidden:hiddenDemoIds}))}catch{}}
@@ -828,7 +834,11 @@ window.installApp=async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prom
 if("serviceWorker"in navigator){navigator.serviceWorker.register("./service-worker.js").catch(()=>{})}
 
 function saveReturnState(adId=null,type="ad"){localStorage.setItem("istajir_return",JSON.stringify({tab:type==="job"?"jobs":"home",cat,district:$("district").value,q:$("q").value,scrollY:Math.round(window.scrollY||0)}))}
-function restoreReturnState(){if(restoredOnce)return;restoredOnce=true;let s=null;try{s=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{};if(s){cat=s.cat||"الكل";if(s.district)$("district").value=s.district;if(typeof s.q==="string")$("q").value=s.q;applyCustomerLang();if(s.tab==="jobs")show("jobs");if(s.scrollY)requestAnimationFrame(()=>window.scrollTo(0,s.scrollY))}}
+function restoreReturnState(){
+  if(restoredOnce)return;restoredOnce=true;
+  let s=null;try{s=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{}
+  if(s){cat=s.cat||"الكل";if(s.district)$("district").value=s.district;if(typeof s.q==="string")$("q").value=s.q;applyCustomerLang()}
+}
 window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none"};
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000000;return h}
@@ -910,4 +920,59 @@ window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;currentAdId=id;
   const imgs=(a.imgs&&a.imgs.length)?a.imgs:[FALLBACK_IMG],st=T().status[getStatus(a)]||STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a,"ad");
   $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(imgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="thumbs">${imgs.map(s=>`<div class="thumbItem"><img src="${esc(s)}" onclick="$('mainImg').src=this.src" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow"><span class="pricePill">${esc(a.price)} ${esc(T().currency)}</span>${renderBadgePill(a)}</div>${renderUsedSlogan(a)}<p class="meta">${esc(a.district||"")} | ${esc(st)} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${isBlocked(a)?'#94a3b8':'#25d366'};color:#fff" onclick="waAd('${esc(a.id)}')">${isBlocked(a)?st:esc(T().waInquiry)}</button><button class="btn btn2" onclick="closeDetailM()">${esc(T().closeBtn)}</button>`;
-  $("detailM").style.display
+  $("detailM").style.display="block";
+};
+
+window.sendReport=async()=>{
+  $("rMsg").textContent="";
+  const e=$("r1").value.trim(),p=$("r2").value;
+  if(e.includes("@")&&p.length>=6){
+    const btn=$("sendReportBtn");if(btn)btn.disabled=true;
+    try{
+      await persistenceReady;
+      const cred=await signInWithEmailAndPassword(auth,e,p);
+      if(cred&&cred.user){isAdminAuthed=true;$("r1").value=$("r2").value=$("r3").value="";show("admin");renderAdmin();renderAdminJobs();renderDemoImgsAdmin();renderSubmissions();renderShareStatsAdmin()}
+      return;
+    }catch{isAdminAuthed=false;$("rMsg").textContent="تعذر التحقق من البيانات.";return}
+    finally{if(btn)btn.disabled=false}
+  }
+  $("rMsg").textContent=lang==="fr"?"Signalement reçu.":"تم استلام بلاغك، شكراً لك.";$("r1").value=$("r2").value=$("r3").value="";
+};
+
+onAuthStateChanged(auth,u=>{if(!u){isAdminAuthed=false;submissions=[];draftDemoImgs={};editId=null;editJobId=null;editImgs=[];if(!$("adminView").classList.contains("hidden"))show("home")}});
+window.logout=async()=>{isAdminAuthed=false;sessionStorage.clear();submissions=[];draftDemoImgs={};editId=null;editJobId=null;editImgs=[];$("r1").value="";$("r2").value="";$("r3").value="";try{await signOut(auth)}catch{};show("home")};
+
+window.toggleLiveAdsPanel=()=>{if(!isAdminAuthed)return;liveAdsOpen=!liveAdsOpen;$("liveAdsBox").classList.toggle("hidden",!liveAdsOpen);$("toggleLiveAdsBtn").textContent=liveAdsOpen?"إخفاء الإعلانات الحقيقية":"إظهار الإعلانات الحقيقية";if(liveAdsOpen)renderAdmin()};
+window.saveJob=async()=>{if(!isAdminAuthed||!auth.currentUser)return;const title=$("jTitle").value.trim();if(!title)return;const d={title,district:$("jDistrict").value.trim(),salary:$("jSalary").value.trim(),hours:$("jHours").value.trim(),phone:$("jPhone").value.trim()||ADMIN_WHATSAPP,desc:$("jDesc").value.trim(),status:$("jStatus").value,viewStart:Math.max(1,Number($("jViewStart").value)||1),viewCap:Number($("jViewCap").value)||null};try{if(editJobId)await updateDoc(doc(db,"jobs",editJobId),d);else await addDoc(jobsCol,{...d,views:0,simViewsEnabled:true,createdAt:serverTimestamp()});alert("تم الحفظ");resetJobForm()}catch{}};
+window.editJob=id=>{if(!isAdminAuthed)return;const j=dbJobs.find(x=>x.id===id);if(!j)return;editJobId=id;$("jTitle").value=j.title||"";$("jDistrict").value=j.district||"";$("jSalary").value=j.salary||"";$("jHours").value=j.hours||"";$("jPhone").value=j.phone||"";$("jDesc").value=j.desc||"";$("jStatus").value=j.status||"reserved"};
+window.resetJobForm=()=>{editJobId=null;["jTitle","jDistrict","jSalary","jHours","jPhone","jDesc","jViewStart","jViewCap"].forEach(i=>$(i).value="")};
+window.delJob=async id=>{if(!isAdminAuthed||!confirm("حذف؟"))return;try{await deleteDoc(doc(db,"jobs",id))}catch{}};
+function renderAdminJobs(){if(!isAdminAuthed){$("adminJobsList").innerHTML="";return}$("adminJobsList").innerHTML=[...dbJobs].sort(byNewest).map(j=>`<div class="row"><b>${esc(j.title)}</b><div class="actRow"><button onclick="editJob('${esc(j.id)}')">تعديل</button><button class="danger" onclick="delJob('${esc(j.id)}')">حذف</button></div></div>`).join("")}
+
+window.renderAdmin=()=>{
+  if(!isAdminAuthed)return;renderDemoImgsAdmin();renderSubmissions();renderShareStatsAdmin();
+  const liveAds=ads.filter(a=>!a.isDemo);
+  $("stAll").textContent=liveAds.length;$("stActive").textContent=liveAds.filter(a=>!expired(a)&&!isBlocked(a)).length;$("stRented").textContent=liveAds.filter(isBlocked).length;$("stExpired").textContent=liveAds.filter(expired).length;
+  if(!liveAdsOpen)return;
+  const t=$("aSearch").value.trim().toLowerCase();
+  $("adminList").innerHTML=liveAds.sort(byNewest).filter(a=>!t||(a.title||"").toLowerCase().includes(t)).map(a=>`<div class="row"><b>${esc(a.title)}</b><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`).join("");
+};
+window.delAd=async id=>{if(!isAdminAuthed||!confirm("حذف؟"))return;try{await deleteDoc(doc(db,"ads",id))}catch{}};
+
+function shrink(f){return new Promise((res,rej)=>{const url=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(url);const c=document.createElement("canvas"),s=Math.min(1,720/(i.width||720));c.width=Math.max(1,i.width*s);c.height=Math.max(1,i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.62))};i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("img"))};i.src=url})}
+$("fImgs").onchange=async e=>{if(!isAdminAuthed)return;for(const f of e.target.files){if(editImgs.length>=3)break;editImgs.push(await shrink(f))}e.target.value="";showThumbs()};
+function showThumbs(){$("fThumbs").innerHTML=editImgs.map((s,i)=>`<div class="thumbItem"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"><button type="button" class="thumbDel" onclick="delThumb(${i})">×</button></div>`).join("")}
+window.delThumb=i=>{editImgs.splice(i,1);showThumbs()};
+window.saveAd=async()=>{
+  if(!isAdminAuthed||!auth.currentUser)return;const title=$("fTitle").value.trim();if(!title)return;
+  const status=$("fStatus").value,days=+$("fDays").value,perm=days===0,listingType=$("fListingType").value==="sale"?"sale":"rent";
+  const d={title,category:$("fCat").value,district:$("fDistrict").value.trim(),price:+$("fPrice").value||0,listingType,unit:$("fUnit").value,phone:ADMIN_WHATSAPP,desc:$("fDesc").value.trim(),imgs:editImgs,status,rented:status==="rented",permanent:perm,durationDays:perm?0:days};
+  try{if(editId)await updateDoc(doc(db,"ads",editId),perm?{...d,expiresAt:null}:{...d,expiresAt:Timestamp.fromMillis(Date.now()+days*DAY)});else await addDoc(col,{...d,views:0,waClicks:0,simViewsEnabled:true,createdAt:serverTimestamp(),expiresAt:perm?null:Timestamp.fromMillis(Date.now()+days*DAY)});alert("تم الحفظ");resetForm()}catch{}
+};
+window.editAd=id=>{if(!isAdminAuthed)return;const a=ads.find(x=>x.id==id);if(!a||a.isDemo)return;editId=id;editImgs=[...(a.imgs||[])];$("fTitle").value=a.title||"";showThumbs();scrollTo(0,0)};
+window.resetForm=()=>{editId=null;editImgs=[];["fTitle","fDistrict","fPrice","fPhone","fDesc","fViewStart","fViewCap"].forEach(i=>$(i).value="");$("fThumbs").innerHTML=""};
+
+applyCustomerLang();
+setInterval(()=>{if(!$("homeView").classList.contains("hidden"))render();if(!$("jobsView").classList.contains("hidden"))renderJobs()},STEP_MS);
+setInterval(()=>{demoRotateOffset=(demoRotateOffset+1)%Math.max(1,DEMO_ADS.length);if(!$("homeView").classList.contains("hidden"))render()},ROTATE_MS);
+</script></body></html>
