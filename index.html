@@ -159,16 +159,13 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .splashActions{display:flex;flex-direction:column;gap:10px;max-width:300px;margin:0 auto}
 .splashBtnPrimary{border:0;background:#ff9900;color:#131921;font-weight:900;font-size:15px;padding:13px 18px;border-radius:10px;cursor:pointer}
 .splashBtnGhost{border:1.5px solid rgba(255,255,255,.72);background:rgba(19,25,33,.55);color:#fff;font-weight:800;font-size:14px;padding:12px 18px;border-radius:10px;cursor:pointer}
+.splashInlinePitch{max-width:480px;margin:16px auto 0;font-size:13.5px;line-height:1.85;color:#f3f4f6;text-align:center;padding:0 6px}
 .splashHow{background:#232f3e;padding:26px 20px 48px;border-top:1px solid rgba(255,255,255,.08)}
 .splashHowInner{max-width:520px;margin:0 auto}
 .splashHow h2{margin:0 0 16px;font-size:22px;font-weight:900;text-align:center}
 .splashStep{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 .splashStep b{display:block;font-size:15px;color:#ff9900;margin-bottom:4px}
 .splashStep small{display:block;font-size:13px;color:#cbd5e1;line-height:1.7}
-.splashPitchCard{background:linear-gradient(145deg,#131921,#1d2939);border:1.5px solid #ff9900;border-radius:18px;padding:18px;margin:14px 0 18px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
-.splashPitchTag{display:inline-block;background:#ff9900;color:#131921;font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;margin-bottom:8px}
-.splashPitchTitle{margin:0 0 8px;font-size:18px;font-weight:900;color:#fff}
-.splashPitchBody{margin:0;font-size:13.5px;line-height:1.95;color:#e5e7eb;white-space:pre-line}
 
 .cropStage{position:relative;width:100%;max-height:300px;overflow:hidden;border-radius:14px;background:#111827;margin:8px 0}
 .cropStage img{width:100%;display:block;max-height:300px;object-fit:contain}
@@ -178,7 +175,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </style></head><body>
 
 <div class="splash" id="splashScreen">
-  <section class="splashHero">
+  <section class="splashHero" id="splashHeroBg">
     <div class="splashHeroBox">
       <div class="splashBrandRow">
         <img src="IMG_2487.png" alt="ISTAJIR">
@@ -190,6 +187,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
         <button type="button" class="splashBtnPrimary" onclick="closeSplash()" data-i18n="splashEnter">دخول ســوق ←</button>
         <button type="button" class="splashBtnGhost" onclick="contactSplashWhatsapp()" data-i18n="splashWa">واتساب الإدارة</button>
       </div>
+      <p class="splashInlinePitch" id="splashInlinePitch"></p>
     </div>
   </section>
   <section class="splashHow">
@@ -207,13 +205,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
         <b data-i18n="step3Title">✓ إعلان ممول حسب نوع المنتج</b>
         <small data-i18n="step3Desc">المنازل 500 أوقية، المستعمل 100 أوقية، الملابس والأجهزة والباقي 150 أوقية.</small>
       </div>
-
-      <div class="splashPitchCard" id="dynamicSplashPitch">
-        <span class="splashPitchTag" id="pitchTag">رسالة المنصة • تتجدد مع كل زيارة</span>
-        <h3 class="splashPitchTitle" id="pitchTitle">لسنا مجرد منصة… نحن شريكك المباشر</h3>
-        <p class="splashPitchBody" id="pitchBody"></p>
-      </div>
-
       <button type="button" class="splashBtnPrimary" style="width:100%;margin-top:8px" onclick="closeSplash()" data-i18n="splashEnterNow">تصفح ســوق الآن ←</button>
     </div>
   </section>
@@ -398,7 +389,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </div>
 </section>
 
-<!-- نافذة تعديل طلب استمارة داخل الإدارة -->
 <div class="modal" id="editSubM" onclick="if(event.target===this)closeEditSubM()">
   <div class="box">
     <h3 style="margin:0 0 8px">تعديل بيانات الطلب قبل الاعتماد</h3>
@@ -415,7 +405,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<!-- نافذة قص وتدوير الصورة داخل الإدارة -->
 <div class="modal" id="cropM" onclick="if(event.target===this)closeCropM()">
   <div class="box">
     <h3 style="margin:0 0 6px">قص وتدوير الصورة</h3>
@@ -584,36 +573,28 @@ window.closeSplash = function () {
   window.scrollTo(0, 0);
 };
 
-(function initDynamicSplashPitch(){
+(function initDynamicSplashHero(){
   var visits = 0;
   try{visits = parseInt(localStorage.getItem("istajir_splash_visit_v1") || "0", 10) || 0;}catch(e){}
   visits += 1;
   try{localStorage.setItem("istajir_splash_visit_v1", String(visits));}catch(e){}
 
-  var pitches = [
-    {
-      tag: "رسالة المنصة • تأجير ومستعمل ووظائف",
-      title: "لسنا مجرد منصة… نحن نوصلك بالزبون الجاد في موريتانيا",
-      body: "نحن لسنا مجرد منصة، نحن نجمعك بتجار أو زبناء مهتمين بمنتجك. لا تحتاج إلى فتح حساب؛ فقط املأ استمارتك وأرسلها لأننا نتكفل بالباقي.\nلا تتعب نفسك بالترويج أو الدخول والخروج، نحن نتولى عنك كل شيء ونوصلك بالزبون مباشرة دون تدخل بينكم.\nسواء كان معك سيارة أو دار للإيجار، أو جلسة وملابس مستعملة، أو تبحث عن وظيفة أو عامل يخدمك — مكانك هنا."
-    },
-    {
-      tag: "اختصار للوقت • سوق نواكشوط ونواذيبو والداخل",
-      title: "غرضك المستعمل أو وظيفتك… بلا تعقيد ولا حسابات",
-      body: "في موريتانيا الناس تحب الكلام الواضح والمعاملة السريعة. املأ استمارتك بـ 3 صور فقط، واترك العرض والتنظيم علينا.\nنجمع صاحب الحاجة مع صاحب الغرض أو الوظيفة على المباشر عبر واتساب؛ لا عمولات معقدة ولا وسيط يثقل الاتفاق بينكما."
-    },
-    {
-      tag: "لأصحاب المهن والباحثين عن عمل",
-      title: "وظيفتك أو خدمتك تصل لمن يبحث عنها فعلاً",
-      body: "إذا كنت تبحث عن وظيفة أو عندك شاغر في نواكشوط أو نواذيبو أو كيفه، أو عندك أغراض مستعملة تريد تصريفها بسرعة: استمارة واحدة تكفي.\nنحن نرتب الظهور ونوصّل الطرفين مباشرة، والقرار والتفاهم يبقون بينكما."
-    }
+  var heroImgs = [
+    "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1100&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1100&auto=format&fit=crop"
   ];
-  var p = pitches[(visits - 1) % pitches.length];
-  var tagEl = document.getElementById("pitchTag");
-  var titleEl = document.getElementById("pitchTitle");
-  var bodyEl = document.getElementById("pitchBody");
-  if(tagEl) tagEl.textContent = p.tag;
-  if(titleEl) titleEl.textContent = p.title;
-  if(bodyEl) bodyEl.textContent = p.body;
+  var bg = document.getElementById("splashHeroBg");
+  if(bg){
+    var imgUrl = heroImgs[(visits - 1) % heroImgs.length];
+    bg.style.background = 'linear-gradient(to bottom,rgba(19,25,33,.82),rgba(19,25,33,.72) 52%,rgba(19,25,33,.98)),url("' + imgUrl + '") center/cover no-repeat';
+  }
+
+  var pitches = [
+    "نحن لسنا مجرد منصة، نحن نجمعك بتجار أو زبناء مهتمين بمنتجك؛ لا تحتاج إلى فتح حساب، فقط املأ استمارتك وأرسلها لأننا نتكفل بالباقي، ولا تتعب نفسك بالترويج أو الدخول والخروج، نحن نتولى عنك كل شيء ونوصلك بالزبون مباشرة دون تدخل بينكم — في التأجير والمستعمل والوظائف.",
+    "سواء كان عندك سيارة أو فيلا للإيجار، أو جلسات وملابس مستعملة، أو تبحث عن وظيفة وعامل في موريتانيا: استمارتك تختصر الطريق وتوصلك بالمهتمين مباشرة بلا تعقيد."
+  ];
+  var pitchEl = document.getElementById("splashInlinePitch");
+  if(pitchEl) pitchEl.textContent = pitches[(visits - 1) % pitches.length];
 })();
 </script>
 
