@@ -283,10 +283,9 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     </div>
 
     <div class="panel">
-      <h3 style="margin:0 0 8px">انضم كشريك واحصل على كودك ورابطك</h3>
+      <h3 style="margin:0 0 8px">انضم كشريك واحصل على كودك ورابطك تلقائياً</h3>
       <input id="pName" placeholder="اسمك الكامل">
       <input id="pPhone" placeholder="رقم واتسابك (مثال: 22222829705)">
-      <input id="pCode" placeholder="كود الشريك الذي تريده (مثال: AHM30) أو اتركه للتوليد">
       <select id="pPayMethod">
         <option value="Bankily">طريقة الدفع: بنكيلي (Bankily)</option>
         <option value="Masrivi">طريقة الدفع: مصرفي (Masrivi)</option>
@@ -294,6 +293,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
         <option value="Click">طريقة الدفع: كليك (Click)</option>
         <option value="BimBank">طريقة الدفع: بيم بنك (BimBank)</option>
       </select>
+      <input id="pPayPhone" placeholder="رقم حساب الدفع (اختياري — اتركه فارغاً ليطابق رقم الواتساب)">
 
       <label class="agreeTermsRow">
         <input type="checkbox" id="pAgreeTerms">
@@ -302,10 +302,10 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
         </span>
       </label>
 
-      <button class="btn" onclick="registerPartner()">تفعيل وطلب كود الشراكة</button>
+      <button class="btn" id="registerPartnerBtn" onclick="registerPartner()">تفعيل وتوليد كود الشراكة تلقائياً</button>
 
       <div class="partnerLinkCard hidden" id="partnerResultBox">
-        <b style="display:block;margin-bottom:4px">تم تسجيل طلبك — الخطوة المطلوبة للقبول الفوري:</b>
+        <b style="display:block;margin-bottom:4px">تم توليد كودك وتسجيل طلبك — الخطوة المطلوبة للقبول الفوري:</b>
         <p class="meta" style="margin:4px 0 8px;line-height:1.8;color:#131921">
           انشر الآن <b>فيديو عن المنصة على تيك توك</b> باستخدام <b>رابطك الخاص وكود الإحالة</b> (1,000 مشاهدة على الأقل)، ثم أرسل الفيديو ولقطة الشاشة على واتساب الإدارة وفق شروط الفيديو ليتم قبولك فوراً كشريك.
         </p>
@@ -359,7 +359,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   <div id="partnersList" style="margin-top:10px"><p class="meta">لا يوجد شركاء مسجلون بعد.</p></div>
 </div>
 
-<!-- مخفي من واجهة الإدارة فقط مع الإبقاء على بيانات الإعلانات الافتراضية فعالة[span_2](start_span)[span_2](end_span) -->
 <div class="panel hidden" id="presetBankPanel" style="padding:10px 12px">
   <div id="presetBankBox" class="hidden">
     <div id="presetBankList"></div>
@@ -424,7 +423,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <button class="btn" id="saveAdBtn" onclick="saveAd()">حفظ الإعلان</button>
 <button class="btn btn2" onclick="resetForm()">إعلان جديد</button></div>
 
-<!-- مخفي من واجهة الإدارة فقط مع الإبقاء على demoDoc وrenderDemoAdsAdmin فعّالين[span_3](start_span)[span_3](end_span) -->
 <div class="panel hidden" id="demoAdsPanel">
   <div id="demoAdsBox" class="hidden">
     <div id="demoAdsList"></div>
@@ -608,6 +606,14 @@ function getAdFeeByCategory(category,listingType){
 function calcPartnerCommission(fee){return Number((Number(fee||0)*PARTNER_RATE).toFixed(2))}
 function sanitizeRefCode(raw){return String(raw||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,18)}
 
+function generateAutoPartnerCode(phone){
+  const tail=String(phone||"").replace(/\D/g,"").slice(-4)||"0000";
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let rand="";
+  for(let i=0;i<4;i++)rand+=chars[Math.floor(Math.random()*chars.length)];
+  return `PTR${tail}${rand}`;
+}
+
 (function captureUrlRef(){
   try{
     const params=new URLSearchParams(window.location.search||"");
@@ -642,15 +648,6 @@ const DEFAULT_DEMO_ADS=[
   {id:"hm02",title:"فيلا للبيع في لكصر (حدد المبلغ من الإدارة)",category:"منازل وشقق",district:"لكصر",price:0,hidePrice:true,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=700&auto=format&fit=crop"]},
   {id:"hm03",title:"منزل للبيع في عرفات (حدد المبلغ من الإدارة)",category:"منازل وشقق",district:"عرفات",price:0,hidePrice:true,listingType:"sale",condition:"unused",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=700&auto=format&fit=crop"]},
   {id:"hm04",title:"منزل للبيع في نواذيبو (حدد المبلغ من الإدارة)",category:"منازل وشقق",district:"نواذيبو",price:0,hidePrice:true,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=700&auto=format&fit=crop"]}
-];
-
-const PRESET_TITLES=[
-  ["دراعة بازان مطرزة — مزالت جديد","ملابس","sale","new","بيع جديد","active"],
-  ["غسالة أوتوماتيك مستعملة بحالة ممتازة","مستعمل","sale","used","بيع مستعمل","active"],
-  ["طقم أفرشة وجلسة عربية مستعملة","مستعمل","sale","used","بيع مستعمل","active"],
-  ["طاولة طعام مع كراسي مستعملة","مستعمل","sale","used","بيع مستعمل","active"],
-  ["تويوتا لاند كروزر — بورصة تفرغ زينة (شارع نواذيبو)","سيارات","rent","unused","إيجار يومي","active"],
-  ["منزل للبيع في تفرغ زينة","منازل وشقق","sale","new","بيع جديد","active"]
 ];
 
 const I18N={
@@ -763,9 +760,10 @@ const CATS=[["الكل","⊞"],["مستعمل","♻️"],["سيارات","🚗"]
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","دراعة":"ملابس","حفلة":"مناسبات","عرس":"مناسبات","جلسة":"مستعمل","مستعمل":"مستعمل","غسالة":"مستعمل","أفرشة":"مستعمل","طاولة":"مستعمل"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],liveAdsCache=[],demoAdsCache=[],demoAdsOpen=false,submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
+let ads=[],liveAdsCache=[],demoAdsCache=[],submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
 let shareStats={total:0,fb:0,invite:0,waVideo:0};
 let partnersProgramEnabled=true;
+let isRegisteringPartner=false;
 let lastPartnerDraft=null;
 const approvingPartnerIds=new Set();
 const suspendingPartnerIds=new Set();
@@ -870,39 +868,62 @@ window.refreshMarketScreen=()=>{show("home");render();scrollTo({top:0,behavior:"
 async function withTimeout(promise,ms=8000){let timer;const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("firestore-timeout")),ms)});try{return await Promise.race([promise,timeout])}finally{clearTimeout(timer)}}
 
 window.registerPartner=async()=>{
+  if(isRegisteringPartner)return;
   if(!partnersProgramEnabled)return alert("برنامج الشركاء متوقف مؤقتاً من الإدارة.");
+
   const name=$("pName")?.value.trim()||"";
   const phone=normalizeMrPhone($("pPhone")?.value.trim()||"");
-  const requestedCode=sanitizeRefCode($("pCode")?.value||"");
   const paymentMethod=$("pPayMethod")?.value||"Bankily";
+  const rawPayPhone=$("pPayPhone")?.value.trim()||"";
+  const paymentPhone=rawPayPhone?normalizeMrPhone(rawPayPhone):phone;
 
   if(name.length<2)return alert("أدخل اسمك الكامل (حرفان على الأقل).");
   if(!phone||!/^222\d{8}$/.test(phone))return alert("أدخل رقم واتساب موريتاني صحيح (مثال: 22222829705 أو 8 أرقام).");
+  if(!paymentPhone||!/^222\d{8}$/.test(paymentPhone))return alert("رقم حساب الدفع غير صحيح. اكتب رقماً موريتانياً صحيحاً أو اتركه فارغاً ليطابق رقم الواتساب.");
   if(!$("pAgreeTerms")?.checked)return alert("يرجى الموافقة على شروط المنصة وبرنامج الشركاء (40%) أولاً.");
 
-  const code=requestedCode||("PTR"+phone.slice(-4)+Math.floor(10+Math.random()*89));
-  if(code.length<3||code.length>18)return alert("يجب أن يتكون الكود من 3 إلى 18 حرفاً أو رقماً.");
+  isRegisteringPartner=true;
+  const btn=$("registerPartnerBtn");
+  if(btn)btn.disabled=true;
+
+  let savedCode="";
+  let lastErr=null;
 
   try{
-    const codeRef=doc(db,"partners",code);
-    const link=buildPartnerRefLink(code);
-    await withTimeout(setDoc(codeRef,{
-      name,phone,whatsapp:phone,code,paymentMethod,
-      tiktokVideoUrl:"https://www.tiktok.com/",tiktokViewsClaimed:1000,
-      commissionRate:PARTNER_RATE,status:"pending",suspended:false,
-      pendingBalanceMRU:0,paidTotalMRU:0,approvedAdsCount:0,missedReportDays:0,
-      createdAt:serverTimestamp()
-    }),8000);
-
-    lastPartnerDraft={name,phone,code,link,paymentMethod};
-    try{localStorage.setItem(REF_STORAGE_KEY,code)}catch{}
-    if($("partnerRefLinkInput"))$("partnerRefLinkInput").value=link;
-    if($("partnerResultBox"))$("partnerResultBox").classList.remove("hidden");
-    alert("تم تسجيل طلبك! انشر فيديو عن المنصة على تيك توك برابطك وكودك (1,000+ مشاهدة) وأرسله على واتساب الإدارة للقبول الفوري.");
-  }catch(err){
-    console.error("registerPartner:",err);
-    alert(err?.code==="permission-denied"?"تعذر التسجيل: الكود مستخدم مسبقاً أو البيانات غير مطابقة.":"تعذر إرسال الطلب حالياً.");
+    for(let attempt=0;attempt<5;attempt++){
+      const code=generateAutoPartnerCode(phone);
+      try{
+        const codeRef=doc(db,"partners",code);
+        await withTimeout(setDoc(codeRef,{
+          name,phone,whatsapp:phone,code,paymentMethod,paymentPhone,
+          tiktokVideoUrl:"https://www.tiktok.com/",tiktokViewsClaimed:1000,
+          commissionRate:PARTNER_RATE,status:"pending",suspended:false,
+          pendingBalanceMRU:0,paidTotalMRU:0,approvedAdsCount:0,missedReportDays:0,
+          createdAt:serverTimestamp()
+        }),8000);
+        savedCode=code;
+        break;
+      }catch(err){
+        lastErr=err;
+        if(err?.code!=="permission-denied"&&err?.code!=="already-exists")break;
+      }
+    }
+  }finally{
+    isRegisteringPartner=false;
+    if(btn)btn.disabled=false;
   }
+
+  if(!savedCode){
+    console.error("registerPartner:",lastErr);
+    return alert(`تعذر توليد أو حفظ كود الشراكة حالياً (${lastErr?.code||"err"}). حاول مرة أخرى.`);
+  }
+
+  const link=buildPartnerRefLink(savedCode);
+  lastPartnerDraft={name,phone,code:savedCode,link,paymentMethod,paymentPhone};
+  try{localStorage.setItem(REF_STORAGE_KEY,savedCode)}catch{}
+  if($("partnerRefLinkInput"))$("partnerRefLinkInput").value=link;
+  if($("partnerResultBox"))$("partnerResultBox").classList.remove("hidden");
+  alert(`تم توليد كودك تلقائياً: ${savedCode}. انشر فيديو تيك توك برابطك وكودك (1,000+ مشاهدة) وأرسله على واتساب الإدارة للقبول الفوري.`);
 };
 
 window.copyPartnerLink=async()=>{
@@ -916,6 +937,7 @@ window.sendPartnerRequestWa=()=>{
     "🤝 طلب قبول فوري في برنامج شركاء ISTAJIR (40%)",
     `• الاسم: ${d.name}`,`• الهاتف: ${d.phone}`,`• كود الشريك: ${d.code}`,
     `• رابط الشريك: ${d.link}`,`• طريقة الدفع: ${d.paymentMethod||"Bankily"}`,
+    `• رقم حساب الدفع: ${d.paymentPhone||d.phone}`,
     "","سأرفق الآن رابط فيديو تيك توك (1,000+ مشاهدة) ولقطة الشاشة للقبول الفوري."
   ].join("\n");
   openWhatsappDirect(msg,ADMIN_WHATSAPP);
@@ -1019,7 +1041,7 @@ function renderPartners(){
     const statusBadge=p.suspended?`<span class="bonusBadge bonusWait" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">موقوف</span>`:(p.status==="active"?`<span class="bonusBadge bonusReady">مفعّل</span>`:`<span class="bonusBadge bonusWait">قيد المراجعة</span>`);
     const approveBtn=(p.status!=="active"&&!p.suspended)?`<button type="button" class="okBtn" onclick="approvePartner('${partnerKey}')">تفعيل</button>`:"";
     const suspendBtn=p.suspended?`<button type="button" class="okBtn" onclick="togglePartnerSuspension('${partnerKey}')">إعادة تفعيل الرابط</button>`:`<button type="button" class="btn btn2" style="width:auto;padding:7px 12px;margin:0" onclick="togglePartnerSuspension('${partnerKey}')">إيقاف الرابط</button>`;
-    return `<div class="row"><div><b>${esc(p.name)}</b> • <b>${esc(code)}</b> ${statusBadge}</div><div class="meta">هاتف: ${esc(p.phone||"—")} • الدفع: ${esc(p.paymentMethod||"Bankily")} • معتمد: <b>${approvedCount}</b></div><div class="actRow">${approveBtn}<button type="button" class="okBtn" onclick="sendPartnerApprovedWa('${partnerKey}')">واتساب التفعيل</button><button type="button" class="btn btn2" style="width:auto;padding:7px 12px;margin:0" onclick="copyAdminPartnerLink('${partnerKey}',this)">نسخ الرابط</button>${suspendBtn}<button type="button" class="danger" onclick="deletePartner('${partnerKey}')">حذف</button></div></div>`;
+    return `<div class="row"><div><b>${esc(p.name)}</b> • <b>${esc(code)}</b> ${statusBadge}</div><div class="meta">هاتف: ${esc(p.phone||"—")} • الدفع: ${esc(p.paymentMethod||"Bankily")} (${esc(p.paymentPhone||p.phone||"—")}) • معتمد: <b>${approvedCount}</b></div><div class="actRow">${approveBtn}<button type="button" class="okBtn" onclick="sendPartnerApprovedWa('${partnerKey}')">واتساب التفعيل</button><button type="button" class="btn btn2" style="width:auto;padding:7px 12px;margin:0" onclick="copyAdminPartnerLink('${partnerKey}',this)">نسخ الرابط</button>${suspendBtn}<button type="button" class="danger" onclick="deletePartner('${partnerKey}')">حذف</button></div></div>`;
   }).join("");
 }
 
@@ -1041,7 +1063,7 @@ window.sendPartnerApprovedWa=(id)=>{
   const partner=findPartnerByIdOrCode(id);if(!partner)return;
   const phone=normalizeMrPhone(partner.phone||partner.whatsapp||"");if(!phone)return alert("رقم واتساب الشريك غير صحيح.");
   const code=sanitizeRefCode(partner.code||partner.id||"");
-  openWhatsappDirect(`✅ مرحباً ${partner.name||""}، تم تفعيل حسابك كشريك في ISTAJIR (40%).\n• الكود: ${code}\n• الرابط: ${buildPartnerRefLink(code)}\n• الدفع: ${partner.paymentMethod||"Bankily"}`,phone);
+  openWhatsappDirect(`✅ مرحباً ${partner.name||""}، تم تفعيل حسابك كشريك في ISTAJIR (40%).\n• الكود: ${code}\n• الرابط: ${buildPartnerRefLink(code)}\n• الدفع: ${partner.paymentMethod||"Bankily"} (${partner.paymentPhone||phone})`,phone);
 };
 
 window.copyAdminPartnerLink=async(id,btnEl=null)=>{
