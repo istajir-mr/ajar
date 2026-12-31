@@ -59,6 +59,7 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .card{background:#fff;border:1px solid #d5d9d9;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 4px 12px rgba(19,25,33,.07)}
 .card img{width:100%;height:146px;object-fit:cover;background:#e5e7eb}
+.card img.demoImg{background:#fff;object-fit:contain;padding:8px}
 .imgw{position:relative}
 .views{position:absolute;top:8px;left:8px;background:#131921e0;color:#fff;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800}
 .newBadge{position:absolute;bottom:8px;right:8px;background:#ff9900;color:#131921;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900}
@@ -130,6 +131,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .box{background:#fff;border-radius:20px;padding:18px;max-width:560px;margin:auto;animation:boxStable .16s ease-out}
 @keyframes boxStable{from{transform:translateY(6px);opacity:.85}to{transform:translateY(0);opacity:1}}
 .main{width:100%;border-radius:16px;max-height:320px;object-fit:cover}
+.main.demoImg{background:#fff;object-fit:contain;padding:8px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .detailThumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .detailThumb{border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;height:86px;background:#f3f4f6}
@@ -435,6 +437,20 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <button class="btn" id="saveAdBtn" onclick="saveAd()">حفظ الإعلان</button>
 <button class="btn btn2" onclick="resetForm()">إعلان جديد</button></div>
 
+<div class="panel" id="demoAdsPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <h3 style="margin:0">الإعلانات الافتراضية (20 جديد + 10 مستعمل محجوز) — 3 أشهر</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="okBtn" onclick="seedDemoAds()">توليد/تحديث 30 إعلاناً</button>
+      <button type="button" class="btn btn2" style="width:auto;padding:6px 12px;margin:0" onclick="toggleDemoAdsPanel()">فتح/إغلاق</button>
+    </div>
+  </div>
+  <div id="demoAdsBox" class="hidden" style="margin-top:10px">
+    <p class="meta" style="margin:0 0 8px">يمكنك تصحيح المبلغ بالأوقية أو حذف أي إعلان افتراضي مباشرة (تُحفظ التعديلات في <code>settings/demoAds</code>).</p>
+    <div id="demoAdsList"></div>
+  </div>
+</div>
+
 <div class="panel" id="liveAdsPanel">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
     <h3 style="margin:0">الإعلانات الحقيقية</h3>
@@ -647,11 +663,11 @@ window.closeSplash = function () {
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,inMemoryPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp,increment}
+import{initializeFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp,increment}
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_WHATSAPP="22222829705";
-const DAY=86400000,MINUTE=60000,HOUR=3600000,STEP_MS=5*MINUTE,STEP_GAIN=22,MAX_HOURLY_GAIN=1000;
+const DAY=86400000,MINUTE=60000,HOUR=3600000,STEP_MS=5*MINUTE,STEP_GAIN=22,MAX_HOURLY_GAIN=1000,THREE_MONTHS_MS=90*DAY;
 const MAX_IMGS_BYTES=950000;
 const PEAK_KEY="istajir_peak_views_v5";
 const SHARE_STATS_CACHE_KEY="istajir_share_stats_v1";
@@ -705,6 +721,41 @@ function sanitizeRefCode(raw){
 function getSavedRefCode(){
   try{return sanitizeRefCode(localStorage.getItem(REF_STORAGE_KEY)||"")}catch{return ""}
 }
+
+const DEFAULT_DEMO_ADS=[
+  // --- 20 إعلاناً جديداً للبيع (خلفيات بيضاء/نظيفة بدون أشخاص) ---
+  {id:"d01",title:"هاتف سامسونج Galaxy A55 جديد",category:"أجهزة",district:"تفرغ زينة",price:14500,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=700&auto=format&fit=crop"]},
+  {id:"d02",title:"لابتوب HP Pavilion 15 جديد",category:"أجهزة",district:"لكصر",price:32000,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=700&auto=format&fit=crop"]},
+  {id:"d03",title:"سماعة بلوتوث لاسلكية جديدة",category:"أجهزة",district:"عرفات",price:1800,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&auto=format&fit=crop"]},
+  {id:"d04",title:"ساعة ذكية جديدة في العلبة",category:"أجهزة",district:"الميناء",price:2500,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop"]},
+  {id:"d05",title:"حذاء رياضي أبيض جديد",category:"ملابس",district:"تفرغ زينة",price:2200,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop"]},
+  {id:"d06",title:"حقيبة ظهر عملية جديدة",category:"أخرى",district:"نواذيبو",price:1400,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=700&auto=format&fit=crop"]},
+  {id:"d07",title:"آلة قهوة كهربائية جديدة",category:"أجهزة",district:"لكصر",price:4200,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?w=700&auto=format&fit=crop"]},
+  {id:"d08",title:"كاميرا رقمية Canon جديدة",category:"أجهزة",district:"تفرغ زينة",price:28500,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=700&auto=format&fit=crop"]},
+  {id:"d09",title:"كرسي مكتب مريح جديد",category:"أثاث",district:"عرفات",price:6500,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=700&auto=format&fit=crop"]},
+  {id:"d10",title:"مصباح طاولة عصري جديد",category:"أثاث",district:"السبخة",price:1100,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=700&auto=format&fit=crop"]},
+  {id:"d11",title:"نظارة شمسية كلاسيكية جديدة",category:"ملابس",district:"كيفه",price:950,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=700&auto=format&fit=crop"]},
+  {id:"d12",title:"زجاجة عطر رجالي فاخرة جديدة",category:"أخرى",district:"تفرغ زينة",price:2900,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1541643600914-78b084683601?w=700&auto=format&fit=crop"]},
+  {id:"d13",title:"طقم أكواب قهوة سيراميك جديد",category:"أثاث",district:"لكصر",price:1300,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=700&auto=format&fit=crop"]},
+  {id:"d14",title:"مكبر صوت محمول جديد",category:"أجهزة",district:"الميناء",price:2100,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=700&auto=format&fit=crop"]},
+  {id:"d15",title:"دراجة هوائية رياضية جديدة",category:"دراجات",district:"نواذيبو",price:11500,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=700&auto=format&fit=crop"]},
+  {id:"d16",title:"لوحة مفاتيح لاسلكية جديدة",category:"أجهزة",district:"عرفات",price:1600,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=700&auto=format&fit=crop"]},
+  {id:"d17",title:"فأرة لاسلكية مريحة جديدة",category:"أجهزة",district:"السبخة",price:750,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=700&auto=format&fit=crop"]},
+  {id:"d18",title:"حقيبة سفر صلبة جديدة",category:"أخرى",district:"تفرغ زينة",price:4800,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1565026057447-bc90a3dceb87?w=700&auto=format&fit=crop"]},
+  {id:"d19",title:"طاولة قهوة خشبية جديدة",category:"أثاث",district:"كيفه",price:5400,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1532372320572-cda25653a26d?w=700&auto=format&fit=crop"]},
+  {id:"d20",title:"ساعة حائط بسيطة جديدة",category:"أثاث",district:"لكصر",price:850,listingType:"sale",condition:"new",status:"active",unit:"بيع جديد",imgs:["https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=700&auto=format&fit=crop"]},
+  // --- 10 إعلانات مستعملة ومحجوزة ---
+  {id:"u01",title:"كرسي صالون مستعمل (محجوز)",category:"مستعمل",district:"تفرغ زينة",price:3200,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700&auto=format&fit=crop"]},
+  {id:"u02",title:"هاتف مستعمل بحالة جيدة (محجوز)",category:"مستعمل",district:"عرفات",price:6500,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700&auto=format&fit=crop"]},
+  {id:"u03",title:"طاولة طعام مستعملة (محجوز)",category:"مستعمل",district:"لكصر",price:7800,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1577140917170-285929fb55b7?w=700&auto=format&fit=crop"]},
+  {id:"u04",title:"ساعة يد مستعملة (محجوز)",category:"مستعمل",district:"الميناء",price:1900,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=700&auto=format&fit=crop"]},
+  {id:"u05",title:"دراجة هوائية مستعملة (محجوز)",category:"مستعمل",district:"نواذيبو",price:4500,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=700&auto=format&fit=crop"]},
+  {id:"u06",title:"سماعات رأس مستعملة (محجوز)",category:"مستعمل",district:"السبخة",price:1200,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=700&auto=format&fit=crop"]},
+  {id:"u07",title:"حقيبة جلدية مستعملة (محجوز)",category:"مستعمل",district:"تفرغ زينة",price:1700,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700&auto=format&fit=crop"]},
+  {id:"u08",title:"كاميرا تصوير مستعملة (محجوز)",category:"مستعمل",district:"كيفه",price:11000,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=700&auto=format&fit=crop"]},
+  {id:"u09",title:"خزانة صغيرة مستعملة (محجوز)",category:"مستعمل",district:"عرفات",price:3900,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=700&auto=format&fit=crop"]},
+  {id:"u10",title:"غلاية ماء كهربائية مستعملة (محجوز)",category:"مستعمل",district:"لكصر",price:900,listingType:"sale",condition:"used",status:"reserved",unit:"بيع مستعمل",imgs:["https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=700&auto=format&fit=crop"]}
+];
 
 const PRESET_TITLES=[
   ["حقيبة سفر فاخرة (محجوز)","أخرى","sale","used","بيع مستعمل","reserved"],
@@ -868,15 +919,15 @@ const TERMS_TEXT=[
 ].join("\n\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
-const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),subCol=collection(db,"submissions"),partnersCol=collection(db,"partners"),referralsCol=collection(db,"referrals"),shareDoc=doc(db,"settings","shareStats");
-const partnerProgDoc=doc(db,"settings","partnerProgram");
+const auth=getAuth(app),db=initializeFirestore(app,{experimentalForceLongPolling:true}),col=collection(db,"ads"),subCol=collection(db,"submissions"),partnersCol=collection(db,"partners"),referralsCol=collection(db,"referrals"),shareDoc=doc(db,"settings","shareStats");
+const partnerProgDoc=doc(db,"settings","partnerProgram"),demoDoc=doc(db,"settings","demoAds");
 const persistenceReady=setPersistence(auth,inMemoryPersistence).catch(()=>{});
 
 const CATS=[["الكل","⊞"],["مستعمل","♻️"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات","جلسة":"مستعمل","مستعمل":"مستعمل"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],liveAdsCache=[],submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
+let ads=[],liveAdsCache=[],demoAdsCache=[],demoAdsOpen=false,submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
 let editingSubId=null,cropContext={subId:null,imgIdx:0,src:"",angle:0};
 let shareStats={total:0,fb:0,invite:0,waVideo:0};
 let viewsBonusEnabled=true;
@@ -914,9 +965,92 @@ function renderConditionBadge(a){
 
 function buildAdsList(liveAds=[]){
   liveAdsCache=(liveAds||[]).map(a=>({...a,isDemo:false}));
-  ads=[...liveAdsCache];
+  const now=Date.now();
+  const activeDemos=(demoAdsCache||[]).filter(d=>!d.expiresAt||d.expiresAt>now);
+  ads=[...liveAdsCache,...activeDemos];
 }
 buildAdsList([]);
+
+onSnapshot(demoDoc,snap=>{
+  if(snap.exists()&&Array.isArray(snap.data()?.items)){
+    demoAdsCache=snap.data().items.map(x=>({...x,isDemo:true}));
+  }else{
+    demoAdsCache=DEFAULT_DEMO_ADS.map(x=>({...x,isDemo:true,phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,createdAt:Date.now(),expiresAt:Date.now()+THREE_MONTHS_MS}));
+  }
+  buildAdsList(liveAdsCache);
+  render();
+  if(isAdminAuthed)renderDemoAdsAdmin();
+},()=>{
+  demoAdsCache=DEFAULT_DEMO_ADS.map(x=>({...x,isDemo:true,phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,createdAt:Date.now(),expiresAt:Date.now()+THREE_MONTHS_MS}));
+  buildAdsList(liveAdsCache);
+  render();
+});
+
+window.toggleDemoAdsPanel=()=>{
+  if(!isAdminAuthed)return;
+  demoAdsOpen=!demoAdsOpen;
+  $("demoAdsBox").classList.toggle("hidden",!demoAdsOpen);
+  if(demoAdsOpen)renderDemoAdsAdmin();
+};
+window.seedDemoAds=async()=>{
+  if(!isAdminAuthed||!auth.currentUser)return;
+  if(!confirm("توليد/إعادة ضبط 30 إعلاناً افتراضياً لمدة 3 أشهر؟"))return;
+  const now=Date.now();
+  const items=DEFAULT_DEMO_ADS.map(x=>({...x,isDemo:true,phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,createdAt:now,expiresAt:now+THREE_MONTHS_MS}));
+  try{
+    await setDoc(demoDoc,{items,updatedAt:serverTimestamp()});
+    demoAdsCache=items;
+    buildAdsList(liveAdsCache);
+    render();
+    renderDemoAdsAdmin();
+    alert("تم حفظ 30 إعلاناً افتراضياً بنجاح.");
+  }catch{
+    alert("تعذر حفظ الإعلانات الافتراضية.");
+  }
+};
+window.renderDemoAdsAdmin=()=>{
+  if(!isAdminAuthed||!$("demoAdsList"))return;
+  if(!demoAdsCache.length){
+    $("demoAdsList").innerHTML="<p class='meta'>لا توجد إعلانات افتراضية حالياً. اضغط «توليد/تحديث 30 إعلاناً».</p>";
+    return;
+  }
+  $("demoAdsList").innerHTML=demoAdsCache.map(a=>`
+    <div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px">
+        <b>${esc(a.title)}</b><br>
+        <span class="meta">${esc(a.district)} • ${a.condition==="used"?"مستعمل":"جديد"} • ${a.status==="reserved"?"محجوز":"نشط"}</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="demoPrice_${esc(a.id)}" type="number" value="${esc(a.price)}" style="width:92px;padding:6px;margin:0;font-size:13px">
+        <button type="button" class="okBtn" onclick="updateDemoAdPrice('${esc(a.id)}')">حفظ السعر</button>
+        <button type="button" class="danger" onclick="deleteDemoAd('${esc(a.id)}')">حذف</button>
+      </div>
+    </div>
+  `).join("");
+};
+window.updateDemoAdPrice=async id=>{
+  if(!isAdminAuthed||!auth.currentUser)return;
+  const newPrice=Math.max(0,Number($("demoPrice_"+id)?.value)||0);
+  const items=demoAdsCache.map(a=>a.id===id?{...a,price:newPrice}:a);
+  try{
+    await setDoc(demoDoc,{items,updatedAt:serverTimestamp()});
+    demoAdsCache=items;
+    buildAdsList(liveAdsCache);
+    render();
+    alert("تم تحديث السعر.");
+  }catch{alert("تعذر تحديث السعر.")}
+};
+window.deleteDemoAd=async id=>{
+  if(!isAdminAuthed||!auth.currentUser||!confirm("حذف هذا الإعلان الافتراضي؟"))return;
+  const items=demoAdsCache.filter(a=>a.id!==id);
+  try{
+    await setDoc(demoDoc,{items,updatedAt:serverTimestamp()});
+    demoAdsCache=items;
+    buildAdsList(liveAdsCache);
+    render();
+    renderDemoAdsAdmin();
+  }catch{alert("تعذر الحذف.")}
+};
 
 function getPlatformShareUrl(){return window.location.href.split("?")[0].split("#")[0]||"https://istajir.app"}
 function buildVideoRefLink(rawCode){
@@ -1044,6 +1178,12 @@ function applyCustomerLang(){
 window.toggleLang=()=>{lang=lang==="ar"?"fr":"ar";localStorage.setItem(LANG_KEY,lang);applyCustomerLang()};
 window.refreshMarketScreen=()=>{show("home");render();scrollTo({top:0,behavior:"smooth"})};
 
+async function withTimeout(promise,ms=8000){
+  let timer;
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("firestore-timeout")),ms)});
+  try{return await Promise.race([promise,timeout])}finally{clearTimeout(timer)}
+}
+
 window.registerPartner=async()=>{
   const name=$("pName").value.trim();
   const phone=normalizeMrPhone($("pPhone").value.trim());
@@ -1056,7 +1196,12 @@ window.registerPartner=async()=>{
   if($("partnerRefLinkInput"))$("partnerRefLinkInput").value=link;
   if($("partnerResultBox"))$("partnerResultBox").classList.remove("hidden");
   try{localStorage.setItem(REF_STORAGE_KEY,code)}catch{}
-  try{await setDoc(doc(db,"partners",code),{name,phone,whatsapp:phone,code,commissionRate:PARTNER_RATE,status:"pending",createdAt:serverTimestamp()},{merge:true})}catch{}
+  try{
+    await withTimeout(setDoc(doc(db,"partners",code),{name,phone,whatsapp:phone,code,commissionRate:PARTNER_RATE,status:"pending",createdAt:serverTimestamp()},{merge:true}),8000);
+  }catch(err){
+    console.error("registerPartner failed:",err);
+    alert("تعذر حفظ طلب الشريك في قاعدة البيانات حالياً. يمكنك إرساله مباشرة عبر واتساب الإدارة.");
+  }
 };
 window.copyPartnerLink=async()=>{
   const val=$("partnerRefLinkInput")?.value||"";
@@ -1392,7 +1537,7 @@ window.render=()=>{
   $("listTitle").textContent=cat==="مستعمل"?T().listUsedTitle:T().listTitle;
   $("grid").innerHTML=list.map(a=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad");
-    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">NEW</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><div class="adTitle">${esc(a.title)}</div><span class="meta">${esc(a.district||"")}${blocked?" • "+(T().status[st]||STATUS_LABELS[st]):""}</span><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<button class="wa ${blocked?'off':''}" title="${blocked?'محجوز':'WhatsApp'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">${WA_ICON_SVG}</button></div></div>`;
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img class="${a.isDemo?'demoImg':''}" src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">NEW</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><div class="adTitle">${esc(a.title)}</div><span class="meta">${esc(a.district||"")}${blocked?" • "+(T().status[st]||STATUS_LABELS[st]):""}</span><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<button class="wa ${blocked?'off':''}" title="${blocked?'محجوز':'WhatsApp'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">${WA_ICON_SVG}</button></div></div>`;
   }).join("");
 };
 
@@ -1402,7 +1547,7 @@ window.show=v=>{
   ["home","partners","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));
   document.documentElement.dir=v==="admin"?"rtl":T().dir;
   $("navHome").classList.toggle("on",v==="home");$("navPartners").classList.toggle("on",v==="partners");
-  if(v==="admin"&&isAdminAuthed){renderPartners();renderSubmissions();renderReferrals();renderShareStatsAdmin();applyViewsBonusUI();if(!$("presetBankBox").classList.contains("hidden"))renderPresetBank()}
+  if(v==="admin"&&isAdminAuthed){renderPartners();renderSubmissions();renderReferrals();renderShareStatsAdmin();applyViewsBonusUI();if(demoAdsOpen)renderDemoAdsAdmin();if(!$("presetBankBox").classList.contains("hidden"))renderPresetBank()}
   scrollTo(0,0);
 };
 window.openTerms=()=>show("terms");
@@ -1412,7 +1557,7 @@ window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   if(isBlocked(a))return alert("محجوز");
   saveReturnState();
-  try{updateDoc(doc(db,"ads",id),{views:increment(1),waClicks:increment(1)})}catch{}
+  if(!a.isDemo){try{updateDoc(doc(db,"ads",id),{views:increment(1),waClicks:increment(1)})}catch{}}
   const target=getOwnerPhone(a);
   if(!target)return alert("محجوز");
   openWhatsappDirect(`ISTAJIR — ${a.title} (${a.price} MRU)`,target);
@@ -1426,10 +1571,10 @@ window.selectDetailImg=(idx,el)=>{
 
 window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;currentAdId=id;
-  try{updateDoc(doc(db,"ads",id),{views:increment(1)})}catch{}
+  if(!a.isDemo){try{updateDoc(doc(db,"ads",id),{views:increment(1)})}catch{}}
   const rawImgs=(a.imgs&&a.imgs.length)?a.imgs.slice(0,3):[FALLBACK_IMG];
   const blocked=isBlocked(a),st=T().status[getStatus(a)]||STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a,"ad");
-  $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(rawImgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="detailThumbs" id="detailThumbs">${rawImgs.map((s,i)=>`<div class="detailThumb ${i===0?'on':''}" onclick="selectDetailImg(${i},this)"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<p class="meta">${esc(a.district||"")} | ${esc(st)} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${blocked?'#334155':'#25d366'};color:#fff" onclick="waAd('${esc(a.id)}')">${blocked?st:esc(T().waInquiry)}</button><button class="btn btn2" onclick="closeDetailM()">${esc(T().closeBtn)}</button>`;
+  $("detail").innerHTML=`<img class="main ${a.isDemo?'demoImg':''}" id="mainImg" src="${esc(rawImgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="detailThumbs" id="detailThumbs">${rawImgs.map((s,i)=>`<div class="detailThumb ${i===0?'on':''}" onclick="selectDetailImg(${i},this)"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<p class="meta">${esc(a.district||"")} | ${esc(st)} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${blocked?'#334155':'#25d366'};color:#fff" onclick="waAd('${esc(a.id)}')">${blocked?st:esc(T().waInquiry)}</button><button class="btn btn2" onclick="closeDetailM()">${esc(T().closeBtn)}</button>`;
   $("detailM").style.display="block";
 };
 
