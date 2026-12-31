@@ -62,7 +62,6 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .imgw{position:relative}
 .views{position:absolute;top:8px;left:8px;background:#131921e0;color:#fff;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:800}
 .newBadge{position:absolute;bottom:8px;right:8px;background:#ff9900;color:#131921;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900}
-.demoBadge{position:absolute;bottom:8px;left:8px;background:#e5e7eb;color:#131921;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800}
 .heart{position:absolute;top:6px;right:8px;background:#131921c7;border:0;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer}
 .heart.on{color:#ff4d6d}
 .b{padding:12px}
@@ -312,10 +311,20 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 
 <div class="panel" style="padding:10px 12px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-    <small style="font-weight:900;color:#131921">العروض المبدئية / الصور (تحكم سريع)</small>
-    <button type="button" onclick="toggleDemoMgr()" style="border:1px solid #d5d9d9;background:#f9fafb;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">إظهار/إخفاء</button>
+    <small style="font-weight:900;color:#131921">بنك عناوين جاهزة (+50 • 10 محجوز)</small>
+    <button type="button" onclick="togglePresetBank()" style="border:1px solid #d5d9d9;background:#f9fafb;border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">فتح/إغلاق</button>
   </div>
-  <div id="demoMgrBox" class="hidden" style="margin-top:8px;max-height:260px;overflow:auto"></div>
+  <div id="presetBankBox" class="hidden" style="margin-top:8px">
+    <select id="presetFilter" onchange="renderPresetBank()" style="width:100%;padding:6px;margin:0 0 6px;font-size:12px">
+      <option value="all">الكل (51)</option>
+      <option value="used">مستعمل</option>
+      <option value="new">جديد / غير مستعمل</option>
+      <option value="rent">للإيجار</option>
+      <option value="sale">للبيع</option>
+      <option value="reserved">محجوز (10)</option>
+    </select>
+    <div id="presetBankList" style="max-height:220px;overflow:auto;border:1px solid #e5e7eb;border-radius:10px;padding:6px"></div>
+  </div>
 </div>
 
 <div class="panel" id="shareStatsPanel">
@@ -609,6 +618,18 @@ window.closeSplash = function () {
 </script>
 
 <script type="module">
+/*
+﴿فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا ۝ يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا ۝ وَيُمْدِدْكُم بِأَمْوَالٍ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّاتٍ وَيَجْعَل لَّكُمْ أَنْهَارًا﴾
+وهناك آيات أخرى عظيمة:
+1. سورة الطلاق، الآية 2–3
+﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾
+2. سورة هود، الآية 52
+﴿وَيَا قَوْمِ اسْتَغْفِرُوا رَبَّكُمْ ثُمَّ تُوبُوا إِلَيْهِ يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا وَيَزِدْكُمْ قُوَّةً إِلَىٰ قُوَّتِكُمْ﴾
+3. سورة الذاريات، الآية 22
+﴿وَفِي السَّمَاءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾
+
+اللهم ارزقنا رزقاً حلالاً طيباً واسعاً مباركاً فيه.
+*/
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,inMemoryPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp,increment}
@@ -621,10 +642,8 @@ const PEAK_KEY="istajir_peak_views_v5";
 const SHARE_STATS_CACHE_KEY="istajir_share_stats_v1";
 const DRAFT_KEY="istajir_submit_draft_v1";
 const LANG_KEY="istajir_lang_v1";
-const DEMO_OVERRIDES_KEY="istajir_demo_overrides_v1";
 const FALLBACK_IMG="IMG_2487.png";
 const JOB_FEE_MRU=150;
-const DEMO_EXPIRES_AT=Date.now()+90*DAY;
 
 sessionStorage.removeItem("istajir_admin_active_v1");
 
@@ -654,34 +673,59 @@ function getAdFeeByCategory(category,listingType){
   return 150;
 }
 
-const DEMO_ADS=[
-  {id:"demo-daraa-bazan",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"دراعة من (بازان) جديد غير مستعمل",category:"ملابس",district:"تفرغ زينة",price:7500,listingType:"sale",condition:"unused",unit:"بيع جديد",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"دراعة موريتانية مطرزة من البازان بحالة جديدة غير مستعملة.",imgs:["IMG_2670.jpeg"],status:"active",rented:false,views:185,waClicks:0,createdAt:Date.now()-15*MINUTE},
-  {id:"demo-jewelry-set",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"طقم للإيجار الأسبوعي",category:"أخرى",district:"لكصر",price:3000,listingType:"rent",condition:"unused",unit:"إيجار أسبوعي",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"طقم متاح للإيجار الأسبوعي للمناسبات.",imgs:["IMG_2622.jpeg"],status:"active",rented:false,views:142,waClicks:0,createdAt:Date.now()-25*MINUTE},
-  {id:"demo-melhfa-new",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"ملحفة جديدة",category:"ملابس",district:"عرفات",price:1500,listingType:"sale",condition:"new",unit:"بيع جديد",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"ملحفة موريتانية جديدة.",imgs:["IMG_2626.png"],status:"active",rented:false,views:164,waClicks:0,createdAt:Date.now()-35*MINUTE},
-  {id:"demo-bike-rent",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"دراجة هوائية Velo 26 للإيجار اليومي",category:"دراجات",district:"تفرغ زينة",price:500,listingType:"rent",condition:"unused",unit:"إيجار يومي",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"دراجة هوائية بحالة ممتازة للإيجار اليومي.",imgs:["IMG_2631.jpeg"],status:"active",rented:false,views:112,waClicks:0,createdAt:Date.now()-45*MINUTE},
-  {id:"demo-corolla-white",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"تويوتا كورولا للإيجار الأسبوعي",category:"سيارات",district:"تفرغ زينة",price:12000,listingType:"rent",condition:"unused",unit:"إيجار أسبوعي",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"تويوتا كورولا نظيفة متاحة للإيجار الأسبوعي.",imgs:["IMG_2635.png"],status:"active",rented:false,views:310,waClicks:0,createdAt:Date.now()-55*MINUTE},
-  {id:"demo-projector-used",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"بروجكتور مستعمل للبيع",category:"أجهزة",district:"لكصر",price:15000,listingType:"sale",condition:"used",unit:"بيع مستعمل",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"بروجكتور ذكي مستعمل بحالة جيدة للبيع.",imgs:["IMG_2607.jpeg"],status:"active",rented:false,views:129,waClicks:0,createdAt:Date.now()-65*MINUTE},
-  {id:"demo-generator-used",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"مولد كهربائي مستعمل للبيع",category:"معدات",district:"الميناء",price:12300,listingType:"sale",condition:"used",unit:"بيع مستعمل",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"مولد Kipor KG2000i مستعمل للبيع.",imgs:["IMG_2623.jpeg"],status:"active",rented:false,views:151,waClicks:0,createdAt:Date.now()-75*MINUTE},
-  {id:"demo-suit-sale",isDemo:true,expiresAt:DEMO_EXPIRES_AT,title:"بدلة رسمية",category:"ملابس",district:"تفرغ زينة",price:2500,listingType:"sale",condition:"new",unit:"بيع جديد",phone:ADMIN_WHATSAPP,whatsapp:ADMIN_WHATSAPP,desc:"بدلة رسمية أنيقة.",imgs:["IMG_2633.png"],status:"active",rented:false,views:94,waClicks:0,createdAt:Date.now()-85*MINUTE},
-  {id:"demo-res-1",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"حقيبة سفر فاخرة",category:"أخرى",district:"تفرغ زينة",price:0,listingType:"sale",condition:"used",unit:"بيع مستعمل",phone:"",whatsapp:"",desc:"تم حجز هذا العرض حالياً.",imgs:["IMG_2617.jpeg"],status:"reserved",rented:false,views:140,waClicks:0,createdAt:Date.now()-2*DAY},
-  {id:"demo-res-2",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"سماعة صوتية على حامل",category:"أجهزة",district:"لكصر",price:0,listingType:"rent",condition:"used",unit:"إيجار يومي",phone:"",whatsapp:"",desc:"تم حجز هذا العرض حالياً.",imgs:["IMG_2614.jpeg"],status:"reserved",rented:false,views:118,waClicks:0,createdAt:Date.now()-3*DAY}
+const PRESET_TITLES=[
+  ["حقيبة سفر فاخرة (محجوز)","أخرى","sale","used","بيع مستعمل","reserved"],
+  ["سماعة صوتية على حامل (محجوز)","أجهزة","rent","used","إيجار يومي","reserved"],
+  ["كاميرا Canon EOS 90D (محجوز)","أجهزة","rent","used","إيجار يومي","reserved"],
+  ["غرفة مفروشة للإيجار (محجوز)","منازل وشقق","rent","unused","إيجار شهري","reserved"],
+  ["خيمة جلسة خارجية (محجوز)","معدات مناسبات","rent","unused","إيجار يومي","reserved"],
+  ["دراجة نارية رياضية (محجوز)","دراجات","rent","used","إيجار يومي","reserved"],
+  ["دراعة بيضاء مطرزة (محجوز)","ملابس","sale","new","بيع جديد","reserved"],
+  ["حذاء جلدي كلاسيكي (محجوز)","ملابس","sale","new","بيع جديد","reserved"],
+  ["عقد ذهبي أنيق (محجوز)","أخرى","sale","new","بيع جديد","reserved"],
+  ["دراجة رباعية Yamaha (محجوز)","دراجات","rent","used","إيجار يومي","reserved"],
+  ["دراعة من البازان جديد غير مستعمل","ملابس","sale","unused","بيع جديد","active"],
+  ["ملحفة موريتانية جديدة","ملابس","sale","new","بيع جديد","active"],
+  ["تويوتا كورولا للإيجار الأسبوعي","سيارات","rent","unused","إيجار أسبوعي","active"],
+  ["تويوتا لاند كروزر للإيجار اليومي","سيارات","rent","unused","إيجار يومي","active"],
+  ["تويوتا هيلوكس للإيجار اليومي","سيارات","rent","unused","إيجار يومي","active"],
+  ["شقة مفروشة للإيجار الشهري","منازل وشقق","rent","unused","إيجار شهري","active"],
+  ["فيلا للإيجار اليومي للمناسبات","منازل وشقق","rent","unused","إيجار يومي","active"],
+  ["ستوديو للإيجار الشهري","منازل وشقق","rent","unused","إيجار شهري","active"],
+  ["جلسة عربية مستعملة بحالة جيدة","مستعمل","sale","used","بيع مستعمل","active"],
+  ["طقم أرائك مستعمل للبيع","أثاث","sale","used","بيع مستعمل","active"],
+  ["غرفة نوم مستعملة نظيفة","أثاث","sale","used","بيع مستعمل","active"],
+  ["ثلاجة مستعملة بحالة ممتازة","أجهزة","sale","used","بيع مستعمل","active"],
+  ["غسالة أوتوماتيك مستعملة","أجهزة","sale","used","بيع مستعمل","active"],
+  ["تلفاز ذكي 55 بوصة مستعمل","أجهزة","sale","used","بيع مستعمل","active"],
+  ["بروجكتور مستعمل للبيع","أجهزة","sale","used","بيع مستعمل","active"],
+  ["مولد كهربائي Kipor مستعمل","معدات","sale","used","بيع مستعمل","active"],
+  ["مولد كهربائي للإيجار اليومي","معدات","rent","used","إيجار يومي","active"],
+  ["دراجة هوائية Velo 26 للإيجار","دراجات","rent","unused","إيجار يومي","active"],
+  ["دراجة هوائية جديدة للبيع","دراجات","sale","new","بيع جديد","active"],
+  ["بدلة رسمية جديدة","ملابس","sale","new","بيع جديد","active"],
+  ["فستان سهرة جديد","ملابس","sale","new","بيع جديد","active"],
+  ["عباية نسائية جديدة","ملابس","sale","new","بيع جديد","active"],
+  ["طقم مجوهرات للإيجار الأسبوعي","أخرى","rent","unused","إيجار أسبوعي","active"],
+  ["طقم حقائب سفر جديد","أخرى","sale","new","بيع جديد","active"],
+  ["مكيف سبليت مستعمل للبيع","أجهزة","sale","used","بيع مستعمل","active"],
+  ["مكيف متنقل للإيجار اليومي","أجهزة","rent","used","إيجار يومي","active"],
+  ["طاولة طعام مع كراسي مستعملة","أثاث","sale","used","بيع مستعمل","active"],
+  ["خزان ماء بلاستيكي مستعمل","معدات","sale","used","بيع مستعمل","active"],
+  ["سقالات بناء للإيجار الشهري","معدات","rent","used","إيجار شهري","active"],
+  ["معدات صوت وإضاءة للحفلات","معدات مناسبات","rent","used","إيجار يومي","active"],
+  ["كراسي وطاولات مناسبات للإيجار","معدات مناسبات","rent","unused","إيجار يومي","active"],
+  ["خيمة صحراوية للجلسات","معدات مناسبات","rent","unused","إيجار يومي","active"],
+  ["هاتف ذكي مستعمل بحالة جيدة","أجهزة","sale","used","بيع مستعمل","active"],
+  ["لابتوب مستعمل للأعمال","أجهزة","sale","used","بيع مستعمل","active"],
+  ["طابعة ليزر مستعملة","أجهزة","sale","used","بيع مستعمل","active"],
+  ["ماكينة قهوة جديدة","أجهزة","sale","new","بيع جديد","active"],
+  ["فرن كهربائي مستعمل","أجهزة","sale","used","بيع مستعمل","active"],
+  ["مجموعة ملابس أطفال جديدة","ملابس","sale","new","بيع جديد","active"],
+  ["أحذية رياضية مستعملة نظيفة","ملابس","sale","used","بيع مستعمل","active"],
+  ["خدمة نقل وتوصيل داخل المدينة","خدمات","rent","unused","إيجار بالساعة","active"],
+  ["خدمة صيانة منزلية سريعة","خدمات","rent","unused","إيجار بالساعة","active"]
 ];
-
-const EXTRA_DEMO_ADS=[
-  {id:"demo-extra-cam",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"كاميرا Canon EOS 90D",category:"أجهزة",district:"تفرغ زينة",price:0,listingType:"rent",condition:"used",unit:"إيجار يومي",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2611.jpeg"],status:"reserved",rented:false,views:190,waClicks:0,createdAt:Date.now()-12*DAY},
-  {id:"demo-extra-tent",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"خيمة جلسة خارجية",category:"معدات مناسبات",district:"السبخة",price:0,listingType:"rent",condition:"unused",unit:"إيجار يومي",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2610.jpeg"],status:"reserved",rented:false,views:145,waClicks:0,createdAt:Date.now()-13*DAY},
-  {id:"demo-extra-room",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"غرفة مفروشة للإيجار",category:"منازل وشقق",district:"عرفات",price:0,listingType:"rent",condition:"unused",unit:"إيجار شهري",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2612.jpeg"],status:"reserved",rented:false,views:175,waClicks:0,createdAt:Date.now()-14*DAY},
-  {id:"demo-extra-moto",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"دراجة نارية رياضية",category:"دراجات",district:"نواذيبو",price:0,listingType:"rent",condition:"used",unit:"إيجار يومي",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2601.jpeg"],status:"reserved",rented:false,views:210,waClicks:0,createdAt:Date.now()-15*DAY},
-  {id:"demo-extra-daraa",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"دراعة بيضاء مطرزة",category:"ملابس",district:"تفرغ زينة",price:0,listingType:"sale",condition:"new",unit:"بيع جديد",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2584.jpeg"],status:"reserved",rented:false,views:132,waClicks:0,createdAt:Date.now()-16*DAY},
-  {id:"demo-extra-shoe",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"حذاء جلدي كلاسيكي",category:"ملابس",district:"لكصر",price:0,listingType:"sale",condition:"new",unit:"بيع جديد",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2572.jpeg"],status:"reserved",rented:false,views:96,waClicks:0,createdAt:Date.now()-17*DAY},
-  {id:"demo-extra-neck",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"عقد ذهبي أنيق",category:"أخرى",district:"تفرغ زينة",price:0,listingType:"sale",condition:"new",unit:"بيع جديد",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2560.jpeg"],status:"reserved",rented:false,views:158,waClicks:0,createdAt:Date.now()-18*DAY},
-  {id:"demo-extra-tee",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"تيشيرت قطني أبيض",category:"ملابس",district:"عرفات",price:0,listingType:"sale",condition:"new",unit:"بيع جديد",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2557.jpeg"],status:"reserved",rented:false,views:84,waClicks:0,createdAt:Date.now()-19*DAY},
-  {id:"demo-extra-quad",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"دراجة رباعية Yamaha",category:"دراجات",district:"الميناء",price:0,listingType:"rent",condition:"used",unit:"إيجار يومي",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2558.jpeg"],status:"reserved",rented:false,views:230,waClicks:0,createdAt:Date.now()-20*DAY},
-  {id:"demo-extra-pants",isDemo:true,hidePrice:true,expiresAt:DEMO_EXPIRES_AT,title:"تشكيلة بناطيل قماشية",category:"ملابس",district:"تفرغ زينة",price:0,listingType:"sale",condition:"new",unit:"بيع جديد",phone:"",whatsapp:"",desc:"عرض مبدئي — عدّله من الإدارة.",imgs:["IMG_2559.jpeg"],status:"reserved",rented:false,views:110,waClicks:0,createdAt:Date.now()-21*DAY}
-];
-
-let demoOverrides={};
-try{demoOverrides=JSON.parse(localStorage.getItem(DEMO_OVERRIDES_KEY)||"{}")}catch{}
 
 const I18N={
   ar:{
@@ -839,17 +883,8 @@ function renderConditionBadge(a){
 }
 
 function buildAdsList(liveAds=[]){
-  liveAdsCache=liveAds.map(a=>({...a,isDemo:false}));
-  const now=Date.now();
-  const demos=[...DEMO_ADS,...EXTRA_DEMO_ADS]
-    .filter(d=>!d.expiresAt||d.expiresAt>now)
-    .map(d=>{
-      const ov=demoOverrides[d.id];
-      if(ov&&ov.deleted)return null;
-      return ov?{...d,...ov,isDemo:true}:d;
-    })
-    .filter(Boolean);
-  ads=[...liveAdsCache,...demos];
+  liveAdsCache=(liveAds||[]).map(a=>({...a,isDemo:false}));
+  ads=[...liveAdsCache];
 }
 buildAdsList([]);
 
@@ -1150,14 +1185,11 @@ function renderPriceOrReserved(a,blocked){
 window.render=()=>{
   let t=$("q").value.trim();for(let k in SYN)if(t.includes(k))t=SYN[k];
   let d=$("district").value;
-  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t)));
-  const realList=list.filter(a=>!a.isDemo).sort(byNewest);
-  const demoList=list.filter(a=>a.isDemo).sort(byNewest);
-  const finalList=[...realList,...demoList];
+  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort(byNewest);
   $("listTitle").textContent=cat==="مستعمل"?T().listUsedTitle:T().listTitle;
-  $("grid").innerHTML=finalList.map(a=>{
+  $("grid").innerHTML=list.map(a=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad");
-    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">NEW</span>':''}${a.isDemo?'<span class="demoBadge">معروض مبدئي</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><div class="adTitle">${esc(a.title)}</div><span class="meta">${esc(a.district||"")}${blocked?" • "+(T().status[st]||STATUS_LABELS[st]):""}</span><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<button class="wa ${blocked?'off':''}" title="${blocked?'محجوز':'WhatsApp'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">${WA_ICON_SVG}</button></div></div>`;
+    return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">NEW</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><div class="adTitle">${esc(a.title)}</div><span class="meta">${esc(a.district||"")}${blocked?" • "+(T().status[st]||STATUS_LABELS[st]):""}</span><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<button class="wa ${blocked?'off':''}" title="${blocked?'محجوز':'WhatsApp'}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">${WA_ICON_SVG}</button></div></div>`;
   }).join("");
 };
 
@@ -1184,7 +1216,7 @@ window.show=v=>{
   document.documentElement.dir=v==="admin"?"rtl":T().dir;
   $("navHome").classList.toggle("on",v==="home");$("navJobs").classList.toggle("on",v==="jobs");
   if(v==="jobs")renderJobs();
-  if(v==="admin"&&isAdminAuthed){renderSubmissions();renderShareStatsAdmin();if(!$("demoMgrBox").classList.contains("hidden"))renderDemoMgr()}
+  if(v==="admin"&&isAdminAuthed){renderSubmissions();renderShareStatsAdmin();if(!$("presetBankBox").classList.contains("hidden"))renderPresetBank()}
   scrollTo(0,0);
 };
 window.openTerms=()=>show("terms");
@@ -1194,7 +1226,7 @@ window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
   if(isBlocked(a))return alert("محجوز");
   saveReturnState();
-  if(!a.isDemo){try{updateDoc(doc(db,"ads",id),{views:increment(1),waClicks:increment(1)})}catch{}}
+  try{updateDoc(doc(db,"ads",id),{views:increment(1),waClicks:increment(1)})}catch{}
   const target=getOwnerPhone(a);
   if(!target)return alert("محجوز");
   openWhatsappDirect(`ISTAJIR — ${a.title} (${a.price} MRU)`,target);
@@ -1208,7 +1240,7 @@ window.selectDetailImg=(idx,el)=>{
 
 window.openAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;currentAdId=id;
-  if(!a.isDemo){try{updateDoc(doc(db,"ads",id),{views:increment(1)})}catch{}}
+  try{updateDoc(doc(db,"ads",id),{views:increment(1)})}catch{}
   const rawImgs=(a.imgs&&a.imgs.length)?a.imgs.slice(0,3):[FALLBACK_IMG];
   const blocked=isBlocked(a),st=T().status[getStatus(a)]||STATUS_LABELS[getStatus(a)],shownViews=getDisplayViews(a,"ad");
   $("detail").innerHTML=`<img class="main" id="mainImg" src="${esc(rawImgs[0])}" onerror="this.src='${FALLBACK_IMG}'"><div class="detailThumbs" id="detailThumbs">${rawImgs.map((s,i)=>`<div class="detailThumb ${i===0?'on':''}" onclick="selectDetailImg(${i},this)"><img src="${esc(s)}" onerror="this.src='${FALLBACK_IMG}'"></div>`).join("")}</div><h3>${esc(a.title)}</h3><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<p class="meta">${esc(a.district||"")} | ${esc(st)} | 👁 ${shownViews.toLocaleString()}</p><p>${esc(a.desc||"")}</p><button class="btn" style="background:${blocked?'#334155':'#25d366'};color:#fff" onclick="waAd('${esc(a.id)}')">${blocked?st:esc(T().waInquiry)}</button><button class="btn btn2" onclick="closeDetailM()">${esc(T().closeBtn)}</button>`;
@@ -1242,32 +1274,39 @@ window.logout=async()=>{
   show("home");
 };
 
-window.toggleDemoMgr=()=>{
+window.togglePresetBank=()=>{
   if(!isAdminAuthed)return;
-  const box=$("demoMgrBox");box.classList.toggle("hidden");
-  if(!box.classList.contains("hidden"))renderDemoMgr();
+  const box=$("presetBankBox");box.classList.toggle("hidden");
+  if(!box.classList.contains("hidden"))renderPresetBank();
 };
-function renderDemoMgr(){
-  if(!isAdminAuthed||!$("demoMgrBox"))return;
-  const baseDemos=[...DEMO_ADS,...EXTRA_DEMO_ADS];
-  $("demoMgrBox").innerHTML=baseDemos.map(d=>{
-    const ov=demoOverrides[d.id]||{};if(ov.deleted)return "";
-    const curPrice=ov.price??d.price??0,curStatus=ov.status??d.status??"active",curCond=ov.condition??d.condition??"used",curType=ov.listingType??d.listingType??"sale";
-    return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid #e5e7eb;padding:6px 0;font-size:12px"><strong style="flex:1 1 130px">${esc(ov.title||d.title)}</strong><input type="number" min="0" value="${curPrice}" id="dm_p_${d.id}" style="width:78px;padding:4px;margin:0;font-size:12px"><select id="dm_t_${d.id}" style="width:auto;padding:4px;margin:0;font-size:12px"><option value="sale" ${curType==="sale"?"selected":""}>بيع</option><option value="rent" ${curType==="rent"?"selected":""}>إيجار</option></select><select id="dm_c_${d.id}" style="width:auto;padding:4px;margin:0;font-size:12px"><option value="used" ${curCond==="used"?"selected":""}>مستعمل</option><option value="new" ${curCond==="new"?"selected":""}>جديد</option><option value="unused" ${curCond==="unused"?"selected":""}>غير مستعمل</option></select><select id="dm_s_${d.id}" style="width:auto;padding:4px;margin:0;font-size:12px"><option value="active" ${curStatus==="active"?"selected":""}>نشط</option><option value="reserved" ${curStatus==="reserved"?"selected":""}>محجوز</option></select><button type="button" onclick="saveDemoOverride('${d.id}')" style="padding:4px 8px;border:0;border-radius:7px;background:#ff9900;font-weight:800;cursor:pointer">حفظ</button><button type="button" onclick="deleteDemoOverride('${d.id}')" style="padding:4px 8px;border:0;border-radius:7px;background:#fee2e2;color:#b91c1c;font-weight:800;cursor:pointer">حذف</button></div>`;
+window.renderPresetBank=()=>{
+  if(!isAdminAuthed||!$("presetBankList"))return;
+  const f=$("presetFilter")?.value||"all";
+  const rows=PRESET_TITLES.map((item,idx)=>({item,idx})).filter(({item})=>{
+    const [, ,t,c,,st]=item;
+    if(f==="used")return c==="used";
+    if(f==="new")return c==="new"||c==="unused";
+    if(f==="rent")return t==="rent";
+    if(f==="sale")return t==="sale";
+    if(f==="reserved")return st==="reserved";
+    return true;
+  });
+  $("presetBankList").innerHTML=rows.map(({item,idx})=>{
+    const [title,catName,t,, ,st]=item;
+    const tag=st==="reserved"?"محجوز":(t==="rent"?"إيجار":"بيع");
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #f1f5f9;font-size:12px"><span><b>${esc(title)}</b> <small style="color:#64748b">(${esc(catName)} • ${tag})</small></span><button type="button" onclick="applyPresetTitle(${idx})" style="border:0;background:#ff9900;color:#131921;border-radius:7px;padding:3px 8px;font-weight:800;cursor:pointer">اختيار</button></div>`;
   }).join("");
-}
-window.saveDemoOverride=id=>{
-  if(!isAdminAuthed)return;
-  const price=Math.max(0,Number($("dm_p_"+id)?.value||0)),listingType=$("dm_t_"+id)?.value||"sale",condition=$("dm_c_"+id)?.value||"used",status=$("dm_s_"+id)?.value||"active";
-  demoOverrides[id]={...(demoOverrides[id]||{}),price,listingType,condition,status,hidePrice:status==="reserved"&&price===0,deleted:false};
-  localStorage.setItem(DEMO_OVERRIDES_KEY,JSON.stringify(demoOverrides));
-  buildAdsList(liveAdsCache);render();
 };
-window.deleteDemoOverride=id=>{
-  if(!isAdminAuthed||!confirm("حذف هذا العرض المبدئي؟"))return;
-  demoOverrides[id]={...(demoOverrides[id]||{}),deleted:true};
-  localStorage.setItem(DEMO_OVERRIDES_KEY,JSON.stringify(demoOverrides));
-  buildAdsList(liveAdsCache);render();renderDemoMgr();
+window.applyPresetTitle=idx=>{
+  if(!isAdminAuthed)return;
+  const item=PRESET_TITLES[idx];if(!item)return;
+  const [title,catName,t,c,unit,st]=item;
+  resetForm();
+  $("fTitle").value=title;
+  if([...$("fCat").options].some(o=>o.value===catName))$("fCat").value=catName;
+  $("fListingType").value=t;$("fCondition").value=c;
+  if([...$("fUnit").options].some(o=>o.value===unit))$("fUnit").value=unit;
+  $("fStatus").value=st;$("fPhone").value=ADMIN_WHATSAPP;$("fPrice").focus();
 };
 
 window.toggleLiveAdsPanel=()=>{if(!isAdminAuthed)return;liveAdsOpen=!liveAdsOpen;$("liveAdsBox").classList.toggle("hidden",!liveAdsOpen);$("toggleLiveAdsBtn").textContent=liveAdsOpen?"إخفاء الإعلانات الحقيقية":"إظهار الإعلانات الحقيقية";if(liveAdsOpen)renderAdmin()};
