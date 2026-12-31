@@ -88,6 +88,12 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .partnerStat small{display:block;font-size:11.5px;color:#565959;font-weight:700;margin-top:3px}
 .partnerLinkCard{background:#fffbeb;border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-top:10px}
 
+.bonusBadge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:900;margin-right:6px}
+.bonusReady{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.bonusWait{background:#f3f4f6;color:#4b5563;border:1px solid #d5d9d9}
+.copyReviewBtn{border:1px solid #131921;background:#fffbeb;color:#131921;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;cursor:pointer;margin-right:4px}
+.copyReviewBtn:hover{background:#ff9900}
+
 .promoShareCard{background:#fff;border:1px solid #d5d9d9;border-radius:18px;padding:16px;box-shadow:0 6px 16px rgba(19,25,33,.08)}
 .promoShareHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .promoShareBadge{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:900;font-size:12px;padding:5px 11px;border-radius:999px}
@@ -217,7 +223,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <div class="logo">ISTAJIR<small data-i18n="logoSub">استأجر • مستعمل</small></div>
   </div>
   <div class="headActions">
-    <button type="button" class="giftTopBtn" onclick="openGiftModal()" title="مشاركة وسحب 10,000 MRU">🎁 <span data-i18n="giftBtn">هدية</span></button>
+    <button type="button" class="giftTopBtn" id="videoProgTopBtn" onclick="openVideoProgramModal()" title="برنامج فيديو 20K (50 MRU بعد 5 معلنين)">🎬 <span data-i18n="videoProgBtn">فيديو 20K</span></button>
     <button type="button" class="langBtn" id="langBtn" onclick="toggleLang()">FR</button>
     <button class="termsTopBtn" onclick="openTerms()" data-i18n="termsBtn">شروط</button>
   </div>
@@ -276,6 +282,17 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <p data-i18n="partnerPitch">لا تكتفِ بالتصفح.. اجلب أي شخص ينشر إعلاناً ممولاً في ISTAJIR وكن شريكاً حقيقياً في الأرباح. بدون رأس مال، بدون دوام، وعمولة فورية 30% على كل إعلان معتمد.</p>
   </div>
 
+  <div class="panel" id="viewsBonusPartnerCard" style="border-right:4px solid #ff9900">
+    <h3 style="margin:0 0 6px">🎬 مكافأة 20K مشاهدات (50 أوقية إضافية)</h3>
+    <p class="meta" style="margin:0;line-height:1.8">
+      بعد اعتماد <b>5 معلنين</b> من رابط إحالتك، انشر فيديو على تيك توك أو فيسبوك برابطك يثبت <b>20,000 مشاهدة عضوية</b> (تصوير شاشة متصل، بقاء الرابط 7 أيام، بدون غش).
+    </p>
+    <button type="button" class="copyBtn" id="sendViewsProofBtn" onclick="sendViewsBonusProofWa()">إرسال إثبات 20K مشاهدات على واتساب الإدارة</button>
+  </div>
+  <div class="waNote hidden" id="viewsBonusPausedNote">
+    مكافأة مشاهدات 20K متوقفة مؤقتاً من الإدارة لكثرة المعلنين — <b>عمولة 30% الأساسية</b> مستمرة على كل إعلان معتمد.
+  </div>
+
   <div class="partnerGrid">
     <div class="partnerStat"><b>150 أوقية</b><small>30% من منازل (500)</small></div>
     <div class="partnerStat"><b>60 أوقية</b><small>30% من باقي (200)</small></div>
@@ -329,7 +346,18 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <h2>لوحة الإدارة</h2><button class="danger" onclick="logout()">خروج</button></div>
 <div class="stats">
 <div>نشط<b id="stActive">0</b></div><div>محجوز/مستأجر<b id="stRented">0</b></div>
-<div>منتهي<b id="stExpired">0</b></div><div>الكل<b id="stAll">0</b></div></div>
+<div>شركاء<b id="partnerCount">0</b></div><div>الكل<b id="stAll">0</b></div></div>
+
+<div class="panel" id="adminTab_partners" style="background:#fffbeb;border-color:#f59e0b;margin-bottom:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <b style="display:block;font-size:14.5px;color:#131921">تحكم برنامج مكافأة مشاهدات 20K</b>
+      <span class="meta" id="adminViewsBonusStatus">الحالة: مفعّل (50 أوقية / 20K بعد 5 معلنين)</span>
+    </div>
+    <button type="button" class="btn" id="toggleViewsBonusBtn" onclick="toggleViewsBonusProgram()" style="width:auto;padding:9px 14px;margin:0">إخفاء البرنامج</button>
+  </div>
+  <div id="partnersList" style="margin-top:10px"><p class="meta">لا يوجد شركاء مسجلون بعد.</p></div>
+</div>
 
 <div class="panel" style="padding:10px 12px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -451,32 +479,45 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<div class="modal" id="giftM" onclick="if(event.target===this)closeGiftModal()">
+<div class="modal" id="videoProgM" onclick="if(event.target===this)closeVideoProgramModal()">
   <div class="box">
     <section class="promoShareCard" style="margin:0;box-shadow:none;border:0;padding:0">
       <div class="promoShareHead">
-        <b data-i18n="shareTitle">🎁 شارك منصة ISTAJIR واربح</b>
-        <span class="promoShareBadge">10,000 MRU</span>
+        <b>🎬 برنامج فيديو 20K للشركاء</b>
+        <span class="promoShareBadge">50 MRU / 20K</span>
       </div>
-      <p class="meta" style="margin:0 0 8px" data-i18n="shareDesc">منصة وطنية للتأجير وبيع الجديد والمستعمل وبرنامج الشركاء 30%.</p>
-      <div class="promoSharePhotos">
-        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&auto=format&fit=crop" alt="سيارات للتأجير">
-        <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&auto=format&fit=crop" alt="جلسات وأثاث">
+      <p class="meta" style="margin:0 0 8px;line-height:1.8">
+        انشر فيديو على <b>تيك توك أو فيسبوك</b> يتضمن رابط إحالتك الخاص في <b>ISTAJIR</b>. بعد اعتماد <b>5 معلنين</b> من إحالتك وإثبات <b>20,000 مشاهدة عضوية</b> (تصوير شاشة متصل، بقاء الرابط 7 أيام، بدون غش)، تستحق <b>50 أوقية</b> لكل 20K مشاهدة.
+      </p>
+      <div style="margin:8px 0">
+        <label class="meta" for="videoPartnerCodeInput" style="display:block;margin-bottom:4px;font-weight:800;color:#131921">
+          كود الشريك (لتوليد رابط الإحالة مباشرة)
+        </label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input
+            id="videoPartnerCodeInput"
+            type="text"
+            placeholder="مثال: SIDI5 أو REF123"
+            oninput="syncVideoRefLink()"
+            style="flex:1;padding:9px 11px;border:1px solid #888c8c;border-radius:8px;font-weight:800;text-transform:uppercase;margin:0"
+          >
+          <button
+            type="button"
+            class="btn btn2"
+            onclick="clearVideoPartnerCode()"
+            style="width:auto;padding:9px 12px;margin:0;white-space:nowrap"
+            title="مسح الكود وتوليد الرابط العام"
+          >مسح</button>
+        </div>
       </div>
       <div class="promoLinkBox">
-        <input id="platformShareLinkInput" type="text" readonly>
-        <button type="button" onclick="copyPlatformLink()" data-i18n="copyLink">نسخ الرابط</button>
-      </div>
-      <div class="promoPrizeBox" data-i18n="prizeBox">
-        <b>شروط السحب الأسبوعي على 10,000 أوقية (MRU):</b>
-        شارك رابط المنصة مع <b>10 من أصدقائك</b> وأرسل <b>فيديو إثبات</b> على واتساب المنصة.
+        <input id="videoRefLinkInput" type="text" readonly>
+        <button type="button" onclick="copyVideoRefLink()">نسخ الرابط</button>
       </div>
       <div class="promoShareBtns">
-        <button type="button" class="shareInviteBtn" onclick="inviteFriendsShare()" data-i18n="inviteBtn">دعوة / مشاركة الرابط</button>
-        <button type="button" class="fbBtn" onclick="shareOnFacebook()" data-i18n="fbBtn">مشاركة على فيسبوك</button>
-        <button type="button" class="waVideoBtn" onclick="sendShareVideoWhatsapp()" data-i18n="waVideoBtn">إرسال فيديو إثبات (10 مشاركات) على واتساب المنصة</button>
+        <button type="button" class="waVideoBtn" onclick="sendViewsBonusProofWa()">إرسال إثبات 20K على واتساب الإدارة</button>
       </div>
-      <button class="btn btn2" style="margin-top:10px" onclick="closeGiftModal()" data-i18n="closeBtn">إغلاق</button>
+      <button class="btn btn2" style="margin-top:10px" onclick="closeVideoProgramModal()">إغلاق</button>
     </section>
   </div>
 </div>
@@ -604,18 +645,6 @@ window.closeSplash = function () {
 </script>
 
 <script type="module">
-/*
-﴿فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا ۝ يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا ۝ وَيُمْدِدْكُم بِأَمْوَالٍ وَبَنِينَ وَيَجْعَل لَّكُمْ جَنَّاتٍ وَيَجْعَل لَّكُمْ أَنْهَارًا﴾
-وهناك آيات أخرى عظيمة:
-1. سورة الطلاق، الآية 2–3
-﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾
-2. سورة هود، الآية 52
-﴿وَيَا قَوْمِ اسْتَغْفِرُوا رَبَّكُمْ ثُمَّ تُوبُوا إِلَيْهِ يُرْسِلِ السَّمَاءَ عَلَيْكُم مِّدْرَارًا وَيَزِدْكُمْ قُوَّةً إِلَىٰ قُوَّتِكُمْ﴾
-3. سورة الذاريات، الآية 22
-﴿وَفِي السَّمَاءِ رِزْقُكُمْ وَمَا تُوعَدُونَ﴾
-
-اللهم ارزقنا رزقاً حلالاً طيباً واسعاً مباركاً فيه.
-*/
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,inMemoryPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,onSnapshot,query,orderBy,serverTimestamp,increment}
@@ -666,7 +695,6 @@ function sanitizeRefCode(raw){
   return String(raw||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,18);
 }
 
-// التقاط كود الإحالة من الرابط (?ref=CODE)
 (function captureUrlRef(){
   try{
     const params=new URLSearchParams(window.location.search||"");
@@ -734,15 +762,11 @@ const PRESET_TITLES=[
 
 const I18N={
   ar:{
-    dir:"rtl",toggle:"FR",logoSub:"استأجر • مستعمل",giftBtn:"هدية",termsBtn:"شروط",regionLabel:"📍 المنطقة:",
+    dir:"rtl",toggle:"FR",logoSub:"استأجر • مستعمل",videoProgBtn:"فيديو 20K",termsBtn:"شروط",regionLabel:"📍 المنطقة:",
     allDistricts:"كل المناطق",searchPh:"ابحث عن غايتك... سيارة، دار، ملحفة، جلسة مستعملة",
     usedAsk:"هل عندك شي مســـتعـمل؟",bannerCta:"اعرض الآن ←",bannerLoc:"📍 إعلان ممول",
     listTitle:"ســوق — تأجير وبيع المستعمل ✨",listUsedTitle:"الأشياء المستعملة — ملابس، جلسات وأجهزة ♻️",
     currency:"أوقية",saleBadge:"للبيع",condUsed:"مستعمل",condNew:"جديد",condUnused:"غير مستعمل",
-    shareTitle:"🎁 شارك منصة ISTAJIR واربح",shareDesc:"منصة وطنية للتأجير وبيع الجديد والمستعمل وبرنامج الشركاء 30%.",
-    copyLink:"نسخ الرابط",inviteBtn:"دعوة / مشاركة الرابط",fbBtn:"مشاركة على فيسبوك",
-    waVideoBtn:"إرسال فيديو إثبات (10 مشاركات) على واتساب المنصة",
-    prizeBox:"<b>شروط السحب الأسبوعي على 10,000 أوقية (MRU):</b> شارك رابط المنصة مع <b>10 من أصدقائك</b> وأرسل <b>فيديو إثبات</b> على واتساب المنصة.",
     termsTitle:"شروط وأحكام منصة ISTAJIR",reportLink:"إبلاغ",backBtn:"رجوع",
     reportTitle:"إرسال بلاغ",reportSub:"إذا واجهت إعلاناً مخالفاً أو بيانات غير صحيحة، اكتب التفاصيل أدناه وسيتم مراجعتها.",
     sendReportBtn:"إرسال البلاغ",backToTerms:"رجوع إلى الشروط",
@@ -776,15 +800,11 @@ const I18N={
     waInquiry:"استفسار عبر واتساب",closeBtn:"إغلاق"
   },
   fr:{
-    dir:"ltr",toggle:"عربي",logoSub:"Location • Occasion",giftBtn:"Cadeau",termsBtn:"Conditions",regionLabel:"📍 Zone :",
+    dir:"ltr",toggle:"عربي",logoSub:"Location • Occasion",videoProgBtn:"Vidéo 20K",termsBtn:"Conditions",regionLabel:"📍 Zone :",
     allDistricts:"Toutes les zones",searchPh:"Rechercher... voiture, maison, meuble, occasion",
     usedAsk:"Avez-vous un article d'occasion ?",bannerCta:"Publier →",bannerLoc:"📍 Sponsorisé",
     listTitle:"Marché — Location & Occasion ✨",listUsedTitle:"Articles d'occasion — vêtements, salons & appareils ♻️",
     currency:"MRU",saleBadge:"À vendre",condUsed:"Occasion",condNew:"Neuf",condUnused:"Jamais utilisé",
-    shareTitle:"🎁 Partagez ISTAJIR et gagnez",shareDesc:"Plateforme nationale pour location, neuf, occasion et partenaires 30%.",
-    copyLink:"Copier le lien",inviteBtn:"Inviter / Partager",fbBtn:"Partager sur Facebook",
-    waVideoBtn:"Envoyer la vidéo preuve (10 partages) sur WhatsApp",
-    prizeBox:"<b>Tirage hebdomadaire 10 000 MRU :</b> Partagez avec <b>10 amis</b> et envoyez une <b>vidéo preuve</b> sur WhatsApp.",
     termsTitle:"Conditions générales ISTAJIR",reportLink:"Signaler",backBtn:"Retour",
     reportTitle:"Envoyer un signalement",reportSub:"Si vous constatez une annonce non conforme, précisez les détails ci-dessous.",
     sendReportBtn:"Envoyer",backToTerms:"Retour aux conditions",
@@ -839,23 +859,27 @@ const TERMS_TEXT=[
 "تُقر إدارة منصة ISTAJIR وتُلزم جميع المستخدمين والمعلنين بأن المنصة غير ملزمة نهائياً بإعادة أو استرداد أي أموال أو رسوم اشتراك.",
 "4. التسعير حسب نوع المنتج (إعلان ممول)",
 "المنازل والشقق: 500 أوقية • المستعمل: 150 أوقية • الملابس والأجهزة وباقي التصنيفات: 200 أوقية.",
-"5. برنامج الشركاء والتسويق بالعمولة (30%)",
-"يمنح برنامج الشركاء نسبة 30% من رسوم الإعلان المموّل المعتمد (150 أوقية للمنازل، 60 أوقية للباقي، 45 أوقية للمستعمل) لكل شريك يجلب معلناً عبر رابط الإحالة أو كود الشريك. لا تُستحق العمولة إلا بعد اعتماد الإعلان وتأكيد سداده، ويُمنع التلاعب أو الإحالة الوهمية.",
+"5. برنامج الشركاء والتسويق بالعمولة (30% + مكافأة 20K مشاهدات)",
+"- العمولة الأساسية: يمنح برنامج الشركاء نسبة 30% من رسوم الإعلان المموّل المعتمد (150 أوقية للمنازل، 60 أوقية للباقي، 45 أوقية للمستعمل) لكل شريك يجلب معلناً عبر رابط الإحالة أو كود الشريك.",
+"- بوابة مكافأة المشاهدات (20K + 5 معلنين): لا تُفتح المطالبة بمكافأة 50 أوقية لكل 20,000 مشاهدة عضوية موثقة على تيك توك أو فيسبوك إلا بعد اعتماد وسداد 5 معلنين حقيقيين على الأقل من رابط إحالة الشريك.",
+"- شروط الإثبات الصارمة: تضمين رابط الإحالة وبقاؤه 7 أيام متواصلة دون حذف، مع تصوير شاشة متصل غير مقصوص يظهر الحساب والرابط وتاريخ النشر والمشاهدات. يُلغى الاستحقاق فوراً عند المشاهدات الوهمية أو الإحالة الذاتية.",
 "6. حدود المسؤولية والأمان",
 "المنصة وسيط إعلاني فقط ولا تتحمل مسؤولية المعاملات الخارجية بين الأطراف. تُدار العمولات والطلبات بصلاحيات الإدارة المحمية فقط."
 ].join("\n\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
 const auth=getAuth(app),db=getFirestore(app),col=collection(db,"ads"),subCol=collection(db,"submissions"),partnersCol=collection(db,"partners"),referralsCol=collection(db,"referrals"),shareDoc=doc(db,"settings","shareStats");
+const partnerProgDoc=doc(db,"settings","partnerProgram");
 const persistenceReady=setPersistence(auth,inMemoryPersistence).catch(()=>{});
 
 const CATS=[["الكل","⊞"],["مستعمل","♻️"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","حفلة":"مناسبات","عرس":"مناسبات","جلسة":"مستعمل","مستعمل":"مستعمل"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],liveAdsCache=[],submissions=[],referrals=[],unsubSubmissions=null,unsubReferrals=null,cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
+let ads=[],liveAdsCache=[],submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
 let editingSubId=null,cropContext={subId:null,imgIdx:0,src:"",angle:0};
 let shareStats={total:0,fb:0,invite:0,waVideo:0};
+let viewsBonusEnabled=true;
 let lastPartnerDraft=null;
 let favs=JSON.parse(localStorage.getItem("favs")||"[]");
 let peakViewsMap={};try{peakViewsMap=JSON.parse(localStorage.getItem(PEAK_KEY)||"{}")}catch{}
@@ -894,6 +918,111 @@ function buildAdsList(liveAds=[]){
 }
 buildAdsList([]);
 
+function getPlatformShareUrl(){return window.location.href.split("?")[0].split("#")[0]||"https://istajir.app"}
+function buildVideoRefLink(rawCode){
+  const code=sanitizeRefCode(rawCode||"");
+  const baseUrl=getPlatformShareUrl();
+  return code?`${baseUrl}?ref=${encodeURIComponent(code)}`:baseUrl;
+}
+
+window.syncVideoRefLink=()=>{
+  const codeInput=$("videoPartnerCodeInput");
+  const linkInput=$("videoRefLinkInput");
+  if(!codeInput||!linkInput)return;
+  const clean=sanitizeRefCode(codeInput.value);
+  if(clean){
+    try{localStorage.setItem(REF_STORAGE_KEY,clean)}catch{}
+    if($("pCode"))$("pCode").value=clean;
+  }
+  linkInput.value=buildVideoRefLink(clean);
+};
+window.clearVideoPartnerCode=()=>{
+  const codeInput=$("videoPartnerCodeInput");
+  const linkInput=$("videoRefLinkInput");
+  if(codeInput)codeInput.value="";
+  if($("pCode"))$("pCode").value="";
+  try{localStorage.removeItem(REF_STORAGE_KEY)}catch{}
+  if(linkInput)linkInput.value=buildVideoRefLink("");
+};
+window.openVideoProgramModal=()=>{
+  if(!viewsBonusEnabled)return alert("برنامج فيديو 20K متوقف مؤقتاً من الإدارة.");
+  const initialCode=sanitizeRefCode($("videoPartnerCodeInput")?.value||$("pCode")?.value||getSavedRefCode());
+  if($("videoPartnerCodeInput"))$("videoPartnerCodeInput").value=initialCode;
+  if($("videoRefLinkInput"))$("videoRefLinkInput").value=buildVideoRefLink(initialCode);
+  if($("videoProgM"))$("videoProgM").style.display="block";
+};
+window.closeVideoProgramModal=()=>{if($("videoProgM"))$("videoProgM").style.display="none"};
+window.copyVideoRefLink=async()=>{
+  const val=$("videoRefLinkInput")?.value||"";
+  if(!val)return;
+  try{await navigator.clipboard.writeText(val);alert("تم نسخ رابط الفيديو")}catch{alert(val)}
+};
+
+function applyViewsBonusUI(){
+  const card=$("viewsBonusPartnerCard");
+  const paused=$("viewsBonusPausedNote");
+  const proofBtn=$("sendViewsProofBtn");
+  const topBtn=$("videoProgTopBtn");
+  const statusEl=$("adminViewsBonusStatus");
+  const toggleBtn=$("toggleViewsBonusBtn");
+
+  if(card)card.classList.toggle("hidden",!viewsBonusEnabled);
+  if(paused)paused.classList.toggle("hidden",viewsBonusEnabled);
+  if(proofBtn)proofBtn.disabled=!viewsBonusEnabled;
+  if(topBtn)topBtn.classList.toggle("hidden",!viewsBonusEnabled);
+  if(!viewsBonusEnabled)closeVideoProgramModal();
+
+  if(statusEl){
+    statusEl.textContent=viewsBonusEnabled
+      ?"الحالة: مفعّل (50 أوقية / 20K بعد 5 معلنين)"
+      :"الحالة: مخفي / متوقف مؤقتاً (عمولة 30% فقط)";
+  }
+  if(toggleBtn){
+    toggleBtn.textContent=viewsBonusEnabled?"إخفاء البرنامج":"إظهار البرنامج";
+    toggleBtn.className=viewsBonusEnabled?"danger":"okBtn";
+  }
+}
+
+onSnapshot(partnerProgDoc,snap=>{
+  if(!snap.exists()){viewsBonusEnabled=true;applyViewsBonusUI();return}
+  const d=snap.data()||{};
+  viewsBonusEnabled=d.viewsBonusEnabled!==false;
+  applyViewsBonusUI();
+},()=>applyViewsBonusUI());
+
+window.toggleViewsBonusProgram=async()=>{
+  if(!isAdminAuthed||!auth.currentUser)return;
+  const nextState=!viewsBonusEnabled;
+  viewsBonusEnabled=nextState;
+  applyViewsBonusUI();
+  try{await setDoc(partnerProgDoc,{viewsBonusEnabled:nextState,updatedAt:serverTimestamp()},{merge:true})}catch{}
+};
+
+window.sendViewsBonusProofWa=()=>{
+  if(!viewsBonusEnabled)return alert("مكافأة مشاهدات 20K متوقفة حالياً.");
+  const code=sanitizeRefCode($("videoPartnerCodeInput")?.value||$("pCode")?.value||getSavedRefCode())||"غير محدد";
+  const link=buildVideoRefLink(code);
+  const txt=[
+    "السلام عليكم إدارة ISTAJIR، طلب مراجعة مكافأة 20K مشاهدات (بعد 5 معلنين):",
+    `• كود الشريك: ${code}`,
+    `• رابط الإحالة: ${link}`,
+    "• مرفق: رابط الفيديو + تصوير شاشة متصل يوضح الحساب والرابط وتاريخ النشر والمشاهدات."
+  ].join("\n");
+  openWhatsappDirect(txt,ADMIN_WHATSAPP);
+};
+
+window.copyViewsReviewMsg=async(code,name,approvedCount)=>{
+  if(!isAdminAuthed)return;
+  const cleanCode=sanitizeRefCode(code);
+  const msg=[
+    "مراجعة إثبات مكافأة 20K مشاهدات — ISTAJIR",
+    `• الشريك: ${name||"شريك"} (${cleanCode})`,
+    `• الإعلانات المعتمدة: ${approvedCount} / 5 (مكتمل)`,
+    "• المطلوب للتحقق: رابط الفيديو على TikTok/Facebook + تصوير شاشة متصل يظهر الحساب والرابط وتاريخ النشر والمشاهدات + بقاء الرابط 7 أيام بدون غش أو إعادة نشر."
+  ].join("\n");
+  try{await navigator.clipboard.writeText(msg);alert("تم نسخ رسالة مراجعة إثبات 20K")}catch{alert(msg)}
+};
+
 function applyCustomerLang(){
   const t=T();
   const isAdminVisible=isAdminAuthed&&!$("adminView").classList.contains("hidden");
@@ -909,19 +1038,12 @@ function applyCustomerLang(){
   });
   if($("district"))$("district").options[0].textContent=t.allDistricts;
   if($("q"))$("q").placeholder=t.searchPh;
-  document.querySelectorAll("#subPlanGrid .pLabel").forEach(lbl=>{lbl.textContent=t.sponsoredLabel});
-  drawCats();updateInvoiceUI();renderSubThumbs();render();
+  drawCats();updateInvoiceUI();renderSubThumbs();render();applyViewsBonusUI();
 }
 
 window.toggleLang=()=>{lang=lang==="ar"?"fr":"ar";localStorage.setItem(LANG_KEY,lang);applyCustomerLang()};
 window.refreshMarketScreen=()=>{show("home");render();scrollTo({top:0,behavior:"smooth"})};
 
-function getPlatformShareUrl(){return window.location.href.split("?")[0].split("#")[0]||"https://istajir.app"}
-if($("platformShareLinkInput"))$("platformShareLinkInput").value=getPlatformShareUrl();
-window.openGiftModal=()=>{if($("platformShareLinkInput"))$("platformShareLinkInput").value=getPlatformShareUrl();$("giftM").style.display="block"};
-window.closeGiftModal=()=>{$("giftM").style.display="none"};
-
-// برنامج الشركاء 30%
 window.registerPartner=async()=>{
   const name=$("pName").value.trim();
   const phone=normalizeMrPhone($("pPhone").value.trim());
@@ -968,11 +1090,6 @@ onSnapshot(shareDoc,snap=>{
   renderShareStatsAdmin();
 },()=>{});
 
-const shareCaption=()=>`ISTAJIR — Location, Neuf & Occasion — 10,000 MRU: ${getPlatformShareUrl()}`;
-window.copyPlatformLink=async()=>{const txt=shareCaption();try{await navigator.clipboard.writeText(txt);alert("OK")}catch{alert(txt)}recordShareEvent("invite")};
-window.inviteFriendsShare=async()=>{const url=getPlatformShareUrl(),txt=shareCaption();recordShareEvent("invite");if(navigator.share){try{await navigator.share({title:"ISTAJIR",text:txt,url});return}catch{}}openWhatsappDirect(txt,ADMIN_WHATSAPP)};
-window.shareOnFacebook=()=>{const url=encodeURIComponent(getPlatformShareUrl());recordShareEvent("fb");window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`,"_blank","noopener")};
-window.sendShareVideoWhatsapp=()=>{const url=getPlatformShareUrl();recordShareEvent("waVideo");openWhatsappDirect(`ISTAJIR — Preuve 10 partages (10,000 MRU): ${url}`,ADMIN_WHATSAPP)};
 function openWhatsappDirect(text,targetPhone){const url=buildWhatsAppUrl(targetPhone,text);if(!url)return alert("هذا العرض محجوز حالياً");window.location.href=url}
 window.contactSplashWhatsapp=()=>openWhatsappDirect("السلام عليكم إدارة ISTAJIR",ADMIN_WHATSAPP);
 
@@ -1068,10 +1185,13 @@ window.submitAdRequest=async()=>{
 
 function stopAdminListeners(){
   if(typeof unsubSubmissions==="function"){try{unsubSubmissions()}catch{}}
+  if(typeof unsubPartners==="function"){try{unsubPartners()}catch{}}
   if(typeof unsubReferrals==="function"){try{unsubReferrals()}catch{}}
-  unsubSubmissions=null;unsubReferrals=null;submissions=[];referrals=[];
+  unsubSubmissions=null;unsubPartners=null;unsubReferrals=null;submissions=[];partners=[];referrals=[];
   if($("subCount"))$("subCount").textContent="0";
   if($("submissionsList"))$("submissionsList").innerHTML="<p class='meta'>لا توجد طلبات معلقة حالياً.</p>";
+  if($("partnerCount"))$("partnerCount").textContent="0";
+  if($("partnersList"))$("partnersList").innerHTML="<p class='meta'>لا يوجد شركاء مسجلون بعد.</p>";
   if($("refCount"))$("refCount").textContent="0";
   if($("referralsList"))$("referralsList").innerHTML="<p class='meta'>لا توجد إحالات مسجلة بعد.</p>";
 }
@@ -1083,12 +1203,58 @@ function startAdminListeners(){
     submissions=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="approved");
     renderSubmissions();
   },()=>{});
+  unsubPartners=onSnapshot(query(partnersCol,orderBy("createdAt","desc")),s=>{
+    if(!isAdminAuthed||!auth.currentUser){stopAdminListeners();return}
+    partners=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderPartners();
+  },()=>{});
   unsubReferrals=onSnapshot(query(referralsCol,orderBy("createdAt","desc")),s=>{
     if(!isAdminAuthed||!auth.currentUser){stopAdminListeners();return}
     referrals=s.docs.map(d=>({id:d.id,...d.data()}));
     renderReferrals();
+    renderPartners();
   },()=>{});
 }
+
+function renderPartners(){
+  if(!isAdminAuthed)return;
+  if($("partnerCount"))$("partnerCount").textContent=partners.length;
+  const el=$("partnersList");if(!el)return;
+  if(!partners.length){el.innerHTML="<p class='meta'>لا يوجد شركاء مسجلون بعد.</p>";return}
+  const BONUS_THRESHOLD=5;
+  el.innerHTML=partners.map(p=>{
+    const code=sanitizeRefCode(p.code||p.id);
+    const name=p.name||"شريك";
+    const isActive=p.status==="active";
+    const partnerRefs=referrals.filter(r=>sanitizeRefCode(r.refCode)===code);
+    const approvedCount=partnerRefs.length;
+    const paidComm=partnerRefs.filter(r=>r.status==="paid").reduce((sum,r)=>sum+(Number(r.commissionMRU)||0),0);
+    const pendingComm=partnerRefs.filter(r=>r.status!=="paid").reduce((sum,r)=>sum+(Number(r.commissionMRU)||0),0);
+    const readyFor20K=approvedCount>=BONUS_THRESHOLD;
+    const remaining=Math.max(0,BONUS_THRESHOLD-approvedCount);
+    const bonusBadge=readyFor20K
+      ?`<span class="bonusBadge bonusReady">✓ جاهز لمكافأة 20K</span><button type="button" class="copyReviewBtn" onclick="copyViewsReviewMsg('${esc(code)}','${esc(name)}',${approvedCount})">نسخ رسالة مراجعة 20K</button>`
+      :`<span class="bonusBadge bonusWait">باقي ${remaining} معلنين لـ 20K</span>`;
+    return `<div class="row">
+      <b>${esc(name)}</b> • الكود: <b>${esc(code)}</b> ${bonusBadge}<br>
+      <span class="meta">واتساب: ${esc(p.whatsapp||p.phone||"—")} • الحالة: <b>${isActive?"مفعّل":"بانتظار التفعيل"}</b></span><br>
+      <span class="meta">إعلانات معتمدة: <b>${approvedCount} / ${BONUS_THRESHOLD}</b> • عمولات 30%: <b>${paidComm}</b> مدفوعة / <b>${pendingComm}</b> قيد الدفع</span>
+      <div class="actRow">
+        ${!isActive?`<button class="okBtn" onclick="approvePartner('${esc(p.id)}')">تفعيل الكود</button>`:""}
+        <button class="danger" onclick="deletePartner('${esc(p.id)}')">حذف</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+window.approvePartner=async id=>{
+  if(!isAdminAuthed||!auth.currentUser)return;
+  try{await updateDoc(doc(db,"partners",id),{status:"active",approvedAt:serverTimestamp()})}catch{}
+};
+window.deletePartner=async id=>{
+  if(!isAdminAuthed||!auth.currentUser||!confirm("حذف الشريك؟"))return;
+  try{await deleteDoc(doc(db,"partners",id))}catch{}
+};
+
 function renderReferrals(){
   if(!isAdminAuthed)return;
   if($("refCount"))$("refCount").textContent=referrals.length;
@@ -1236,11 +1402,11 @@ window.show=v=>{
   ["home","partners","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));
   document.documentElement.dir=v==="admin"?"rtl":T().dir;
   $("navHome").classList.toggle("on",v==="home");$("navPartners").classList.toggle("on",v==="partners");
-  if(v==="admin"&&isAdminAuthed){renderSubmissions();renderReferrals();renderShareStatsAdmin();if(!$("presetBankBox").classList.contains("hidden"))renderPresetBank()}
+  if(v==="admin"&&isAdminAuthed){renderPartners();renderSubmissions();renderReferrals();renderShareStatsAdmin();applyViewsBonusUI();if(!$("presetBankBox").classList.contains("hidden"))renderPresetBank()}
   scrollTo(0,0);
 };
 window.openTerms=()=>show("terms");
-window.openReport=()=>{if(isAdminAuthed&&auth.currentUser){show("admin");renderAdmin();renderSubmissions();renderReferrals();renderShareStatsAdmin()}else{$("rMsg").textContent="";show("report")}};
+window.openReport=()=>{if(isAdminAuthed&&auth.currentUser){show("admin");renderAdmin();renderPartners();renderSubmissions();renderReferrals();renderShareStatsAdmin()}else{$("rMsg").textContent="";show("report")}};
 
 window.waAd=id=>{
   const a=ads.find(x=>x.id==id);if(!a)return;
@@ -1275,7 +1441,7 @@ window.sendReport=async()=>{
     try{
       await persistenceReady;
       const cred=await signInWithEmailAndPassword(auth,e,p);
-      if(cred&&cred.user){isAdminAuthed=true;startAdminListeners();$("r1").value=$("r2").value=$("r3").value="";show("admin");renderAdmin();renderSubmissions();renderReferrals();renderShareStatsAdmin()}
+      if(cred&&cred.user){isAdminAuthed=true;startAdminListeners();$("r1").value=$("r2").value=$("r3").value="";show("admin");renderAdmin();renderPartners();renderSubmissions();renderReferrals();renderShareStatsAdmin()}
       return;
     }catch{isAdminAuthed=false;stopAdminListeners();$("rMsg").textContent="تعذر التحقق من البيانات.";return}
     finally{if(btn)btn.disabled=false}
@@ -1332,9 +1498,9 @@ window.applyPresetTitle=idx=>{
 window.toggleLiveAdsPanel=()=>{if(!isAdminAuthed)return;liveAdsOpen=!liveAdsOpen;$("liveAdsBox").classList.toggle("hidden",!liveAdsOpen);$("toggleLiveAdsBtn").textContent=liveAdsOpen?"إخفاء الإعلانات الحقيقية":"إظهار الإعلانات الحقيقية";if(liveAdsOpen)renderAdmin()};
 
 window.renderAdmin=()=>{
-  if(!isAdminAuthed)return;renderSubmissions();renderReferrals();renderShareStatsAdmin();
+  if(!isAdminAuthed)return;renderPartners();renderSubmissions();renderReferrals();renderShareStatsAdmin();applyViewsBonusUI();
   const liveAds=liveAdsCache;
-  $("stAll").textContent=liveAds.length;$("stActive").textContent=liveAds.filter(a=>!isBlocked(a)).length;$("stRented").textContent=liveAds.filter(isBlocked).length;$("stExpired").textContent="0";
+  $("stAll").textContent=liveAds.length;$("stActive").textContent=liveAds.filter(a=>!isBlocked(a)).length;$("stRented").textContent=liveAds.filter(isBlocked).length;
   if(!liveAdsOpen)return;
   const t=$("aSearch").value.trim().toLowerCase();
   $("adminList").innerHTML=liveAds.sort(byNewest).filter(a=>!t||(a.title||"").toLowerCase().includes(t)).map(a=>`<div class="row"><b>${esc(a.title)}</b> <span class="meta">(${esc(getOwnerPhone(a)||"الإدارة")})</span><div class="actRow"><button onclick="editAd('${esc(a.id)}')">تعديل</button><button class="danger" onclick="delAd('${esc(a.id)}')">حذف</button></div></div>`).join("");
