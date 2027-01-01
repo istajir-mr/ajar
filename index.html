@@ -350,7 +350,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <h2 data-i18n="termsTitle">شروط وأحكام منصة ISTAJIR</h2>
 <div class="termsBox" id="termsBox"></div>
 <div class="stealthReportLink">
-  <button type="button" onclick="openReport()" data-i18n="reportLink">إبلاغ</button>
+  <button type="button" id="stealthReportBtn" onclick="openReport()" onpointerdown="startStealthAdminPress(event)" onpointerup="cancelStealthAdminPress()" onpointerleave="cancelStealthAdminPress()" onpointercancel="cancelStealthAdminPress()" data-i18n="reportLink">إبلاغ</button>
 </div>
 <button class="btn btn2" onclick="show('home')" data-i18n="backBtn">رجوع</button>
 </div></section>
@@ -1244,7 +1244,40 @@ window.show=v=>{
   scrollTo(0,0);
 };
 window.openTerms=()=>show("terms");
-window.openReport=()=>{if(isAdminAuthed&&auth.currentUser){show("admin");renderAdmin()}else{$("rMsg").textContent="";show("report")}};
+let stealthAdminPressTimer=null,stealthAdminLongPressed=false;
+window.startStealthAdminPress=(event)=>{
+  if(event&&event.pointerType==="mouse"&&event.button!==0)return;
+  stealthAdminLongPressed=false;
+  clearTimeout(stealthAdminPressTimer);
+  stealthAdminPressTimer=setTimeout(async()=>{
+    stealthAdminLongPressed=true;
+    const email=prompt("البريد الإلكتروني");
+    if(!email)return;
+    const password=prompt("كلمة المرور");
+    if(!password)return;
+    try{
+      const credential=await signInWithEmailAndPassword(auth,email.trim(),password);
+      const token=await getIdTokenResult(credential.user,true);
+      if(token?.claims?.admin!==true){
+        await signOut(auth);
+        isAdminAuthed=false;
+        alert("بيانات الدخول غير مخوّلة للإدارة.");
+        return;
+      }
+      isAdminAuthed=true;
+      show("admin");
+      renderAdmin();
+    }catch(err){
+      console.error("admin stealth login failed",err);
+      alert("تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.");
+    }
+  },850);
+};
+window.cancelStealthAdminPress=()=>{clearTimeout(stealthAdminPressTimer);stealthAdminPressTimer=null};
+window.openReport=()=>{
+  if(stealthAdminLongPressed){stealthAdminLongPressed=false;return}
+  if(isAdminAuthed&&auth.currentUser){show("admin");renderAdmin()}else{$("rMsg").textContent="";show("report")}
+};
 window.waAd=id=>{const a=ads.find(x=>x.id==id);if(!a||isBlocked(a))return alert("محجوز");saveReturnState();openWhatsappDirect(`ISTAJIR — ${a.title} (${a.price} MRU)`,getOwnerPhone(a))};
 window.selectDetailImg=(idx,el)=>{const img=$("mainImg"),src=el.querySelector("img")?.src;if(img&&src)img.src=src;document.querySelectorAll("#detailThumbs .detailThumb").forEach(d=>d.classList.remove("on"));el.classList.add("on")};
 window.openAd=id=>{
