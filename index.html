@@ -285,8 +285,13 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 
     <div class="panel">
       <h3 style="margin:0 0 8px">انضم كشريك — يتم توليد كودك تلقائياً</h3>
-      <input id="pName" placeholder="اسمك الكامل">
-      <input id="pPhone" placeholder="رقم واتسابك (مثال: 22222829705)">
+      <div id="partnerAuthForms">
+        <h3 style="margin:0 0 8px">إنشاء حساب شريك</h3>
+        <input id="pName" autocomplete="name" placeholder="اسمك الكامل">
+        <input id="pPhone" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف الموريتاني (8 أرقام)">
+        <input id="pPassword" type="password" autocomplete="new-password" minlength="10" placeholder="كلمة المرور (10 أحرف على الأقل)">
+        <input id="pPasswordConfirm" type="password" autocomplete="new-password" minlength="10" placeholder="تأكيد كلمة المرور">
+      </div>
       <select id="pPayMethod">
         <option value="Bankily">طريقة الدفع: بنكيلي (Bankily)</option>
         <option value="Masrivi">طريقة الدفع: مصرفي (Masrivi)</option>
@@ -303,7 +308,14 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
         </span>
       </label>
 
-      <button class="btn" id="registerPartnerBtn" onclick="registerPartner()">توليد كودي والانضمام كشريك</button>
+      <button class="btn" id="registerPartnerBtn" onclick="registerPartner()">إنشاء حساب الشريك</button>
+      <div class="panel" style="margin-top:12px">
+        <b>لديك حساب شريك؟</b>
+        <input id="partnerLoginPhone" inputmode="tel" autocomplete="username" placeholder="رقم الهاتف">
+        <input id="partnerLoginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+        <button class="btn btn2" id="partnerLoginBtn" onclick="loginPartner()">دخول الشريك</button>
+        <p class="meta">لا يوجد استرجاع آلي لكلمة المرور. احتفظ بها في مكان آمن؛ قد يؤدي فقدانها إلى فقدان الدخول للحساب.</p>
+      </div>
 
       <div class="partnerLinkCard hidden" id="partnerResultBox">
         <b style="display:block;margin-bottom:4px">تم توليد كودك تلقائياً — الخطوة المطلوبة للقبول الفوري:</b>
@@ -315,8 +327,20 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
           <button type="button" onclick="copyPartnerLink()">نسخ</button>
         </div>
         <button type="button" class="waVideoBtn" onclick="sendPartnerRequestWa()">
-          إرسال الفيديو وطلب القبول الفوري على واتساب الإدارة
+          التواصل مع الإدارة عبر واتساب
         </button>
+      </div>
+      <div class="panel hidden" id="partnerDashboard">
+        <h3 style="margin-top:0">حسابي كشريك</h3>
+        <p id="partnerAccountStatus" class="meta"></p>
+        <div class="partnerGrid">
+          <div class="partnerStat"><b id="partnerApprovedCount">0</b><small>إعلانات معتمدة</small></div>
+          <div class="partnerStat"><b id="partnerPendingBalance">0</b><small>عمولات مستحقة (أوقية)</small></div>
+          <div class="partnerStat"><b id="partnerPaidTotal">0</b><small>عمولات مدفوعة (أوقية)</small></div>
+        </div>
+        <div class="partnerLinkCard"><b>كود الإحالة</b><div id="partnerOwnCode" style="font-size:20px;font-weight:900"></div><div class="promoLinkBox"><input id="partnerOwnLink" readonly><button type="button" onclick="copyOwnPartnerLink()">نسخ الرابط</button></div></div>
+        <h4>الإعلانات التي جلبتها</h4><div id="partnerReferralRows" class="meta">لا توجد إحالات معتمدة بعد.</div>
+        <button class="btn btn2" onclick="partnerLogout()">تسجيل الخروج من حساب الشريك</button>
       </div>
     </div>
   </div>
@@ -345,6 +369,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 <section class="wrap hidden" id="adminView">
 <div style="display:flex;justify-content:space-between;align-items:center">
 <h2>لوحة الإدارة</h2><button class="danger" onclick="logout()">خروج</button></div>
+<div id="partnerRequestsNotice" class="waNote hidden" style="margin:10px 0;border:1px solid #f59e0b;background:#fffbeb;color:#92400e;font-weight:900">🔔 <span id="partnerRequestsCount">0</span> طلبات شراكة جديدة قيد المراجعة.</div>
 <div class="stats">
 <div>نشط<b id="stActive">0</b></div><div>محجوز/مستأجر<b id="stRented">0</b></div>
 <div>شركاء<b id="partnerCount">0</b></div><div>الكل<b id="stAll">0</b></div></div>
@@ -567,7 +592,7 @@ window.closeSplash = function () {
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,inMemoryPersistence}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getAuth,signInWithEmailAndPassword,signInWithCustomToken,signOut,onAuthStateChanged,setPersistence,inMemoryPersistence,getIdTokenResult}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{initializeFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,getDoc,getDocs,where,runTransaction,onSnapshot,query,orderBy,serverTimestamp}
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -581,6 +606,9 @@ const LANG_KEY="istajir_lang_v1";
 const REF_STORAGE_KEY="istajir_ref_code_v1";
 const FALLBACK_IMG="IMG_2487.png";
 const PARTNER_RATE=0.40;
+// ضع عنوان Cloudflare Worker بعد نشره؛ لا تضع أسراراً هنا.
+const PARTNER_API_BASE="https://istajir-partner-auth.mavtoh24.workers.dev";
+let currentPartner=null,partnerReferrals=[];
 
 sessionStorage.removeItem("istajir_admin_active_v1");
 
@@ -869,63 +897,75 @@ window.refreshMarketScreen=()=>{show("home");render();scrollTo({top:0,behavior:"
 
 async function withTimeout(promise,ms=8000){let timer;const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("firestore-timeout")),ms)});try{return await Promise.race([promise,timeout])}finally{clearTimeout(timer)}}
 
+async function callPartnerApi(path,payload){
+  if(!PARTNER_API_BASE||PARTNER_API_BASE.includes("YOUR-WORKER"))throw new Error("لم يتم إعداد رابط خدمة حسابات الشركاء بعد. راجع ملف الإعداد المرفق.");
+  const response=await fetch(PARTNER_API_BASE.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"تعذر إكمال الطلب.");
+  return data;
+}
+async function finishPartnerSession(data){
+  if(!data.customToken||!data.code)throw new Error("استجابة خدمة الحسابات غير مكتملة.");
+  await signInWithCustomToken(auth,data.customToken);
+  const partnerRef=doc(db,"partners",data.code);
+  let snap=await getDoc(partnerRef);
+  if(!snap.exists()){
+    await setDoc(partnerRef,{name:data.name,phone:data.phone,whatsapp:data.phone,code:data.code,paymentMethod:data.paymentMethod||"Bankily",paymentPhone:data.paymentPhone||data.phone,commissionRate:PARTNER_RATE,status:"pending",suspended:false,pendingBalanceMRU:0,paidTotalMRU:0,approvedAdsCount:0,missedReportDays:0,createdAt:serverTimestamp(),authUid:auth.currentUser.uid});
+    snap=await getDoc(partnerRef);
+  }
+  currentPartner={id:data.code,...(snap.data()||{}),code:data.code};
+  await renderPartnerDashboard();
+}
 window.registerPartner=async()=>{
   if(isRegisteringPartner)return;
   if(!partnersProgramEnabled)return alert("برنامج الشركاء متوقف مؤقتاً من الإدارة.");
-
-  const name=$("pName")?.value.trim()||"";
-  const phone=normalizeMrPhone($("pPhone")?.value.trim()||"");
-  const paymentMethod=$("pPayMethod")?.value||"Bankily";
-  const rawPayPhone=$("pPayPhone")?.value.trim()||"";
-  const paymentPhone=rawPayPhone?normalizeMrPhone(rawPayPhone):phone;
-
-  if(name.length<2)return alert("أدخل اسمك الكامل (حرفان على الأقل).");
-  if(!phone||!/^222\d{8}$/.test(phone))return alert("أدخل رقم واتساب موريتاني صحيح (مثال: 22222829705 أو 8 أرقام).");
-  if(!paymentPhone||!/^222\d{8}$/.test(paymentPhone))return alert("رقم حساب الدفع غير صحيح. اكتب رقماً موريتانياً صحيحاً أو اتركه فارغاً ليطابق رقم الواتساب.");
-  if(!$("pAgreeTerms")?.checked)return alert("يرجى الموافقة على شروط المنصة وبرنامج الشركاء (40%) أولاً.");
-
-  const btn=$("registerPartnerBtn");
-  isRegisteringPartner=true;
-  if(btn){btn.disabled=true;btn.textContent="جاري توليد الكود..."}
-
-  let savedCode="";
-  let lastErr=null;
+  const name=$("pName")?.value.trim()||"",phone=normalizeMrPhone($("pPhone")?.value.trim()||"");
+  const password=$("pPassword")?.value||"",confirmPassword=$("pPasswordConfirm")?.value||"";
+  const paymentMethod=$("pPayMethod")?.value||"Bankily",rawPayPhone=$("pPayPhone")?.value.trim()||"",paymentPhone=rawPayPhone?normalizeMrPhone(rawPayPhone):phone;
+  if(name.length<2)return alert("أدخل اسمك الكامل.");
+  if(!phone||!/^222\d{8}$/.test(phone))return alert("أدخل رقم هاتف موريتانياً صحيحاً.");
+  if(password.length<10)return alert("كلمة المرور يجب ألا تقل عن 10 أحرف.");
+  if(password!==confirmPassword)return alert("كلمتا المرور غير متطابقتين.");
+  if(!paymentPhone||!/^222\d{8}$/.test(paymentPhone))return alert("رقم الدفع غير صحيح.");
+  if(!$('pAgreeTerms')?.checked)return alert("يرجى الموافقة على الشروط.");
+  if(!partnersProgramEnabled)return alert("برنامج الشركاء متوقف مؤقتاً.");
+  const btn=$("registerPartnerBtn");isRegisteringPartner=true;if(btn){btn.disabled=true;btn.textContent="جارٍ إنشاء الحساب..."}
   try{
-    for(let attempt=0;attempt<5;attempt++){
-      const code=generateAutoPartnerCode(phone);
-      try{
-        const codeRef=doc(db,"partners",code);
-        await withTimeout(setDoc(codeRef,{
-          name,phone,whatsapp:phone,code,paymentMethod,paymentPhone,
-          tiktokVideoUrl:"https://www.tiktok.com/",tiktokViewsClaimed:1000,
-          commissionRate:PARTNER_RATE,status:"pending",suspended:false,
-          pendingBalanceMRU:0,paidTotalMRU:0,approvedAdsCount:0,missedReportDays:0,
-          createdAt:serverTimestamp()
-        }),8000);
-        savedCode=code;
-        break;
-      }catch(err){
-        lastErr=err;
-        if(err?.code!=="permission-denied"&&err?.code!=="already-exists")break;
-      }
-    }
-  }finally{
-    isRegisteringPartner=false;
-    if(btn){btn.disabled=false;btn.textContent="توليد كودي والانضمام كشريك"}
-  }
-
-  if(!savedCode){
-    console.error("registerPartner:",lastErr);
-    return alert(`تعذر توليد أو حفظ كود الشراكة حالياً (${lastErr?.code||"err"}). حاول مرة أخرى.`);
-  }
-
-  const link=buildPartnerRefLink(savedCode);
-  lastPartnerDraft={name,phone,code:savedCode,link,paymentMethod,paymentPhone};
-  try{localStorage.setItem(REF_STORAGE_KEY,savedCode)}catch{}
-  if($("partnerRefLinkInput"))$("partnerRefLinkInput").value=link;
-  if($("partnerResultBox"))$("partnerResultBox").classList.remove("hidden");
-  alert(`تم توليد كودك تلقائياً: ${savedCode}. انشر فيديو تيك توك برابطك وكودك وأرسله على واتساب الإدارة للقبول الفوري.`);
+    const data=await callPartnerApi("/partner/register",{name,phone,password,paymentMethod,paymentPhone});
+    await finishPartnerSession(data);
+    try{localStorage.setItem(REF_STORAGE_KEY,data.code)}catch{}
+    $("partnerRefLinkInput").value=buildPartnerRefLink(data.code);$("partnerResultBox").classList.remove("hidden");
+    alert("تم إنشاء حسابك. طلبك الآن قيد مراجعة الإدارة، ولن يصبح حسابك نشطاً قبل الموافقة.");
+  }catch(err){console.error("registerPartner",err);alert(err.message||"تعذر إنشاء الحساب.");}
+  finally{isRegisteringPartner=false;if(btn){btn.disabled=false;btn.textContent="إنشاء حساب الشريك"}}
 };
+window.loginPartner=async()=>{
+  const phone=normalizeMrPhone($("partnerLoginPhone")?.value||""),password=$("partnerLoginPassword")?.value||"";
+  if(!phone||!/^222\d{8}$/.test(phone)||!password)return alert("أدخل رقم الهاتف وكلمة المرور.");
+  const btn=$("partnerLoginBtn");if(btn){btn.disabled=true;btn.textContent="جارٍ الدخول..."}
+  try{const data=await callPartnerApi("/partner/login",{phone,password});await finishPartnerSession(data);alert("تم تسجيل الدخول.");}
+  catch(err){console.error("loginPartner",err);alert(err.message||"تعذر تسجيل الدخول.");}
+  finally{if(btn){btn.disabled=false;btn.textContent="دخول الشريك"}}
+};
+window.partnerLogout=async()=>{currentPartner=null;partnerReferrals=[];await signOut(auth);$("partnerDashboard")?.classList.add("hidden");$("partnerAuthForms")?.classList.remove("hidden");show("home")};
+window.copyOwnPartnerLink=async()=>{const value=$("partnerOwnLink")?.value||"";if(!value)return;try{await navigator.clipboard.writeText(value);alert("تم نسخ الرابط.")}catch{prompt("انسخ الرابط:",value)}};
+async function renderPartnerDashboard(){
+  if(!currentPartner||!auth.currentUser)return;
+  const code=sanitizeRefCode(currentPartner.code||currentPartner.id);
+  const status=currentPartner.suspended?"موقوف":({active:"نشط",rejected:"مرفوض",pending:"قيد مراجعة الإدارة"}[currentPartner.status]||"قيد المراجعة");
+  $("partnerAccountStatus").textContent="حالة الحساب: "+status;
+  $("partnerApprovedCount").textContent=Number(currentPartner.approvedAdsCount||0).toLocaleString();
+  $("partnerPendingBalance").textContent=Number(currentPartner.pendingBalanceMRU||0).toLocaleString();
+  $("partnerPaidTotal").textContent=Number(currentPartner.paidTotalMRU||0).toLocaleString();
+  $("partnerOwnCode").textContent=code;$("partnerOwnLink").value=buildPartnerRefLink(code);
+  $("partnerDashboard").classList.remove("hidden");
+  $("partnerAuthForms").classList.add("hidden");
+  try{
+    const qref=query(referralsCol,where("refCode","==",code),orderBy("createdAt","desc"));
+    const snap=await getDocs(qref);partnerReferrals=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $("partnerReferralRows").innerHTML=partnerReferrals.length?partnerReferrals.map(r=>`<div class="row"><b>${esc(r.adTitle||"إعلان")}</b><div class="meta">العمولة: ${Number(r.commissionMRU||0).toLocaleString()} أوقية • ${r.paidOut||r.status==="paid"?"مدفوعة":"مستحقة"}</div></div>`).join(""):"لا توجد إحالات معتمدة بعد.";
+  }catch(err){console.warn("partner referrals unavailable",err);$("partnerReferralRows").textContent="تعذر تحميل الإحالات. تحقق من قواعد Firestore."}
+}
 
 window.copyPartnerLink=async()=>{
   const val=$("partnerRefLinkInput")?.value||"";if(!val)return;
@@ -933,14 +973,9 @@ window.copyPartnerLink=async()=>{
 };
 
 window.sendPartnerRequestWa=()=>{
-  const d=lastPartnerDraft;if(!d)return;
-  const msg=[
-    "🤝 طلب قبول فوري في برنامج شركاء ISTAJIR (40%)",
-    `• الاسم: ${d.name}`,`• الهاتف: ${d.phone}`,`• كود الشريك: ${d.code}`,
-    `• رابط الشريك: ${d.link}`,`• طريقة الدفع: ${d.paymentMethod||"Bankily"}`,
-    `• رقم حساب الدفع: ${d.paymentPhone||d.phone}`,
-    "","سأرفق الآن رابط فيديو تيك توك (1,000+ مشاهدة) ولقطة الشاشة للقبول الفوري."
-  ].join("\n");
+  const d=currentPartner;if(!d)return alert("سجّل الدخول إلى حساب الشريك أولاً.");
+  const phone=normalizeMrPhone(d.phone||"");
+  const msg=["🤝 طلب مراجعة حساب شريك ISTAJIR (40%)",`• الاسم: ${d.name||""}`,`• الهاتف: ${phone||""}`,`• كود الشريك: ${d.code||d.id}`,`• رابط الشريك: ${buildPartnerRefLink(d.code||d.id)}`,`• طريقة الدفع: ${d.paymentMethod||"Bankily"}`,`• رقم حساب الدفع: ${d.paymentPhone||phone}`,"","أرجو مراجعة طلبي وتفعيل الحساب بعد التحقق.","سأرسل رابط الفيديو ولقطة الشاشة إذا كانت مطلوبة."] .join("\n");
   openWhatsappDirect(msg,ADMIN_WHATSAPP);
 };
 
@@ -1034,15 +1069,18 @@ function renderPartners(){
   if(!isAdminAuthed)return;
   if($("partnerCount"))$("partnerCount").textContent=partners.length;
   const el=$("partnersList");if(!el)return;
+  const pendingCount=partners.filter(p=>p.status==="pending").length;
+  if($("partnerRequestsCount"))$("partnerRequestsCount").textContent=pendingCount;
+  if($("partnerRequestsNotice"))$("partnerRequestsNotice").classList.toggle("hidden",pendingCount===0);
   if(!partners.length){el.innerHTML="<p class='meta'>لا يوجد شركاء مسجلون بعد.</p>";return}
   el.innerHTML=partners.map(p=>{
     const partnerKey=esc(p.id||p.code||"");
     const code=sanitizeRefCode(p.code||p.id);
     const approvedCount=referrals.filter(r=>sanitizeRefCode(r.refCode)===code).length;
-    const statusBadge=p.suspended?`<span class="bonusBadge bonusWait" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">موقوف</span>`:(p.status==="active"?`<span class="bonusBadge bonusReady">مفعّل</span>`:`<span class="bonusBadge bonusWait">قيد المراجعة</span>`);
+    const statusBadge=p.status==="rejected"?`<span class="bonusBadge bonusWait">مرفوض</span>`:(p.suspended?`<span class="bonusBadge bonusWait" style="background:#fef2f2;color:#dc2626;border-color:#fecaca">موقوف</span>`:(p.status==="active"?`<span class="bonusBadge bonusReady">مفعّل</span>`:`<span class="bonusBadge bonusWait">قيد المراجعة</span>`));
     const approveBtn=(p.status!=="active"&&!p.suspended)?`<button type="button" class="okBtn" onclick="approvePartner('${partnerKey}')">تفعيل</button>`:"";
     const suspendBtn=p.suspended?`<button type="button" class="okBtn" onclick="togglePartnerSuspension('${partnerKey}')">إعادة تفعيل الرابط</button>`:`<button type="button" class="btn btn2" style="width:auto;padding:7px 12px;margin:0" onclick="togglePartnerSuspension('${partnerKey}')">إيقاف الرابط</button>`;
-    return `<div class="row"><div><b>${esc(p.name)}</b> • <b>${esc(code)}</b> ${statusBadge}</div><div class="meta">هاتف: ${esc(p.phone||"—")} • الدفع: ${esc(p.paymentMethod||"Bankily")} (${esc(p.paymentPhone||p.phone||"—")}) • معتمد: <b>${approvedCount}</b></div><div class="actRow">${approveBtn}<button type="button" class="okBtn" onclick="sendPartnerApprovedWa('${partnerKey}')">واتساب التفعيل</button><button type="button" class="btn btn2" style="width:auto;padding:7px 12px;margin:0" onclick="copyAdminPartnerLink('${partnerKey}',this)">نسخ الرابط</button>${suspendBtn}<button type="button" class="danger" onclick="deletePartner('${partnerKey}')">حذف</button></div></div>`;
+    return `<div class="row"><div><b>${esc(p.name)}</b> • <b>${esc(code)}</b> ${statusBadge}</div><div class="meta">هاتف: ${esc(p.phone||"—")} • الدفع: ${esc(p.paymentMethod||"Bankily")} (${esc(p.paymentPhone||p.phone||"—")}) • معتمد: <b>${approvedCount}</b></div><div class="actRow">${approveBtn}<button type="button" class="okBtn" onclick="sendPartnerApprovedWa('${partnerKey}')">واتساب التفعيل</button><button type="button" class="btn btn2" style="width:auto;padding:7px 12px;margin:0" onclick="copyAdminPartnerLink('${partnerKey}',this)">نسخ الرابط</button>${suspendBtn}<button type="button" class="danger" onclick="rejectPartner('${partnerKey}')">رفض الطلب</button></div></div>`;
   }).join("");
 }
 
@@ -1089,7 +1127,7 @@ window.togglePartnerSuspension=async(id,reasonInput="")=>{
   }catch(err){console.error("togglePartnerSuspension:",err);alert("تعذر تحديث حالة الإيقاف.")}finally{suspendingPartnerIds.delete(docId)}
 };
 
-window.deletePartner=async id=>{if(!isAdminAuthed||!confirm("حذف؟"))return;try{await deleteDoc(doc(db,"partners",id))}catch{}};
+window.rejectPartner=async id=>{if(!isAdminAuthed||!auth.currentUser)return;const p=findPartnerByIdOrCode(id);if(!p)return;if(!confirm("رفض طلب هذا الشريك؟ سيبقى الحساب محفوظاً لمنع إعادة التسجيل بنفس الرقم."))return;try{await updateDoc(doc(db,"partners",p.id),{status:"rejected",suspended:true,suspensionReason:"رفض إداري",rejectedAt:serverTimestamp(),updatedAt:serverTimestamp()});alert("تم رفض الطلب.")}catch(err){console.error(err);alert("تعذر رفض الطلب.")}};
 
 function renderReferrals(){
   if(!isAdminAuthed)return;
@@ -1131,13 +1169,32 @@ function renderSubmissions(){
   el.innerHTML=submissions.length?submissions.map(r=>`<div class="row"><b>${esc(r.title)}</b> • ${esc(r.price||0)} أوقية<div class="actRow"><button onclick="approveSubmission('${esc(r.id)}')">موافقة ونشر</button><button class="danger" onclick="rejectSubmission('${esc(r.id)}')">حذف</button></div></div>`).join(""):"<p class='meta'>لا توجد طلبات معلقة.</p>";
 }
 window.approveSubmission=async id=>{
-  if(!isAdminAuthed)return;const r=submissions.find(x=>x.id===id);if(!r)return;
-  const fee=Number(r.invoiceFee)||getAdFeeByCategory(r.category,r.listingType),refCode=sanitizeRefCode(r.refCode);
+  if(!isAdminAuthed||!auth.currentUser)return;
+  const submissionRef=doc(db,"submissions",id),adRef=doc(col),referralRef=doc(referralsCol,adRef.id);
   try{
-    const adRef=await addDoc(col,{title:r.title,category:r.category||"مستعمل",district:r.district||"",price:Number(r.price)||0,listingType:r.listingType||"sale",condition:r.condition||"used",unit:r.unit||"بيع",phone:getOwnerPhone(r)||ADMIN_WHATSAPP,whatsapp:getOwnerPhone(r)||ADMIN_WHATSAPP,refCode,desc:r.desc||"",imgs:(r.imgs||[]).slice(0,3),status:"active",views:0,createdAt:serverTimestamp()});
-    if(refCode)await addDoc(referralsCol,{refCode,adId:adRef.id,adTitle:r.title,feeMRU:fee,commissionMRU:calcPartnerCommission(fee),status:"pending",paidOut:false,createdAt:serverTimestamp()});
-    await deleteDoc(doc(db,"submissions",id));
-  }catch{}
+    const preview=await getDoc(submissionRef);if(!preview.exists())return;
+    const proposedCode=sanitizeRefCode(preview.data()?.refCode||"");
+    const refCode=proposedCode&&confirm(`هل تحققت بنفسك من أن هذا الإعلان جاء فعلاً من الشريك ${proposedCode}؟\nاضغط موافق فقط بعد التحقق؛ وإلا لن تُسجل عمولة.`)?proposedCode:"";
+    await runTransaction(db,async tx=>{
+      const subSnap=await tx.get(submissionRef);if(!subSnap.exists())throw new Error("submission-missing");
+      const r=subSnap.data()||{},fee=Number(r.invoiceFee)||getAdFeeByCategory(r.category,r.listingType);
+      let partnerRef=null,partnerSnap=null;
+      if(refCode){partnerRef=doc(db,"partners",refCode);partnerSnap=await tx.get(partnerRef);}
+      const existing=refCode?await tx.get(referralRef):null;
+      if(existing?.exists())throw new Error("referral-exists");
+      tx.set(adRef,{title:r.title,category:r.category||"مستعمل",district:r.district||"",price:Number(r.price)||0,listingType:r.listingType||"sale",condition:r.condition||"used",unit:r.unit||"بيع",phone:getOwnerPhone(r)||ADMIN_WHATSAPP,whatsapp:getOwnerPhone(r)||ADMIN_WHATSAPP,refCode,desc:r.desc||"",imgs:(r.imgs||[]).slice(0,3),status:"active",views:0,createdAt:serverTimestamp()});
+      if(refCode&&partnerSnap?.exists()){
+        const pd=partnerSnap.data()||{};
+        if(pd.status==="active"&&!pd.suspended){
+          const commission=calcPartnerCommission(fee);
+          tx.set(referralRef,{refCode,adId:adRef.id,adTitle:r.title,feeMRU:fee,commissionMRU:commission,status:"pending",paidOut:false,createdAt:serverTimestamp()});
+          tx.update(partnerRef,{pendingBalanceMRU:Number(pd.pendingBalanceMRU||0)+commission,approvedAdsCount:Number(pd.approvedAdsCount||0)+1,updatedAt:serverTimestamp()});
+        }
+      }
+      tx.delete(submissionRef);
+    });
+    alert("تم اعتماد الإعلان ونشره. إذا كان مرتبطاً بشريك نشط، سُجلت عمولته مرة واحدة.");
+  }catch(err){console.error("approveSubmission",err);alert(err.message==="referral-exists"?"الإحالة مسجلة مسبقاً.":"تعذر اعتماد الإعلان. لم تُحذف بيانات الطلب.");}
 };
 window.rejectSubmission=async id=>{if(!isAdminAuthed||!confirm("حذف الطلب؟"))return;try{await deleteDoc(doc(db,"submissions",id))}catch{}};
 
@@ -1198,13 +1255,25 @@ window.openAd=id=>{
 };
 
 window.sendReport=async()=>{
-  $("rMsg").textContent="";const e=$("r1").value.trim(),p=$("r2").value;
-  if(e.includes("@")&&p.length>=6){
-    try{await persistenceReady;const cred=await signInWithEmailAndPassword(auth,e,p);if(cred?.user){isAdminAuthed=true;startAdminListeners();$("r1").value=$("r2").value=$("r3").value="";show("admin");renderAdmin()}return}catch{$("rMsg").textContent="تعذر التحقق من البيانات.";return}
-  }
-  $("rMsg").textContent="تم استلام بلاغك، شكراً لك.";
+  const name=$("r3").value.trim(),type=$("r1").value.trim(),details=$("r2").value.trim();
+  if(!type||!details){$("rMsg").textContent="يرجى كتابة نوع البلاغ وتفاصيله.";return}
+  const message=["بلاغ جديد إلى إدارة ISTAJIR",`الاسم: ${name||"غير مذكور"}`,`نوع البلاغ: ${type}`,`التفاصيل: ${details}`].join("\n");
+  const url=`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
+  window.open(url,"_blank","noopener,noreferrer");
+  $("rMsg").textContent="تم تجهيز البلاغ لإرساله عبر واتساب الإدارة.";
 };
-onAuthStateChanged(auth,u=>{if(!u){isAdminAuthed=false;stopAdminListeners();if(!$("adminView").classList.contains("hidden"))show("home")}else{isAdminAuthed=true;startAdminListeners()}});
+onAuthStateChanged(auth,async u=>{
+  if(!u){isAdminAuthed=false;stopAdminListeners();if(!$("adminView").classList.contains("hidden"))show("home");return}
+  try{
+    const token=await getIdTokenResult(u,true);
+    isAdminAuthed=token?.claims?.admin===true;
+    if(token?.claims?.partner===true&&!isAdminAuthed){
+      const code=sanitizeRefCode(token?.claims?.partnerCode||"");
+      if(code){const ps=await getDoc(doc(db,"partners",code));if(ps.exists()){currentPartner={id:code,...ps.data(),code};await renderPartnerDashboard();show("partners");}}
+    }
+  }catch(err){console.error("auth role check failed",err);isAdminAuthed=false}
+  if(isAdminAuthed){currentPartner=null;startAdminListeners()}else{stopAdminListeners();if(!$("adminView").classList.contains("hidden"))show("home");}
+});
 window.logout=async()=>{isAdminAuthed=false;stopAdminListeners();try{await signOut(auth)}catch{};show("home")};
 
 window.toggleLiveAdsPanel=()=>{if(!isAdminAuthed)return;liveAdsOpen=!liveAdsOpen;$("liveAdsBox").classList.toggle("hidden",!liveAdsOpen);if(liveAdsOpen)renderAdmin()};
