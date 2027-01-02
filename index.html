@@ -97,6 +97,25 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .partnerStat small{display:block;font-size:11.5px;color:#565959;font-weight:700;margin-top:3px}
 .partnerLinkCard{background:#fffbeb;border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-top:10px}
 
+/* تصميم بطاقة تسجيل دخول الشريك الجديدة + التنبيه الأحمر */
+.authCard{background:#fff;border:1px solid #d5d9d9;border-radius:20px;padding:20px 18px;box-shadow:0 6px 18px rgba(19,25,33,.08);margin-top:10px}
+.authIconCircle{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:#ecfdf5;color:#059669;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid #a7f3d0}
+.authTitle{margin:0;text-align:center;font-size:22px;font-weight:900;color:#131921}
+.authSub{margin:6px 0 16px;text-align:center;font-size:13.5px;color:#565959;font-weight:700}
+.fieldWrap{position:relative;margin:8px 0}
+.fieldWrap input{margin:0;padding-left:42px;background:#fff}
+.eyeBtn{position:absolute;left:10px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:16px;color:#565959}
+.authMetaRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px;font-weight:800}
+.rememberCheck{display:flex;align-items:center;gap:6px;cursor:pointer;color:#131921}
+.rememberCheck input{width:auto;margin:0}
+.forgotLink{color:#059669;text-decoration:none;cursor:pointer}
+.authDivider{display:flex;align-items:center;gap:10px;margin:14px 0;color:#6b7280;font-size:12.5px;font-weight:800}
+.authDivider::before,.authDivider::after{content:"";flex:1;height:1px;background:#e5e7eb}
+.createAccountOutlineBtn{width:100%;padding:13px;border:1.5px solid #d5d9d9;border-radius:12px;background:#fff;color:#131921;font-weight:900;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.authFooterNote{text-align:center;font-size:12px;color:#6b7280;margin-top:12px;font-weight:700}
+.authFooterNote a{color:#059669;text-decoration:underline}
+.redSecretAlert{background:#fef2f2;border:1.5px solid #ef4444;color:#b91c1c;border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:13px;font-weight:900;line-height:1.65}
+
 .bonusBadge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:900;margin-right:6px}
 .bonusReady{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
 .bonusWait{background:#f3f4f6;color:#4b5563;border:1px solid #d5d9d9}
@@ -312,14 +331,24 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     </div>
 
     <div class="panel">
-      <h3 style="margin:0 0 8px">انضم كشريك — يتم توليد كودك تلقائياً</h3>
-      <div id="partnerRegisterForm">
+      <!-- نموذج إنشاء حساب شريك (مخفي افتراضياً حتى يضغط المستخدم "إنشاء حساب شريك" أو "فتح حساب شريك") -->
+      <div id="partnerRegisterForm" class="hidden">
+        <div class="redSecretAlert" id="partnerSecretWarning">
+          ⚠️ تنبيه مهم: احتفظ بكلمة المرور / الرقم السري في مكان آمن قبل إتمام التسجيل، لأنها لا يمكن استرجاعها نهائياً.
+        </div>
+
         <div id="partnerAuthForms">
           <h3 style="margin:0 0 8px">إنشاء حساب شريك</h3>
           <input id="pName" autocomplete="name" placeholder="اسمك الكامل">
           <input id="pPhone" inputmode="tel" autocomplete="tel" placeholder="1. رقم الهاتف الموريتاني (8 أرقام)">
-          <input id="pPassword" type="password" autocomplete="new-password" minlength="10" placeholder="كلمة المرور (10 أحرف على الأقل)">
-          <input id="pPasswordConfirm" type="password" autocomplete="new-password" minlength="10" placeholder="تأكيد كلمة المرور">
+          <div class="fieldWrap">
+            <input id="pPassword" type="password" autocomplete="new-password" minlength="10" placeholder="كلمة المرور (10 أحرف على الأقل)">
+            <button type="button" class="eyeBtn" onclick="togglePassVisibility('pPassword',this)" aria-label="إظهار كلمة المرور">👁</button>
+          </div>
+          <div class="fieldWrap">
+            <input id="pPasswordConfirm" type="password" autocomplete="new-password" minlength="10" placeholder="تأكيد كلمة المرور">
+            <button type="button" class="eyeBtn" onclick="togglePassVisibility('pPasswordConfirm',this)" aria-label="إظهار تأكيد كلمة المرور">👁</button>
+          </div>
         </div>
         <select id="pPayMethod">
           <option value="Bankily">2. طريقة الدفع: بنكيلي (Bankily)</option>
@@ -352,13 +381,41 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
         <p class="meta" style="text-align:center;margin:12px 0 0">هل لديك حساب؟ <button type="button" class="btn btn2" style="width:auto;display:inline-block;margin:0;padding:7px 13px" onclick="togglePartnerAuthMode('login')">تسجيل الدخول</button></p>
       </div>
 
-      <div class="panel hidden" id="partnerLoginForm" style="margin-top:12px">
-        <h3 style="margin:0 0 8px">تسجيل الدخول للشريك</h3>
-        <input id="partnerLoginPhone" inputmode="tel" autocomplete="username" placeholder="رقم الهاتف">
-        <input id="partnerLoginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-        <button class="btn btn2" id="partnerLoginBtn" onclick="loginPartner()">دخول الشريك</button>
-        <p class="meta">لا يوجد استرجاع آلي لكلمة المرور. احتفظ بها في مكان آمن؛ قد يؤدي فقدانها إلى فقدان الدخول للحساب.</p>
-        <p class="meta" style="text-align:center;margin:12px 0 0">ليس لديك حساب؟ <button type="button" class="btn btn2" style="width:auto;display:inline-block;margin:0;padding:7px 13px" onclick="togglePartnerAuthMode('register')">إنشاء حساب</button></p>
+      <!-- نموذج تسجيل الدخول الافتراضي بنفس تصميم الصورة -->
+      <div class="authCard" id="partnerLoginForm">
+        <div class="authIconCircle">👤</div>
+        <h3 class="authTitle">تسجيل دخول</h3>
+        <p class="authSub">مرحباً بعودتك! سجّل الدخول إلى حساب شريكك</p>
+
+        <div class="fieldWrap">
+          <input id="partnerLoginPhone" inputmode="tel" autocomplete="username" placeholder="رقم الهاتف الموريتاني (8 أرقام)">
+        </div>
+
+        <div class="fieldWrap">
+          <input id="partnerLoginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+          <button type="button" class="eyeBtn" onclick="togglePassVisibility('partnerLoginPassword',this)" aria-label="إظهار كلمة المرور">👁</button>
+        </div>
+
+        <div class="authMetaRow">
+          <label class="rememberCheck">
+            <input type="checkbox" id="partnerRememberMe">
+            <span>تذكّرني</span>
+          </label>
+          <a class="forgotLink" href="#forgot" onclick="event.preventDefault();alert('لا يوجد استرجاع آلي لكلمة المرور؛ احتفظ بها في مكان آمن أو تواصل مع الإدارة عبر واتساب إذا فقدتها.')">نسيت كلمة المرور؟</a>
+        </div>
+
+        <button class="btn" id="partnerLoginBtn" onclick="loginPartner()">دخول ←</button>
+
+        <div class="authDivider">أو</div>
+
+        <button type="button" class="createAccountOutlineBtn" onclick="togglePartnerAuthMode('register')">
+          <span>👤+</span>
+          <span>إنشاء حساب شريك &rsaquo;</span>
+        </button>
+
+        <div class="authFooterNote">
+          بالضغط على دخول أنت توافق على <a href="#terms" onclick="event.preventDefault();openTerms()">شروط الاستخدام</a>
+        </div>
       </div>
 
       <div class="partnerLinkCard hidden" id="partnerResultBox">
@@ -441,6 +498,7 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     </div>
     <button type="button" class="btn" id="togglePartnersProgBtn" onclick="togglePartnersProgram()" style="width:auto;padding:9px 14px;margin:0">إيقاف البرنامج</button>
   </div>
+  <input id="adminPartnerSearch" type="search" inputmode="tel" placeholder="🔍 ابحث عن شريك برقم الهاتف (أو الكود)..." oninput="renderPartners()" style="margin-top:10px">
   <div id="partnersList" style="margin-top:10px"><p class="meta">لا يوجد شركاء مسجلون بعد.</p></div>
 </div>
 
@@ -660,6 +718,7 @@ const SHARE_STATS_CACHE_KEY="istajir_share_stats_v1";
 const DRAFT_KEY="istajir_submit_draft_v1";
 const LANG_KEY="istajir_lang_v1";
 const REF_STORAGE_KEY="istajir_ref_code_v1";
+const PARTNER_PHONE_KEY="istajir_partner_phone_v1";
 const FALLBACK_IMG="IMG_2487.png";
 const PARTNER_RATE=0.40;
 const PARTNER_API_BASE="https://istajir-partner-auth.mavtoh24.workers.dev";
@@ -864,6 +923,23 @@ const isBlocked=a=>getStatus(a)!=="active";
 const normalizeTerm=u=>u==="يوم"?"إيجار يومي":u==="أسبوع"?"إيجار أسبوعي":u==="شهر"?"إيجار شهري":(u||"إيجار يومي");
 if($("termsBox"))$("termsBox").textContent=TERMS_TEXT;
 
+/* استرجاع رقم هاتف الشريك فقط عند تفعيل خيار تذكّرني */
+try{
+  const savedPartnerPhone=localStorage.getItem(PARTNER_PHONE_KEY);
+  if(savedPartnerPhone&&$("partnerLoginPhone")){
+    $("partnerLoginPhone").value=savedPartnerPhone;
+    if($("partnerRememberMe"))$("partnerRememberMe").checked=true;
+  }
+}catch{}
+
+window.togglePassVisibility=(inputId,btn)=>{
+  const input=document.getElementById(inputId);
+  if(!input)return;
+  const isPwd=input.type==="password";
+  input.type=isPwd?"text":"password";
+  if(btn)btn.textContent=isPwd?"🙈":"👁";
+};
+
 function estimateImgsBytes(list){return (list||[]).reduce((sum,s)=>sum+String(s||"").length,0)}
 function getListingType(a){
   if(a?.listingType==="rent"||a?.listingType==="sale")return a.listingType;
@@ -944,8 +1020,10 @@ window.openPartnerRegistrationFlow=()=>{
   togglePartnerAuthMode("register");
   const stepsCard=$("partnerStepsCard");
   if(stepsCard)stepsCard.classList.remove("hidden");
-  const phoneInput=$("pPhone");
-  if(phoneInput){phoneInput.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>phoneInput.focus(),220)}
+  const warn=$("partnerSecretWarning");
+  if(warn)warn.scrollIntoView({behavior:"smooth",block:"center"});
+  const nameInput=$("pName");
+  if(nameInput)setTimeout(()=>nameInput.focus(),220);
 };
 
 function syncMarketUI(){
@@ -1066,11 +1144,26 @@ window.loginPartner=async()=>{
   const phone=normalizeMrPhone($("partnerLoginPhone")?.value||""),password=$("partnerLoginPassword")?.value||"";
   if(!phone||!/^222\d{8}$/.test(phone)||!password)return alert("أدخل رقم الهاتف وكلمة المرور.");
   const btn=$("partnerLoginBtn");if(btn){btn.disabled=true;btn.textContent="جارٍ الدخول..."}
-  try{const data=await callPartnerApi("/partner/login",{phone,password});await finishPartnerSession(data);alert("تم تسجيل الدخول.");}
+  try{
+    try{
+      if($("partnerRememberMe")?.checked)localStorage.setItem(PARTNER_PHONE_KEY,phone);
+      else localStorage.removeItem(PARTNER_PHONE_KEY);
+    }catch{}
+    const data=await callPartnerApi("/partner/login",{phone,password});
+    await finishPartnerSession(data);
+    alert("تم تسجيل الدخول.");
+  }
   catch(err){console.error("loginPartner",err);alert(err.message||"تعذر تسجيل الدخول.");}
-  finally{if(btn){btn.disabled=false;btn.textContent="دخول الشريك"}}
+  finally{if(btn){btn.disabled=false;btn.textContent="دخول ←"}}
 };
-window.partnerLogout=async()=>{currentPartner=null;partnerReferrals=[];await signOut(auth);$("partnerDashboard")?.classList.add("hidden");$("partnerAuthForms")?.classList.remove("hidden");show("home")};
+window.partnerLogout=async()=>{
+  currentPartner=null;partnerReferrals=[];
+  await signOut(auth);
+  $("partnerDashboard")?.classList.add("hidden");
+  $("partnerResultBox")?.classList.add("hidden");
+  togglePartnerAuthMode("login");
+  show("home");
+};
 window.copyOwnPartnerLink=async()=>{const value=$("partnerOwnLink")?.value||"";if(!value)return;try{await navigator.clipboard.writeText(value);alert("تم نسخ الرابط.")}catch{prompt("انسخ الرابط:",value)}};
 async function renderPartnerDashboard(){
   if(!currentPartner||!auth.currentUser)return;
@@ -1082,7 +1175,8 @@ async function renderPartnerDashboard(){
   $("partnerPaidTotal").textContent=Number(currentPartner.paidTotalMRU||0).toLocaleString();
   $("partnerOwnCode").textContent=code;$("partnerOwnLink").value=buildPartnerRefLink(code);
   $("partnerDashboard").classList.remove("hidden");
-  $("partnerAuthForms").classList.add("hidden");
+  $("partnerRegisterForm")?.classList.add("hidden");
+  $("partnerLoginForm")?.classList.add("hidden");
   try{
     const qref=query(referralsCol,where("refCode","==",code),orderBy("createdAt","desc"));
     const snap=await getDocs(qref);partnerReferrals=snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -1197,8 +1291,33 @@ function renderPartners(){
   const pendingCount=partners.filter(p=>p.status==="pending").length;
   if($("partnerRequestsCount"))$("partnerRequestsCount").textContent=pendingCount;
   if($("partnerRequestsNotice"))$("partnerRequestsNotice").classList.toggle("hidden",pendingCount===0);
-  if(!partners.length){el.innerHTML="<p class='meta'>لا يوجد شركاء مسجلون بعد.</p>";return}
-  el.innerHTML=partners.map(p=>{
+
+  const rawQuery=($("adminPartnerSearch")?.value||"").trim();
+  const digitsQuery=rawQuery.replace(/\D/g,"");
+  const normalizedQuery=digitsQuery?normalizeMrPhone(digitsQuery)||digitsQuery:"";
+  const textQuery=rawQuery.toLowerCase();
+
+  const filteredPartners=!rawQuery?partners:partners.filter(p=>{
+    const pPhone=String(p.phone||"").replace(/\D/g,"");
+    const pPayPhone=String(p.paymentPhone||"").replace(/\D/g,"");
+    const pCode=String(p.code||p.id||"").toLowerCase();
+    const pName=String(p.name||"").toLowerCase();
+    const matchPhone=digitsQuery&&(
+      pPhone.includes(digitsQuery)||
+      pPayPhone.includes(digitsQuery)||
+      (normalizedQuery&&pPhone.includes(normalizedQuery))
+    );
+    return matchPhone||pCode.includes(textQuery)||pName.includes(textQuery);
+  });
+
+  if(!filteredPartners.length){
+    el.innerHTML=rawQuery
+      ?"<p class='meta'>لا يوجد شريك مطابق لرقم الهاتف أو الكود المدخل.</p>"
+      :"<p class='meta'>لا يوجد شركاء مسجلون بعد.</p>";
+    return;
+  }
+
+  el.innerHTML=filteredPartners.map(p=>{
     const partnerKey=esc(p.id||p.code||"");
     const code=sanitizeRefCode(p.code||p.id);
     const approvedCount=referrals.filter(r=>sanitizeRefCode(r.refCode)===code).length;
