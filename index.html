@@ -23,6 +23,10 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .regionBar{background:#232f3e;color:#fff;padding:8px 14px;border-bottom:1px solid #37475a;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800}
 .regionBar select{margin:0;padding:6px 10px;border-radius:10px;border:1px solid #485769;background:#131921;color:#fff;font-size:13px;font-weight:800;width:auto;flex:1}
 
+.marketSwitcher{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.marketTab{border:1px solid #d5d9d9;background:#fff;color:#131921;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:900;cursor:pointer;box-shadow:0 2px 6px rgba(19,25,33,.06)}
+.marketTab.on{background:#131921;color:#ff9900;border-color:#ff9900}
+
 .searchBarBox{background:#131921;padding:0 14px 12px;margin:0 -14px 10px;border-bottom-left-radius:18px;border-bottom-right-radius:18px}
 .searchWrap{display:flex;align-items:stretch;background:#fff;border:2px solid #ff9900;border-radius:14px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.16)}
 .search{flex:1;width:100%;padding:12px 14px;border:0;font-size:15px;margin:0;background:#fff;color:#131921;outline:none}
@@ -70,7 +74,7 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .pricePill{background:#131921;color:#fff;font-weight:900;font-size:12.5px;padding:4px 10px;border-radius:9px}
 .reservedPill{background:#334155;color:#e2e8f0;font-weight:900;font-size:11.5px;padding:4px 10px;border-radius:9px}
 .termPill{background:#dc2626;color:#fff;border:1px solid #b91c1c;font-weight:900;font-size:11px;padding:4px 9px;border-radius:9px}
-.salePill{background:#ff9900;color:#131921;font-weight:900;font-size:11px;padding:4px 9px;border-radius:9px}
+.salePill{background:#ff9900;color:#131921;font-weight:900;font-size:11px;padding:4px 9px;border-radius:999px}
 .condPill{display:inline-block;margin-top:6px;font-weight:900;font-size:11px;padding:3px 9px;border-radius:999px}
 .condUsed{background:#fef3c7;color:#78350f;border:1px solid #f59e0b}
 .condNew{background:#e0f2fe;color:#075985;border:1px solid #38bdf8}
@@ -81,6 +85,12 @@ header{position:sticky;top:0;background:#131921;border-bottom:1px solid #232f3e;
 .partnerHero{background:linear-gradient(135deg,#131921,#232f3e);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px;border-bottom:3px solid #ff9900}
 .partnerHero h2{margin:0 0 6px;font-size:20px;color:#ff9900}
 .partnerHero p{margin:0;font-size:13.5px;line-height:1.8;color:#e5e7eb}
+.partnerRedTerms{background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;border-radius:12px;padding:9px 12px;margin-top:10px;font-size:12.5px;font-weight:900;line-height:1.6}
+.partnerAccountPrompt{background:#fff;border:1px solid #d5d9d9;border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.partnerAccountPrompt b{font-size:14px;color:#131921}
+.partnerOpenBtn{border:0;background:#ff9900;color:#131921;border-radius:11px;padding:9px 14px;font-weight:900;font-size:13px;cursor:pointer}
+.partnerStepsCard{background:#fffdf7;border:1px solid #f59e0b;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.partnerStepsCard ol{margin:6px 0 0;padding-right:18px;font-size:13px;line-height:1.8;color:#131921;font-weight:700}
 .partnerGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .partnerStat{background:#fff;border:1px solid #d5d9d9;border-radius:14px;padding:12px;text-align:center}
 .partnerStat b{display:block;font-size:18px;color:#131921}
@@ -226,6 +236,11 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </div>
 
 <main class="wrap" id="homeView">
+<div class="marketSwitcher" role="tablist" aria-label="اختيار السوق">
+  <button type="button" class="marketTab on" id="tabRentMarket" onclick="switchMarket('rent')">🏷️ سوق الإيجار – ISTAJIR</button>
+  <button type="button" class="marketTab" id="tabUsedMarket" onclick="switchMarket('used')">♻️ سوق المستعمل</button>
+</div>
+
 <div class="searchBarBox">
   <div class="searchWrap">
     <input class="search" id="q" placeholder="ابحث عن غايتك... سيارة، دار، ملحفة، جلسة مستعملة" oninput="render()">
@@ -235,18 +250,18 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 
 <div class="cats" id="cats"></div>
 
-<div class="quickShelf">
-  <div class="shelfCard" onclick="setCat('سيارات')"><b>🚗 سيارات</b><small>تأجير يومي</small></div>
-  <div class="shelfCard" onclick="setCat('منازل وشقق')"><b>🏠 منازل</b><small>شقق وفيلات</small></div>
-  <div class="shelfCard" onclick="setCat('مستعمل')"><b>♻️ مستعمل</b><small>جلسات وملابس</small></div>
+<div class="quickShelf" id="quickShelf">
+  <div class="shelfCard" onclick="switchMarket('rent');setCat('سيارات')"><b>🚗 سيارات</b><small>تأجير يومي</small></div>
+  <div class="shelfCard" onclick="switchMarket('rent');setCat('منازل وشقق')"><b>🏠 منازل</b><small>شقق وفيلات</small></div>
+  <div class="shelfCard" onclick="switchMarket('used')"><b>♻️ مستعمل</b><small>جلسات وملابس</small></div>
 </div>
 
-<div class="banner" id="promoBanner" onclick="openSubmitForm('rental','',true)">
+<div class="banner" id="promoBanner" onclick="openMarketSubmitForm()">
   <img id="bannerImg" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop" alt="">
   <div class="bannerContent">
     <div class="bannerTop">
       <span class="bannerPill" id="bannerTag">سيارة وفيلا</span>
-      <span class="bannerUsedAsk" data-i18n="usedAsk">هل عندك شي مســـتعـمل؟</span>
+      <span class="bannerUsedAsk" id="bannerMarketAsk" data-i18n="usedAsk">هل عندك شي مســـتعـمل؟</span>
     </div>
     <b id="bannerTitle">ابدأ بالتأجير وحقق دخلاً</b>
     <small id="bannerSub">إعلان ممول • عمولة شركاء 40%</small>
@@ -258,8 +273,8 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 </div>
 
 <div class="sectionHead">
-  <h3 id="listTitle">ســوق — تأجير وبيع المستعمل ✨</h3>
-  <span class="sectionTag">AMAZON STYLE</span>
+  <h3 id="listTitle">سوق الإيجار – ISTAJIR ✨</h3>
+  <span class="sectionTag" id="marketBadge">RENT MARKET</span>
 </div>
 <div class="grid" id="grid"></div>
 </main>
@@ -270,6 +285,9 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
     <p data-i18n="partnerPitch">
       اجلب أي شخص ينشر إعلاناً مدفوعاً في ISTAJIR واكسب عمولة 40% ثابتة على كل إعلان معتمد. بدون رأس مال، بدون دوام.
     </p>
+    <div class="partnerRedTerms">
+      ⚠️ شروط الانضمام: تُحتسب العمولة (40%) على الإعلانات المدفوعة والمعتمدة فقط، وتبقى الإحالة مرتبطة بالشريك الأول عند عودة العميل، ولا تُقبل الحسابات المخالفة.
+    </div>
   </div>
 
   <div class="waNote hidden" id="partnersPausedNote">
@@ -283,29 +301,54 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
       <div class="partnerStat"><b>60 أوقية</b><small>40% من مستعمل (150)</small></div>
     </div>
 
+    <div class="partnerAccountPrompt">
+      <b>هل لديك حساب شريك؟</b>
+      <button type="button" class="partnerOpenBtn" onclick="openPartnerRegistrationFlow()">فتح حساب شريك</button>
+    </div>
+
+    <div class="partnerStepsCard hidden" id="partnerStepsCard">
+      <b style="color:#131921;font-size:13.5px">خطوات فتح حساب شريك:</b>
+      <ol>
+        <li>إدخال رقم الهاتف الموريتاني.</li>
+        <li>اختيار تطبيق الدفع الذي يستخدمه الشريك (بنكيلي، مصرفي، السداد، أو غيرها).</li>
+        <li>عرض شروط الانضمام قبل إكمال التسجيل والموافقة عليها.</li>
+      </ol>
+    </div>
+
     <div class="panel">
       <h3 style="margin:0 0 8px">انضم كشريك — يتم توليد كودك تلقائياً</h3>
       <div id="partnerRegisterForm">
         <div id="partnerAuthForms">
           <h3 style="margin:0 0 8px">إنشاء حساب شريك</h3>
           <input id="pName" autocomplete="name" placeholder="اسمك الكامل">
-          <input id="pPhone" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف الموريتاني (8 أرقام)">
+          <input id="pPhone" inputmode="tel" autocomplete="tel" placeholder="1. رقم الهاتف الموريتاني (8 أرقام)">
           <input id="pPassword" type="password" autocomplete="new-password" minlength="10" placeholder="كلمة المرور (10 أحرف على الأقل)">
           <input id="pPasswordConfirm" type="password" autocomplete="new-password" minlength="10" placeholder="تأكيد كلمة المرور">
         </div>
         <select id="pPayMethod">
-          <option value="Bankily">طريقة الدفع: بنكيلي (Bankily)</option>
-          <option value="Masrivi">طريقة الدفع: مصرفي (Masrivi)</option>
-          <option value="Sedad">طريقة الدفع: سداد (Sedad)</option>
-          <option value="Click">طريقة الدفع: كليك (Click)</option>
-          <option value="BimBank">طريقة الدفع: بيم بنك (BimBank)</option>
+          <option value="Bankily">2. طريقة الدفع: بنكيلي (Bankily)</option>
+          <option value="Masrivi">2. طريقة الدفع: مصرفي (Masrivi)</option>
+          <option value="Sedad">2. طريقة الدفع: سداد (Sedad)</option>
+          <option value="Click">2. طريقة الدفع: كليك (Click)</option>
+          <option value="BimBank">2. طريقة الدفع: بيم بنك (BimBank)</option>
         </select>
         <input id="pPayPhone" placeholder="رقم حساب الدفع (اتركه فارغاً إذا كان نفس رقم الواتساب)">
+
+        <div class="termsBox" style="max-height:190px;margin:8px 0;font-size:12.5px;line-height:1.8">
+3. شروط الانضمام للشركاء (40%):
+1. يحصل الشريك على العمولة المحددة مقابل كل إعلان مدفوع ومعتمد يأتي عن طريقه.
+2. إذا أحال الشريك شخصاً إلى المنصة، ثم عاد ذلك الشخص مستقبلاً لنشر إعلان مدفوع آخر، يستمر الشريك في الحصول على العمولة المستحقة عن ذلك الإعلان أيضاً.
+3. تبقى الإحالة مرتبطة بالشريك الذي جلب العميل أول مرة، ولا تضيع عند عودة العميل لاحقاً.
+4. لا تُحتسب العمولة إلا بعد دفع قيمة الإعلان واعتماده من الإدارة.
+5. لا يحق للشريك التلاعب بالإحالات أو المطالبة بعمولات عن إعلانات غير مدفوعة أو غير معتمدة.
+6. منصة ISTAJIR وسيط إعلاني فقط، ولا تتحمل مسؤولية الاتفاقات أو التعاملات المالية أو النزاعات التي تتم بين أصحاب الإعلانات والعملاء.
+7. يلتزم الشريك بالقوانين وشروط استخدام المنصة، وللإدارة حق مراجعة الإحالات وإيقاف الحسابات المخالفة.
+        </div>
 
         <label class="agreeTermsRow">
           <input type="checkbox" id="pAgreeTerms">
           <span>
-            أوافق على <a href="#terms" onclick="event.preventDefault();openTerms()">شروط المنصة وبرنامج الشركاء (40%)</a>، وألتزم بنشر فيديو تيك توك (1,000+ مشاهدة) برابطي وكودي بعد التسجيل.
+            أوافق على <a href="#terms" onclick="event.preventDefault();openTerms()">شروط الانضمام للشركاء والمنصة (40%)</a>، وألتزم بنشر فيديو تيك توك (1,000+ مشاهدة) برابطي وكودي بعد التسجيل.
           </span>
         </label>
 
@@ -552,14 +595,14 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
   </div>
 </div>
 
-<div class="float" onclick="openSubmitForm('rental','',true)">
-  <span data-i18n="usedAsk">هل عندك شي مســـتعـمل؟</span>
+<div class="float" id="bottomMarketBar" onclick="openMarketSubmitForm()">
+  <span id="bottomMarketText">هل لديك شيء تريد تأجيره اليوم؟</span>
   <small data-i18n="floatSub">إعلان ممول</small>
 </div>
 
 <nav>
-<button id="navHome" class="on" onclick="show('home')" ondblclick="refreshMarketScreen()">🛍️<span data-i18n="navHome">ســوق</span></button>
-<button onclick="show('home');document.getElementById('q').focus()">🔍<span data-i18n="navBrowse">تصفح</span></button>
+<button id="navHome" class="on" onclick="switchMarket('rent')" ondblclick="refreshMarketScreen()">🏷️<span data-i18n="navHome">سوق الإيجار</span></button>
+<button id="navUsed" onclick="switchMarket('used')">♻️<span data-i18n="navBrowse">سوق المستعمل</span></button>
 <button id="installBtn" onclick="installApp()">📲<span data-i18n="navInstall">تثبيت</span></button>
 <button id="navPartners" onclick="show('partners')">🤝<span data-i18n="navPartners">شريك 40%</span></button>
 <button onclick="openTerms()">📄<span data-i18n="navTerms">شروط</span></button>
@@ -578,10 +621,7 @@ window.closeSplash = function () {
     var v = document.getElementById(id);
     if (v) v.classList.toggle("hidden", id !== "homeView");
   });
-  var navHome = document.getElementById("navHome");
-  var navPartners = document.getElementById("navPartners");
-  if (navHome) navHome.classList.add("on");
-  if (navPartners) navPartners.classList.remove("on");
+  if (typeof window.switchMarket === "function") window.switchMarket("rent");
   window.scrollTo(0, 0);
 };
 
@@ -656,13 +696,6 @@ function getAdFeeByCategory(category,listingType){
 }
 function calcPartnerCommission(fee){return Number((Number(fee||0)*PARTNER_RATE).toFixed(2))}
 function sanitizeRefCode(raw){return String(raw||"").trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,18)}
-function generateAutoPartnerCode(phone){
-  const tail=String(phone||"").replace(/\D/g,"").slice(-4)||"0000";
-  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let rand="";
-  for(let i=0;i<4;i++)rand+=chars[Math.floor(Math.random()*chars.length)];
-  return `PTR${tail}${rand}`;
-}
 
 (function captureUrlRef(){
   try{
@@ -704,8 +737,9 @@ const I18N={
   ar:{
     dir:"rtl",toggle:"FR",logoSub:"استأجر • مستعمل",termsBtn:"شروط",regionLabel:"📍 المنطقة:",
     allDistricts:"كل المناطق",searchPh:"ابحث عن غايتك... سيارة، دار، ملحفة، جلسة مستعملة",
-    usedAsk:"هل عندك شي مســـتعـمل؟",bannerCta:"اعرض الآن ←",bannerLoc:"📍 إعلان ممول",
-    listTitle:"ســوق — تأجير وبيع المستعمل ✨",listUsedTitle:"الأشياء المستعملة — غسالات، أفرشة وطاولات ♻️",
+    usedAsk:"هل عندك شي مســـتعـمل؟",rentAsk:"هل لديك شيء تريد تأجيره اليوم؟",sellUsedAsk:"هل لديك شيء مستعمل تريد بيعه؟",
+    bannerCta:"اعرض الآن ←",bannerLoc:"📍 إعلان ممول",
+    listTitle:"سوق الإيجار – ISTAJIR ✨",listUsedTitle:"سوق المستعمل — بيع وشراء السلع ♻️",
     currency:"أوقية",saleBadge:"للبيع",condUsed:"مستعمل",condNew:"جديد",condUnused:"غير مستعمل",
     termsTitle:"شروط وأحكام منصة ISTAJIR",reportLink:"إبلاغ",backBtn:"رجوع",
     reportTitle:"إرسال بلاغ",reportSub:"إذا واجهت إعلاناً مخالفاً أو بيانات غير صحيحة، اكتب التفاصيل أدناه وسيتم مراجعتها.",
@@ -719,11 +753,11 @@ const I18N={
     errNeedPrice:"يجب إدخال المبلغ بالأوقية أولاً.",
     errNeedTitle:"اكتب عنوان الإعلان (3 أحرف على الأقل).",
     errNeedTerms:"يرجى الموافقة على شروط المنصة أولاً.",
-    agreeTerms:'أقرّ أنني قرأت <a href="#terms" onclick="event.preventDefault();closeSubmitM();openTerms()">شروط وأحكام المنصة</a> وأوافق عليها.',
+    agreeTerms:'أقرّ أنني قرأت <a href="#terms" onclick="event.preventDefault();closeSubmitM();openTerms()">شروط وأحكام المنصة</a> وأوافق عليها (بما في ذلك عدم استرداد رسوم الاشتراك).',
     waNote:"يُرجى الرد بسرعة على أي طلب يصلك من المشتري وإرفاق صور واضحة للمنتج. يتم حفظ الصور والطلب داخل الإدارة للمراجعة وإرسال ملخص الاستمارة إلى واتساب الإدارة.",
     sendWa:"إرسال عبر واتساب المنصة",copySummary:"نسخ ملخص الاستمارة",cancelBtn:"إلغاء",
     installTitle:"تثبيت منصة ISTAJIR",doneBtn:"تم",floatSub:"إعلان ممول",
-    navHome:"ســوق",navBrowse:"تصفح",navInstall:"تثبيت",navPartners:"شريك 40%",navTerms:"شروط",
+    navHome:"سوق الإيجار",navBrowse:"سوق المستعمل",navInstall:"تثبيت",navPartners:"شريك 40%",navTerms:"شروط",
     splashBadge:"ISTAJIR • تأجير وبيع المستعمل لكل الموريتانيين",
     splashH1:"سوق متكامل للتأجير<br>وبيع الأشياء المستعملة",
     splashSub:"منصة وطنية واسعة يزورها الموريتانيون باستمرار لاستئجار السيارات والمنازل وبيع وشراء الأشياء المستعملة (ملابس، جلسات، أجهزة، وغيرها).",
@@ -742,8 +776,9 @@ const I18N={
   fr:{
     dir:"ltr",toggle:"عربي",logoSub:"Location • Occasion",termsBtn:"Conditions",regionLabel:"📍 Zone :",
     allDistricts:"Toutes les zones",searchPh:"Rechercher... voiture, maison, meuble, occasion",
-    usedAsk:"Avez-vous un article d'occasion ?",bannerCta:"Publier →",bannerLoc:"📍 Sponsorisé",
-    listTitle:"Marché — Location & Occasion ✨",listUsedTitle:"Articles d'occasion — machines, matelas & tables ♻️",
+    usedAsk:"Avez-vous un article d'occasion ?",rentAsk:"Avez-vous quelque chose à louer aujourd'hui ?",sellUsedAsk:"Avez-vous un article d'occasion à vendre ?",
+    bannerCta:"Publier →",bannerLoc:"📍 Sponsorisé",
+    listTitle:"Marché de location – ISTAJIR ✨",listUsedTitle:"Marché d'occasion — Achat & Vente ♻️",
     currency:"MRU",saleBadge:"À vendre",condUsed:"Occasion",condNew:"Neuf",condUnused:"Jamais utilisé",
     termsTitle:"Conditions générales ISTAJIR",reportLink:"Signaler",backBtn:"Retour",
     reportTitle:"Envoyer un signalement",reportSub:"Si vous constatez une annonce non conforme, précisez les détails ci-dessous.",
@@ -761,7 +796,7 @@ const I18N={
     waNote:"Veuillez répondre rapidement aux acheteurs et joindre des photos claires du produit.",
     sendWa:"Envoyer via WhatsApp ISTAJIR",copySummary:"Copier le résumé",cancelBtn:"Annuler",
     installTitle:"Installer ISTAJIR",doneBtn:"OK",floatSub:"Sponsorisé",
-    navHome:"Marché",navBrowse:"Explorer",navInstall:"Installer",navPartners:"Partenaire 40%",navTerms:"Conditions",
+    navHome:"Location",navBrowse:"Occasion",navInstall:"Installer",navPartners:"Partenaire 40%",navTerms:"Conditions",
     splashBadge:"ISTAJIR • Location & Occasion en Mauritanie",
     splashH1:"Marché complet de location<br>et d'articles d'occasion",
     splashSub:"Plateforme nationale visitée chaque jour pour louer voitures et logements ou vendre/acheter de l'occasion.",
@@ -797,8 +832,14 @@ const TERMS_TEXT=[
 "يتحمل المعلن مسؤولية الرد السريع على أي طلب من المشتري، وإرفاق صور واضحة للمنتج، وصحة البيانات.",
 "3. رسوم النشر وعدم الاسترداد",
 "المنازل والشقق: 500 أوقية • المستعمل: 150 أوقية • الملابس والأجهزة وباقي التصنيفات: 200 أوقية. الرسوم غير قابلة للاسترداد بعد الاعتماد.",
-"4. برنامج شركاء ISTAJIR (40%)",
-"عمولة 40% ثابتة على كل معلن مدفوع (60 / 80 / 200 أوقية). بعد التسجيل واختيار طريقة الدفع، يجب نشر فيديو تيك توك (1,000+ مشاهدة) بالرابط والكود وإرساله على واتساب الإدارة للقبول الفوري."
+"4. شروط الانضمام للشركاء (40%)",
+"1. يحصل الشريك على العمولة المحددة مقابل كل إعلان مدفوع ومعتمد يأتي عن طريقه.",
+"2. إذا أحال الشريك شخصاً إلى المنصة، ثم عاد ذلك الشخص مستقبلاً لنشر إعلان مدفوع آخر، يستمر الشريك في الحصول على العمولة المستحقة عن ذلك الإعلان أيضاً.",
+"3. تبقى الإحالة مرتبطة بالشريك الذي جلب العميل أول مرة، ولا تضيع عند عودة العميل لاحقاً.",
+"4. لا تُحتسب العمولة إلا بعد دفع قيمة الإعلان واعتماده من الإدارة.",
+"5. لا يحق للشريك التلاعب بالإحالات أو المطالبة بعمولات عن إعلانات غير مدفوعة أو غير معتمدة.",
+"6. منصة ISTAJIR وسيط إعلاني فقط، ولا تتحمل مسؤولية الاتفاقات أو التعاملات المالية أو النزاعات التي تتم بين أصحاب الإعلانات والعملاء.",
+"7. يلتزم الشريك بالقوانين وشروط استخدام المنصة، وللإدارة حق مراجعة الإحالات وإيقاف الحسابات المخالفة."
 ].join("\n\n");
 
 const app=initializeApp({apiKey:"AIzaSyB1WljfUZYimFkakMk8Lau1w495qvU7ZJs",authDomain:"khidmati-393ac.firebaseapp.com",projectId:"khidmati-393ac",storageBucket:"khidmati-393ac.firebasestorage.app",messagingSenderId:"855443179987",appId:"1:855443179987:web:74ebdcb2be38b880520726"});
@@ -807,13 +848,14 @@ const demoDoc=doc(db,"settings","demoAds"),partnerProgDoc=doc(db,"settings","par
 const persistenceReady=setPersistence(auth,inMemoryPersistence).catch(()=>{});
 
 const CATS=[["الكل","⊞"],["مستعمل","♻️"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["ملابس","👗"],["أثاث","🛋️"],["معدات","⚙️"],["أجهزة","📱"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
+const RENT_CATS=[["الكل","⊞"],["سيارات","🚗"],["منازل وشقق","🏠"],["خدمات","🧰"],["معدات","⚙️"],["معدات مناسبات","⛺"],["دراجات","🚲"],["أخرى","📦"]];
+const USED_CATS=[["الكل","⊞"],["مستعمل","♻️"],["ملابس","👗"],["أثاث","🛋️"],["أجهزة","📱"],["أخرى","📦"]];
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","دراعة":"ملابس","حفلة":"مناسبات","عرس":"مناسبات","جلسة":"مستعمل","مستعمل":"مستعمل","غسالة":"مستعمل","أفرشة":"مستعمل","طاولة":"مستعمل"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],liveAdsCache=[],demoAdsCache=[],demoAdsOpen=false,submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
+let ads=[],liveAdsCache=[],demoAdsCache=[],demoAdsOpen=false,submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,marketMode="rent",cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
 let shareStats={total:0,fb:0,invite:0,waVideo:0};
 let partnersProgramEnabled=true;
-let lastPartnerDraft=null;
 let isRegisteringPartner=false;
 const approvingPartnerIds=new Set();
 const suspendingPartnerIds=new Set();
@@ -903,6 +945,40 @@ function findPartnerByIdOrCode(id){
   return partners.find(p=>String(p.id||"")===partnerId||(normalizedKey&&sanitizeRefCode(p.code||"")===normalizedKey))||null;
 }
 
+window.openPartnerRegistrationFlow=()=>{
+  togglePartnerAuthMode("register");
+  const stepsCard=$("partnerStepsCard");
+  if(stepsCard)stepsCard.classList.remove("hidden");
+  const phoneInput=$("pPhone");
+  if(phoneInput){phoneInput.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>phoneInput.focus(),220)}
+};
+
+function syncMarketUI(){
+  const isUsed=marketMode==="used";
+  const t=T();
+  $("tabRentMarket")?.classList.toggle("on",!isUsed);
+  $("tabUsedMarket")?.classList.toggle("on",isUsed);
+  $("navHome")?.classList.toggle("on",!$("homeView").classList.contains("hidden")&&!isUsed);
+  $("navUsed")?.classList.toggle("on",!$("homeView").classList.contains("hidden")&&isUsed);
+  if($("marketBadge"))$("marketBadge").textContent=isUsed?"USED MARKET":"RENT MARKET";
+  if($("bottomMarketText"))$("bottomMarketText").textContent=isUsed?t.sellUsedAsk:t.rentAsk;
+  if($("bannerMarketAsk"))$("bannerMarketAsk").textContent=isUsed?t.sellUsedAsk:t.rentAsk;
+}
+
+window.switchMarket=(mode)=>{
+  marketMode=mode==="used"?"used":"rent";
+  cat="الكل";
+  show("home");
+  drawCats();
+  syncMarketUI();
+  render();
+};
+
+window.openMarketSubmitForm=()=>{
+  if(marketMode==="used")openSubmitForm("sale","",true);
+  else openSubmitForm("rental","",false);
+};
+
 function applyCustomerLang(){
   const t=T(),isAdminVisible=isAdminAuthed&&!$("adminView").classList.contains("hidden");
   document.documentElement.lang=lang;document.documentElement.dir=isAdminVisible?"rtl":t.dir;
@@ -910,10 +986,10 @@ function applyCustomerLang(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(t[k]&&typeof t[k]==="string"){if(k==="agreeTerms"||k==="splashH1")el.innerHTML=t[k];else el.textContent=t[k]}});
   if($("district"))$("district").options[0].textContent=t.allDistricts;
   if($("q"))$("q").placeholder=t.searchPh;
-  drawCats();updateInvoiceUI();renderSubThumbs();render();applyPartnersProgramUI();
+  drawCats();syncMarketUI();updateInvoiceUI();renderSubThumbs();render();applyPartnersProgramUI();
 }
 window.toggleLang=()=>{lang=lang==="ar"?"fr":"ar";localStorage.setItem(LANG_KEY,lang);applyCustomerLang()};
-window.refreshMarketScreen=()=>{show("home");render();scrollTo({top:0,behavior:"smooth"})};
+window.refreshMarketScreen=()=>{switchMarket("rent");scrollTo({top:0,behavior:"smooth"})};
 
 async function withTimeout(promise,ms=8000){let timer;const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("firestore-timeout")),ms)});try{return await Promise.race([promise,timeout])}finally{clearTimeout(timer)}}
 
@@ -1042,9 +1118,11 @@ function updateInvoiceUI(){
   if($("invFeeText"))$("invFeeText").textContent=`${fee} ${T().currency}`;
 }
 window.openSubmitForm=(type="rental",prefillTitle="",preferUsed=false)=>{
-  $("subCat").innerHTML=`<option value="" selected disabled>${lang==="fr"?"Choisissez le type de produit":"اختر نوع المنتج لعرض الفاتورة"}</option>`+CATS.slice(1).map(c=>`<option value="${esc(c[0])}">${esc(T().cats[c[0]]||c[0])}</option>`).join("");
+  const isSale=type==="sale"||preferUsed;
+  const optionCats=isSale?USED_CATS.slice(1):RENT_CATS.slice(1);
+  $("subCat").innerHTML=`<option value="" selected disabled>${lang==="fr"?"Choisissez le type de produit":"اختر نوع المنتج لعرض الفاتورة"}</option>`+optionCats.map(c=>`<option value="${esc(c[0])}">${esc(T().cats[c[0]]||c[0])}</option>`).join("");
   subImgs=[];renderSubThumbs();["subTitle","subDistrict","subPrice","subPhone","subDesc"].forEach(id=>$(id).value="");
-  $("subRefCode").value=getSavedRefCode();$("subListingType").value=type==="sale"?"sale":"rent";$("subCondition").value=preferUsed?"used":"unused";
+  $("subRefCode").value=getSavedRefCode();$("subListingType").value=isSale?"sale":"rent";$("subCondition").value=preferUsed?"used":(isSale?"new":"unused");
   userPickedProductType=false;if(prefillTitle)$("subTitle").value=prefillTitle;if($("subAgreeTerms"))$("subAgreeTerms").checked=false;showFormError("");updateInvoiceUI();$("submitM").style.display="block";
 };
 window.closeSubmitM=()=>{$("submitM").style.display="none"};
@@ -1231,8 +1309,8 @@ function setSlide(){const x=slides[si];$("bannerTag").textContent=x.tag;$("banne
 setSlide();setInterval(setSlide,4000);
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstallPrompt=e});
 window.installApp=async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt=null;return}$("installM").style.display="block"};
-function saveReturnState(){localStorage.setItem("istajir_return",JSON.stringify({cat,district:$("district").value,q:$("q").value}))}
-function restoreReturnState(){if(restoredOnce)return;restoredOnce=true;let s=null;try{s=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{};if(s){cat=s.cat||"الكل";if(s.district)$("district").value=s.district;if(typeof s.q==="string")$("q").value=s.q;applyCustomerLang()}}
+function saveReturnState(){localStorage.setItem("istajir_return",JSON.stringify({marketMode,cat,district:$("district").value,q:$("q").value}))}
+function restoreReturnState(){if(restoredOnce)return;restoredOnce=true;let s=null;try{s=JSON.parse(localStorage.getItem("istajir_return")||"null")}catch{};if(s){marketMode=s.marketMode==="used"?"used":"rent";cat=s.cat||"الكل";if(s.district)$("district").value=s.district;if(typeof s.q==="string")$("q").value=s.q;applyCustomerLang()}}
 window.closeDetailM=()=>{currentAdId=null;$("detailM").style.display="none"};
 
 function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%1000000;return h}
@@ -1243,7 +1321,11 @@ function savePeak(key,val){const next=Math.max(Number(peakViewsMap[key]||0),Numb
 function getDisplayViews(a,prefix="ad"){const key=prefix+"_"+String(a.id||"istajir"),real=Number(a.views||0),savedPeak=Number(peakViewsMap[key]||0),cap=getTierCap(key,a.viewCap),elapsed=Math.max(0,Date.now()-createdMs(a));const simVal=elapsed<MINUTE?0:Math.min(cap,125+(hashStr(key+"_m5")%35)+Math.min(Math.floor(elapsed/STEP_MS)*STEP_GAIN,Math.floor(Math.max(1,elapsed/HOUR)*MAX_HOURLY_GAIN)));return Math.min(Math.max(cap,real),savePeak(key,Math.max(savedPeak,real+simVal)))}
 const byNewest=(a,b)=>createdMs(b)-createdMs(a);
 
-function drawCats(){$("cats").innerHTML=CATS.map(c=>`<div class="cat ${c[0]==cat?'on':''}" onclick="setCat('${esc(c[0])}')"><div>${c[1]}</div>${esc(T().cats[c[0]]||c[0])}</div>`).join("")}
+function drawCats(){
+  const activeCats=marketMode==="used"?USED_CATS:RENT_CATS;
+  if(!activeCats.some(c=>c[0]===cat))cat="الكل";
+  $("cats").innerHTML=activeCats.map(c=>`<div class="cat ${c[0]==cat?'on':''}" onclick="setCat('${esc(c[0])}')"><div>${c[1]}</div>${esc(T().cats[c[0]]||c[0])}</div>`).join("");
+}
 drawCats();$("fCat").innerHTML=CATS.slice(1).map(c=>`<option>${esc(c[0])}</option>`).join("");
 window.setCat=x=>{cat=x;drawCats();render()};
 
@@ -1255,8 +1337,15 @@ function renderPriceOrReserved(a,blocked){const p=Number(a.price||0);if(blocked|
 window.render=()=>{
   let t=$("q").value.trim();for(let k in SYN)if(t.includes(k))t=SYN[k];
   let d=$("district").value;
-  let list=ads.filter(a=>!expired(a)&&(cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t))).sort(byNewest);
-  $("listTitle").textContent=cat==="مستعمل"?T().listUsedTitle:T().listTitle;
+  let list=ads.filter(a=>{
+    if(expired(a))return false;
+    const isRentAd=getListingType(a)==="rent";
+    if(marketMode==="rent"&&!isRentAd)return false;
+    if(marketMode==="used"&&isRentAd)return false;
+    return (cat=="الكل"||a.category==cat)&&(d=="الكل"||a.district==d)&&(!t||(a.title+" "+(a.desc||"")+" "+(a.category||"")).includes(t));
+  }).sort(byNewest);
+  $("listTitle").textContent=marketMode==="used"?T().listUsedTitle:T().listTitle;
+  syncMarketUI();
   $("grid").innerHTML=list.map(a=>{
     const st=getStatus(a),blocked=isBlocked(a),img=(a.imgs&&a.imgs[0])||FALLBACK_IMG,shownViews=getDisplayViews(a,"ad");
     return `<div class="card" onclick="openAd('${esc(a.id)}')"><div class="imgw"><img class="${a.isDemo?'demoImg':''}" src="${esc(img)}" onerror="this.src='${FALLBACK_IMG}'"><span class="views">👁 ${shownViews.toLocaleString()}</span>${isNewAd(a)?'<span class="newBadge">NEW</span>':''}<button class="heart ${favs.includes(a.id)?'on':''}" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')">${favs.includes(a.id)?'♥':'♡'}</button></div><div class="b"><div class="adTitle">${esc(a.title)}</div><span class="meta">${esc(a.district||"")}${blocked?" • "+(T().status[st]||STATUS_LABELS[st]):""}</span><div class="priceRow">${renderPriceOrReserved(a,blocked)}${renderBadgePill(a)}</div>${renderConditionBadge(a)}<button class="wa ${blocked?'off':''}" onclick="event.stopPropagation();waAd('${esc(a.id)}')">${WA_ICON_SVG}</button></div></div>`;
@@ -1268,7 +1357,10 @@ window.show=v=>{
   if(v==="admin"&&(!isAdminAuthed||!auth.currentUser))v="home";
   ["home","partners","terms","report","admin"].forEach(x=>$(x+"View").classList.toggle("hidden",x!=v));
   document.documentElement.dir=v==="admin"?"rtl":T().dir;
-  $("navHome").classList.toggle("on",v==="home");$("navPartners").classList.toggle("on",v==="partners");
+  $("navHome").classList.toggle("on",v==="home"&&marketMode==="rent");
+  $("navUsed").classList.toggle("on",v==="home"&&marketMode==="used");
+  $("navPartners").classList.toggle("on",v==="partners");
+  if($("bottomMarketBar"))$("bottomMarketBar").classList.toggle("hidden",v!=="home");
   if(v==="admin"&&isAdminAuthed){renderPartners();renderSubmissions();renderReferrals();renderShareStatsAdmin();applyPartnersProgramUI()}
   scrollTo(0,0);
 };
