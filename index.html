@@ -173,10 +173,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #d5d
 .splashStep b{display:block;font-size:15px;color:#ff9900;margin-bottom:4px}
 .splashStep small{display:block;font-size:13px;color:#cbd5e1;line-height:1.7}
 
-.cropStage{position:relative;width:100%;max-height:300px;overflow:hidden;border-radius:14px;background:#111827;margin:8px 0}
-.cropStage img{width:100%;display:block;max-height:300px;object-fit:contain}
-.cropGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-
 @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.partnerGrid{grid-template-columns:1fr}.bannerContent{max-width:64%}.banner b{font-size:17.5px}.splashH1{font-size:25px}}
 </style></head><body>
 
@@ -666,7 +662,6 @@ const LANG_KEY="istajir_lang_v1";
 const REF_STORAGE_KEY="istajir_ref_code_v1";
 const FALLBACK_IMG="IMG_2487.png";
 const PARTNER_RATE=0.40;
-// ضع عنوان Cloudflare Worker بعد نشره؛ لا تضع أسراراً هنا.
 const PARTNER_API_BASE="https://istajir-partner-auth.mavtoh24.workers.dev";
 let currentPartner=null,partnerReferrals=[];
 
@@ -853,7 +848,7 @@ const USED_CATS=[["الكل","⊞"],["مستعمل","♻️"],["ملابس","�
 const SYN={"وتة":"سيارات","سيارة":"سيارات","دار":"منازل","شقة":"منازل","منزل":"منازل","ملحفة":"ملابس","فستان":"ملابس","لباس":"ملابس","دراعة":"ملابس","حفلة":"مناسبات","عرس":"مناسبات","جلسة":"مستعمل","مستعمل":"مستعمل","غسالة":"مستعمل","أفرشة":"مستعمل","طاولة":"مستعمل"};
 const STATUS_LABELS={active:"نشط",reserved:"محجوز",rented:"مستأجر",unavailable:"غير متوفر"};
 
-let ads=[],liveAdsCache=[],demoAdsCache=[],demoAdsOpen=false,submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,marketMode="rent",cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
+let ads=[],liveAdsCache=[],demoAdsCache=[],submissions=[],partners=[],referrals=[],unsubSubmissions=null,unsubPartners=null,unsubReferrals=null,marketMode="rent",cat="الكل",editId=null,editImgs=[],subImgs=[],liveAdsOpen=false,currentAdId=null,si=0,deferredInstallPrompt=null,restoredOnce=false,isAdminAuthed=false,userPickedProductType=false;
 let shareStats={total:0,fb:0,invite:0,waVideo:0};
 let partnersProgramEnabled=true;
 let isRegisteringPartner=false;
@@ -1000,18 +995,40 @@ async function callPartnerApi(path,payload){
   if(!response.ok)throw new Error(data.error||"تعذر إكمال الطلب.");
   return data;
 }
+
 async function finishPartnerSession(data){
-  if(!data.customToken||!data.code)throw new Error("استجابة خدمة الحسابات غير مكتملة.");
-  await signInWithCustomToken(auth,data.customToken);
-  const partnerRef=doc(db,"partners",data.code);
-  let snap=await getDoc(partnerRef);
-  if(!snap.exists()){
-    await setDoc(partnerRef,{name:data.name,phone:data.phone,whatsapp:data.phone,code:data.code,paymentMethod:data.paymentMethod||"Bankily",paymentPhone:data.paymentPhone||data.phone,commissionRate:PARTNER_RATE,status:"pending",suspended:false,pendingBalanceMRU:0,paidTotalMRU:0,approvedAdsCount:0,missedReportDays:0,createdAt:serverTimestamp(),authUid:auth.currentUser.uid});
-    snap=await getDoc(partnerRef);
+  if(!data.customToken||!data.code){
+    throw new Error("استجابة خدمة الحسابات غير مكتملة.");
   }
-  currentPartner={id:data.code,...(snap.data()||{}),code:data.code};
+  await persistenceReady;
+  await signInWithCustomToken(auth,data.customToken);
+  const code=sanitizeRefCode(data.code);
+  const partnerRef=doc(db,"partners",code);
+
+  const fallbackPartner={
+    id:code,
+    code,
+    name:data.name||"",
+    phone:data.phone||"",
+    paymentMethod:data.paymentMethod||"Bankily",
+    paymentPhone:data.paymentPhone||data.phone||"",
+    status:"pending",
+    suspended:false,
+    pendingBalanceMRU:0,
+    paidTotalMRU:0,
+    approvedAdsCount:0,
+  };
+
+  try{
+    const snap=await getDoc(partnerRef);
+    currentPartner=snap.exists()?{id:code,code,...snap.data()}:fallbackPartner;
+  }catch(err){
+    if(err?.code!=="permission-denied")throw err;
+    currentPartner=fallbackPartner;
+  }
   await renderPartnerDashboard();
 }
+
 window.togglePartnerAuthMode=(mode)=>{
   const registerForm=document.getElementById("partnerRegisterForm");
   const loginForm=document.getElementById("partnerLoginForm");
@@ -1032,7 +1049,7 @@ window.registerPartner=async()=>{
   if(password.length<10)return alert("كلمة المرور يجب ألا تقل عن 10 أحرف.");
   if(password!==confirmPassword)return alert("كلمتا المرور غير متطابقتين.");
   if(!paymentPhone||!/^222\d{8}$/.test(paymentPhone))return alert("رقم الدفع غير صحيح.");
-  if(!$('pAgreeTerms')?.checked)return alert("يرجى الموافقة على الشروط.");
+  if(!$("pAgreeTerms")?.checked)return alert("يرجى الموافقة على الشروط.");
   if(!partnersProgramEnabled)return alert("برنامج الشركاء متوقف مؤقتاً.");
   const btn=$("registerPartnerBtn");isRegisteringPartner=true;if(btn){btn.disabled=true;btn.textContent="جارٍ إنشاء الحساب..."}
   try{
@@ -1044,6 +1061,7 @@ window.registerPartner=async()=>{
   }catch(err){console.error("registerPartner",err);alert(err.message||"تعذر إنشاء الحساب.");}
   finally{isRegisteringPartner=false;if(btn){btn.disabled=false;btn.textContent="إنشاء حساب الشريك"}}
 };
+
 window.loginPartner=async()=>{
   const phone=normalizeMrPhone($("partnerLoginPhone")?.value||""),password=$("partnerLoginPassword")?.value||"";
   if(!phone||!/^222\d{8}$/.test(phone)||!password)return alert("أدخل رقم الهاتف وكلمة المرور.");
@@ -1069,7 +1087,7 @@ async function renderPartnerDashboard(){
     const qref=query(referralsCol,where("refCode","==",code),orderBy("createdAt","desc"));
     const snap=await getDocs(qref);partnerReferrals=snap.docs.map(d=>({id:d.id,...d.data()}));
     $("partnerReferralRows").innerHTML=partnerReferrals.length?partnerReferrals.map(r=>`<div class="row"><b>${esc(r.adTitle||"إعلان")}</b><div class="meta">العمولة: ${Number(r.commissionMRU||0).toLocaleString()} أوقية • ${r.paidOut||r.status==="paid"?"مدفوعة":"مستحقة"}</div></div>`).join(""):"لا توجد إحالات معتمدة بعد.";
-  }catch(err){console.warn("partner referrals unavailable",err);$("partnerReferralRows").textContent="تعذر تحميل الإحالات. تحقق من قواعد Firestore."}
+  }catch(err){console.warn("partner referrals unavailable",err);$("partnerReferralRows").textContent="لا توجد إحالات معتمدة بعد أو يتطلب عرضها صلاحية إدارية.";}
 }
 
 window.copyPartnerLink=async()=>{
@@ -1080,7 +1098,7 @@ window.copyPartnerLink=async()=>{
 window.sendPartnerRequestWa=()=>{
   const d=currentPartner;if(!d)return alert("سجّل الدخول إلى حساب الشريك أولاً.");
   const phone=normalizeMrPhone(d.phone||"");
-  const msg=["🤝 طلب مراجعة حساب شريك ISTAJIR (40%)",`• الاسم: ${d.name||""}`,`• الهاتف: ${phone||""}`,`• كود الشريك: ${d.code||d.id}`,`• رابط الشريك: ${buildPartnerRefLink(d.code||d.id)}`,`• طريقة الدفع: ${d.paymentMethod||"Bankily"}`,`• رقم حساب الدفع: ${d.paymentPhone||phone}`,"","أرجو مراجعة طلبي وتفعيل الحساب بعد التحقق.","سأرسل رابط الفيديو ولقطة الشاشة إذا كانت مطلوبة."] .join("\n");
+  const msg=["🤝 طلب مراجعة حساب شريك ISTAJIR (40%)",`• الاسم: ${d.name||""}`,`• الهاتف: ${phone||""}`,`• كود الشريك: ${d.code||d.id}`,`• رابط الشريك: ${buildPartnerRefLink(d.code||d.id)}`,`• طريقة الدفع: ${d.paymentMethod||"Bankily"}`,`• رقم حساب الدفع: ${d.paymentPhone||phone}`,"","أرجو مراجعة طلبي وتفعيل الحساب بعد التحقق.","سأرسل رابط الفيديو ولقطة الشاشة إذا كانت مطلوبة."].join("\n");
   openWhatsappDirect(msg,ADMIN_WHATSAPP);
 };
 
@@ -1456,7 +1474,16 @@ onAuthStateChanged(auth,async u=>{
     isAdminAuthed=token?.claims?.admin===true;
     if(token?.claims?.partner===true&&!isAdminAuthed){
       const code=sanitizeRefCode(token?.claims?.partnerCode||"");
-      if(code){const ps=await getDoc(doc(db,"partners",code));if(ps.exists()){currentPartner={id:code,...ps.data(),code};await renderPartnerDashboard();show("partners");}}
+      if(code){
+        try{
+          const ps=await getDoc(doc(db,"partners",code));
+          currentPartner=ps.exists()?{id:code,...ps.data(),code}:{id:code,code,status:"pending",suspended:false,pendingBalanceMRU:0,paidTotalMRU:0,approvedAdsCount:0};
+        }catch{
+          currentPartner={id:code,code,status:"pending",suspended:false,pendingBalanceMRU:0,paidTotalMRU:0,approvedAdsCount:0};
+        }
+        await renderPartnerDashboard();
+        show("partners");
+      }
     }
   }catch(err){console.error("auth role check failed",err);isAdminAuthed=false}
   if(isAdminAuthed){currentPartner=null;startAdminListeners()}else{stopAdminListeners();if(!$("adminView").classList.contains("hidden"))show("home");}
